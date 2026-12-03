@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.env
+.claude/
+
+# Library database, PDFs, logs: too large or local only. Only the two data files the tool needs are kept.
+data/*
+!data/answer_sop.json
+!data/local_names.json
+
+# Local work: tests, evaluations with real farmer questions, reports, notes
+tests/
+eval/
+reports/
+research_notes/
+PROJECT.md
