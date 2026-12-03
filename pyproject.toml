@@ -1,0 +1,23 @@
+[project]
+name = "authortool"
+version = "0.1.0"
+description = "AjraSakha first-author research and answer tool (backend)"
+requires-python = ">=3.11"
+dependencies = ["pymupdf>=1.25", "fastapi>=0.110", "uvicorn[standard]>=0.29", "numpy>=1.26"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+agent = ["anthropic>=0.40"]   # research agent; any Anthropic-Messages-compatible endpoint (default MiniMax)
+models = ["torch>=2.2", "transformers>=4.44", "sentencepiece>=0.2"]   # hybrid search; models load from the local HF cache
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
