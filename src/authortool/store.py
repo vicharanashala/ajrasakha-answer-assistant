@@ -1,8 +1,3 @@
-"""Local SQLite store: documents, placements, pages, passages and an FTS5 index.
-
-Nothing here talks to an upstream database. Approval is a status on the document, so the
-policy "approved only" vs "also show provisional with a badge" is a query parameter.
-"""
 from __future__ import annotations
 
 import hashlib
@@ -18,7 +13,7 @@ from .parse import Parsed
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
-  id TEXT PRIMARY KEY,                -- immutable edition id: hash of source key + file sha256
+  id TEXT PRIMARY KEY,
   pop_unique_id TEXT NOT NULL, pop_document_id TEXT NOT NULL DEFAULT '',
   title TEXT NOT NULL, tier TEXT NOT NULL DEFAULT '', state TEXT NOT NULL DEFAULT '',
   language TEXT NOT NULL DEFAULT 'English', feed TEXT NOT NULL DEFAULT 'zoho_english',
@@ -47,7 +42,7 @@ CREATE TABLE IF NOT EXISTS passages (
   page_number INTEGER NOT NULL, ordinal INTEGER NOT NULL, kind TEXT NOT NULL,
   text TEXT NOT NULL, bbox TEXT NOT NULL, locator TEXT NOT NULL DEFAULT '',
   extraction TEXT NOT NULL, quality TEXT NOT NULL,
-  context TEXT NOT NULL DEFAULT '',   -- document title, crops, state, section: indexed with the passage
+  context TEXT NOT NULL DEFAULT '',
   UNIQUE(document_id, page_number, ordinal)
 );
 CREATE TABLE IF NOT EXISTS passage_vectors (
@@ -56,9 +51,6 @@ CREATE TABLE IF NOT EXISTS passage_vectors (
 );
 """
 
-# Contextual retrieval: the passage's own words plus a short deterministic header (title, crops, state,
-# section heading), so "sucker treatment" can find a passage of a banana document that never repeats
-# the word banana. The header is indexed as its own column and down-weighted in bm25().
 FTS = """
 CREATE VIRTUAL TABLE IF NOT EXISTS passage_fts USING fts5(
   context, text, content='passages', content_rowid='id', tokenize='porter unicode61 remove_diacritics 2');
@@ -83,20 +75,19 @@ EXTRA_COLUMNS = {"season": "TEXT NOT NULL DEFAULT ''", "advisory_type": "TEXT NO
 def connect(path: Path | None = None) -> sqlite3.Connection:
     path = Path(path or config.DB_PATH)
     path.parent.mkdir(parents=True, exist_ok=True)
-    db = sqlite3.connect(path, timeout=120)        # wait for other writers (indexing, server) instead of failing
+    db = sqlite3.connect(path, timeout=120)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys=ON")
     db.executescript(SCHEMA)
     have = {r["name"] for r in db.execute("PRAGMA table_info(documents)")}
-    for column, ddl in EXTRA_COLUMNS.items():          # databases created before these existed
+    for column, ddl in EXTRA_COLUMNS.items():
         if column not in have:
             db.execute(f"ALTER TABLE documents ADD COLUMN {column} {ddl}")
     if "context" not in {r["name"] for r in db.execute("PRAGMA table_info(passages)")}:
         db.execute("ALTER TABLE passages ADD COLUMN context TEXT NOT NULL DEFAULT ''")
     fts_cols = {r["name"] for r in db.execute("PRAGMA table_info(passage_fts)")}
-    rebuild = bool(fts_cols) and "context" not in fts_cols    # index from before contextual retrieval
+    rebuild = bool(fts_cols) and "context" not in fts_cols
     if rebuild:
-        # headers are filled while no index trigger exists, then the new index is built in one pass
         db.executescript("DROP TRIGGER IF EXISTS passages_ai; DROP TRIGGER IF EXISTS passages_ad;"
                          "DROP TRIGGER IF EXISTS passages_au; DROP TABLE passage_fts;")
         for (doc_id,) in db.execute("SELECT id FROM documents").fetchall():
@@ -113,8 +104,6 @@ _HEAD_UPPER = re.compile(r"^((?:[A-Z][A-Z&/()-]+\s+){1,8}[A-Z][A-Z&/()-]+)\b")
 
 
 def _heading_of(text: str) -> str:
-    """Leading heading of a passage, if it starts with one ("Planting material: ...", "SUCKER TREATMENT ...").
-    A heuristic; a wrong heading only adds a few header words to the index."""
     m = _HEAD_COLON.match(text) or _HEAD_UPPER.match(text)
     if m and len(m.group(1).split()) <= 10:
         return m.group(1).strip()
@@ -122,7 +111,6 @@ def _heading_of(text: str) -> str:
 
 
 def set_context(db: sqlite3.Connection, doc_id: str) -> None:
-    """Fill each passage's context header from the document's metadata and the nearest heading above it."""
     doc = db.execute("SELECT title, state, tier FROM documents WHERE id=?", (doc_id,)).fetchone()
     crops = sorted({r["crop"] for r in db.execute("SELECT crop FROM placements WHERE document_id=?", (doc_id,))
                     if r["crop"] and r["crop"].casefold() not in ("all", "multiple crops", "general")})
@@ -165,8 +153,6 @@ def edition_id(source_key: str, sha256: str) -> str:
 
 def ingest(db: sqlite3.Connection, *, pdf: Path, parsed: Parsed, record: dict, placements: list[dict],
            status: str, gate_failures: list[str], files_dir: Path | None = None) -> str:
-    """Store one real edition. The PDF is copied to an immutable, hash-named file. Re-ingesting the
-    same bytes is a no-op; a changed file is a new edition. Returns the edition id."""
     sha = file_sha256(pdf)
     expected = str(record.get("sha256", "")).lower()
     if expected and expected != sha:
@@ -207,8 +193,6 @@ def ingest(db: sqlite3.Connection, *, pdf: Path, parsed: Parsed, record: dict, p
 
 
 def approve(db: sqlite3.Connection, doc_id: str, curator: str, canonical_work_id: str = "") -> None:
-    """Record a curator's approval. A newer approved edition of the same verified work family
-    supersedes older ones; an older year cannot displace a newer approved edition."""
     if not curator.strip():
         raise ValueError("A curator name is required")
     row = db.execute("SELECT * FROM documents WHERE id=?", (doc_id,)).fetchone()

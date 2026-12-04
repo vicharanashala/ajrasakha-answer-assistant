@@ -1,10 +1,3 @@
-"""PDF -> pages and citable passages with page, bbox and an extraction-quality flag.
-
-Government PoPs are often scans with an OCR text layer, so ruled-line table detection finds
-nothing and digits can be wrong. The parser therefore (1) flags pages by how trustworthy their
-text layer is, (2) drops repeated stamps/headers, (3) rebuilds tables from word geometry, and
-(4) merges tiny text blocks into passages that are big enough to embed and to cite.
-"""
 from __future__ import annotations
 
 import math
@@ -15,11 +8,11 @@ from pathlib import Path
 import pymupdf
 
 MIN_WORDS, MAX_WORDS = 40, 200
-CELL_GAP = 14.0          # points of whitespace that separate two cells on one line
-ANCHOR_TOL = 12.0        # points within which cell left edges share a column
-MARGIN = 0.12            # top/bottom fraction of the page searched for repeated boilerplate
+CELL_GAP = 14.0
+ANCHOR_TOL = 12.0
+MARGIN = 0.12
 SPARSE_CHARS = 25
-SCAN_COVER = 0.6         # an image covering this share of the page marks an OCR text layer
+SCAN_COVER = 0.6
 
 
 @dataclass
@@ -29,18 +22,18 @@ class Page:
     width: float
     height: float
     chars: int
-    quality: str  # ok | ocr_layer | no_text
+    quality: str
 
 
 @dataclass
 class Passage:
     page: int
     ordinal: int
-    kind: str  # text | table_row | table
+    kind: str
     text: str
     bbox: tuple[float, float, float, float]
     locator: str
-    extraction: str  # text_layer | geometry
+    extraction: str
     quality: str
 
 
@@ -85,7 +78,6 @@ def _signature(text: str) -> frozenset[str]:
 
 
 def _boilerplate(page_blocks: list[list[tuple]], heights: list[float]) -> set[tuple[int, int]]:
-    """(page_index, block_no) of blocks that repeat in the top/bottom margin on many pages."""
     n = len(page_blocks)
     need = max(3, math.ceil(0.25 * n))
     margin_items = []
@@ -136,7 +128,6 @@ def _lines(words):
         cells.append(cur)
         line["cells"] = [{"x0": c[0][0], "x1": c[-1][2], "y0": min(w[1] for w in c),
                           "y1": max(w[3] for w in c), "text": " ".join(w[4] for w in c)} for c in cells]
-        # A list marker such as "iv)" or "a)" is not a column: fold it into the next cell.
         if len(line["cells"]) >= 2 and _MARKER.match(line["cells"][0]["text"]):
             first, second = line["cells"][0], line["cells"][1]
             second["text"] = first["text"] + " " + second["text"]
@@ -164,12 +155,6 @@ def _nearest(anchors, x):
 
 
 def geometry_tables(words, page_width: float = 600.0) -> list[dict]:
-    """Rebuild ruled-or-unruled tables from word positions. Returns
-    [{"bbox", "header", "rows": [[cell,...]]}] with one cell per column anchor.
-
-    A run of lines is a table when it has at least three multi-cell lines sharing at least two
-    column anchors. A single-cell line continues the run only if it is narrow, sits under a
-    known column and follows closely; a wide line is prose and ends the table."""
     lines = _lines(words)
     tables, i = [], 0
     while i < len(lines):
@@ -206,7 +191,7 @@ def geometry_tables(words, page_width: float = 600.0) -> list[dict]:
                         k = _nearest(anchors, c["x0"])
                         row[k] = (row[k] + " " + c["text"]).strip()
                     rows.append(row)
-                else:  # continuation of the previous row's cell(s)
+                else:
                     for c in ln["cells"]:
                         k = _nearest(anchors, c["x0"])
                         rows[-1][k] = (rows[-1][k] + " " + c["text"]).strip()

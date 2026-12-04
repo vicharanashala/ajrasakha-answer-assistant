@@ -1,0 +1,8471 @@
+[
+{
+"standard_name": "Blossom End Rot (Calcium Deficiency)",
+"type": "deficiency",
+"local_name": "Phal ka muh kala",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Boron Deficiency (Flower Drop)",
+"type": "deficiency",
+"local_name": "Phool jhadna",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Boron Deficiency (Fruit Drop)",
+"type": "deficiency",
+"local_name": "Kachha phal girna",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Boron Deficiency (Poor Cob Filling)",
+"type": "deficiency",
+"local_name": "Bhutta bhara nahi",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Calcium Deficiency (Hollow Kernel)",
+"type": "deficiency",
+"local_name": "Dana khokhla",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Calcium Deficiency (Poor Shine)",
+"type": "deficiency",
+"local_name": "Chamak kam",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Fruit Cracking (Boron Deficiency)",
+"type": "deficiency",
+"local_name": "Chhal phatna",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Iron Toxicity (Post-Flood)",
+"type": "deficiency",
+"local_name": "Paani ka zehar",
+"native_script": "",
+"language": "",
+"region": "Assam",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Deficiency (Leaf Shedding)",
+"type": "deficiency",
+"local_name": "Peela jhadna",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Deficiency (Light Grain)",
+"type": "deficiency",
+"local_name": "Dana kamjor",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Deficiency (Thin Cane)",
+"type": "deficiency",
+"local_name": "Ganna patla",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Deficiency (Thin Stem)",
+"type": "deficiency",
+"local_name": "Tan patla",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Deficiency (Yellowing)",
+"type": "deficiency",
+"local_name": "Peela bhutta",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Nutrient Deficiency",
+"type": "deficiency",
+"local_name": "Dathu lopam, Lopalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Phosphorus Deficiency",
+"type": "deficiency",
+"local_name": "Laal rog",
+"native_script": "",
+"language": "",
+"region": "MP, Chhattisgarh",
+"source": ""
+},
+{
+"standard_name": "Potassium Deficiency (Low Juice)",
+"type": "deficiency",
+"local_name": "Ras kam banna",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Potassium Deficiency (Thin Peel)",
+"type": "deficiency",
+"local_name": "Phal chhilka patla",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Potassium Deficiency (Thin Siliqua)",
+"type": "deficiency",
+"local_name": "Phalli patli",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Potassium Deficiency (Yellow Drying)",
+"type": "deficiency",
+"local_name": "Peeli sookh",
+"native_script": "",
+"language": "",
+"region": "Eastern UP, Bihar",
+"source": ""
+},
+{
+"standard_name": "Sulphur Deficiency (Low Oil)",
+"type": "deficiency",
+"local_name": "Tel kam banna",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Sulphur Deficiency (Pale Leaves)",
+"type": "deficiency",
+"local_name": "Gandhak ki kami",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Zinc Deficiency (Sterile Ear)",
+"type": "deficiency",
+"local_name": "Peeli bal",
+"native_script": "",
+"language": "",
+"region": "UP, Bihar",
+"source": ""
+},
+{
+"standard_name": "Zinc Deficiency (Thin Grain)",
+"type": "deficiency",
+"local_name": "Dana patla",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Zinc Deficiency (Yellow Striping)",
+"type": "deficiency",
+"local_name": "Peeli dhaari",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Alternaria Blight",
+"type": "disease",
+"local_name": "Chakwa rog",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Apple Scab",
+"type": "disease",
+"local_name": "Bungla rog",
+"native_script": "",
+"language": "",
+"region": "Himachal Pradesh",
+"source": ""
+},
+{
+"standard_name": "Ascochyta Blight / Gram Wilt",
+"type": "disease",
+"local_name": "Chanani",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Bacterial Canker",
+"type": "disease",
+"local_name": "Bacterial Canker",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Bacterial Green Wilt",
+"type": "disease",
+"local_name": "Hari murjha",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Bacterial Leaf Blight",
+"type": "disease",
+"local_name": "Haldia",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Bacterial Leaf Blight",
+"type": "disease",
+"local_name": "Bacteria aakuendu Tegulu",
+"native_script": "బాక్టీరియా ఆకుఎండు  తెగులు",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Bacterial Leaf Spot",
+"type": "disease",
+"local_name": "Bacteria Aaku amcha tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Bacterial Leaf Streak",
+"type": "disease",
+"local_name": "Chitti rog",
+"native_script": "",
+"language": "",
+"region": "AP, TN",
+"source": ""
+},
+{
+"standard_name": "Bacterial Spot",
+"type": "disease",
+"local_name": "Phal par daag",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Bacterial Wilt",
+"type": "disease",
+"local_name": "Sukha rog",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Bad Opening of Bolls (Tirak)",
+"type": "disease",
+"local_name": "Tirak",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Bakanae / Foot Rot",
+"type": "disease",
+"local_name": "Bakanae",
+"native_script": "bakanae",
+"language": "",
+"region": "Bihar",
+"source": "https://epubs.icar.org.in/index.php/IPPJ/article/view/58369"
+},
+{
+"standard_name": "Bakanae Disease",
+"type": "disease",
+"local_name": "Bakani",
+"native_script": "",
+"language": "",
+"region": "Punjab, Haryana, UP",
+"source": ""
+},
+{
+"standard_name": "Banana Streak Virus",
+"type": "disease",
+"local_name": "Arati Chara Virus Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Black Rust / Stem Rust",
+"type": "disease",
+"local_name": "Kala Rog",
+"native_script": "",
+"language": "",
+"region": "MP, UP",
+"source": ""
+},
+{
+"standard_name": "Black Seed (Fungal Infection)",
+"type": "disease",
+"local_name": "Dana kala",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Black Sigatoka Leaf Spot",
+"type": "disease",
+"local_name": "Sigatoka aakumacha tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Blight",
+"type": "disease",
+"local_name": "Karpa",
+"native_script": "करपा",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Blight / Burning Disease",
+"type": "disease",
+"local_name": "Jhulsa Rog",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Brown Rust",
+"type": "disease",
+"local_name": "Bhura Rog",
+"native_script": "",
+"language": "",
+"region": "Punjab, UP, Haryana, MP",
+"source": ""
+},
+{
+"standard_name": "Brown Spot",
+"type": "disease",
+"local_name": "Godhumarangu aaku machcha Tegulu",
+"native_script": "గోధుమరంగు ఆకుమచ్చ తెగులు",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Brown Spot",
+"type": "disease",
+"local_name": "Bhura dhabba",
+"native_script": "",
+"language": "",
+"region": "Assam, Odisha",
+"source": ""
+},
+{
+"standard_name": "Bud Necrosis Virus",
+"type": "disease",
+"local_name": "Movvu kullu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Bud Rot",
+"type": "disease",
+"local_name": "Movvu Kullu Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Bunchy Top Virus",
+"type": "disease",
+"local_name": "Moggala gumpu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Bunchy Top Virus",
+"type": "disease",
+"local_name": "Gubhuru tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Cardamom Mosaic Virus (Katte)",
+"type": "disease",
+"local_name": "Katte",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Cardamom Vein Clearing (Kokke Kandu)",
+"type": "disease",
+"local_name": "Kokke Kandu",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Cereal Cyst Nematode (Molya)",
+"type": "disease",
+"local_name": "Molya",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Charcoal Rot / Drying",
+"type": "disease",
+"local_name": "Sukha padna",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Choanephora Wet Rot",
+"type": "disease",
+"local_name": "Komma kullu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Cob Rot",
+"type": "disease",
+"local_name": "Bhutta sadna",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Collar Rot",
+"type": "disease",
+"local_name": "Kala gala",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Collar Rot",
+"type": "disease",
+"local_name": "Kandam kullu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Collar Rot",
+"type": "disease",
+"local_name": "Collar rot",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Cotton Leaf Roller",
+"type": "disease",
+"local_name": "Aaku chuttu purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Crop Disease",
+"type": "disease",
+"local_name": "Tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Cucurbit Wilt / Rot",
+"type": "disease",
+"local_name": "Maagudu Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Damping Off",
+"type": "disease",
+"local_name": "Narukullu, Naarukullu Tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Dieback",
+"type": "disease",
+"local_name": "Komma endu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Downy Mildew",
+"type": "disease",
+"local_name": "Majjiga tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Downy Mildew in Peas",
+"type": "disease",
+"local_name": "Booju tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Ear Cockle",
+"type": "disease",
+"local_name": "Mamni",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Early Blight",
+"type": "disease",
+"local_name": "Kala dhabba",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Early Blight in Potato",
+"type": "disease",
+"local_name": "Bangaladumpalo prarambha muḍata",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Early Leaf Drying",
+"type": "disease",
+"local_name": "Kharif jhulsa",
+"native_script": "",
+"language": "",
+"region": "Odisha, WB",
+"source": ""
+},
+{
+"standard_name": "Ergot",
+"type": "disease",
+"local_name": "Argat",
+"native_script": "अरगट",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "False Smut",
+"type": "disease",
+"local_name": "Udbatta",
+"native_script": "आगरबत्ती",
+"language": "",
+"region": "UP, Bihar, Jharkhand, Odisha",
+"source": "https://workdrive.zoho.in/file/tk5iv053b719bd5df43909963e6b25ebced95"
+},
+{
+"standard_name": "False Smut",
+"type": "disease",
+"local_name": "Katika Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "False Smut",
+"type": "disease",
+"local_name": "aabhasamay kajali",
+"native_script": "आभासमय काजळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Fruit Drop (Nutrient Imbalance)",
+"type": "disease",
+"local_name": "Gola girna",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Fruit Rot (Mahali)",
+"type": "disease",
+"local_name": "Mahali",
+"native_script": "",
+"language": "",
+"region": "Kerala",
+"source": ""
+},
+{
+"standard_name": "Fruit Rot / Anthracnose",
+"type": "disease",
+"local_name": "Pakshi kannu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Fungal Pathogen",
+"type": "disease",
+"local_name": "Shilindhran",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Fusarium Wilt",
+"type": "disease",
+"local_name": "Endu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Fusarium Wilt",
+"type": "disease",
+"local_name": "Murjha rog",
+"native_script": "उखड़ा रोग",
+"language": "",
+"region": "UP, Bihar",
+"source": "https://state.bihar.gov.in/cache/29/POPs/Mirch.pdf"
+},
+{
+"standard_name": "Grain Discolouration",
+"type": "disease",
+"local_name": "Ginja macha tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Grain Mold",
+"type": "disease",
+"local_name": "Sugga roga",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Green Wilt / Water Stress",
+"type": "disease",
+"local_name": "Hari sookh",
+"native_script": "",
+"language": "",
+"region": "Chhattisgarh",
+"source": ""
+},
+{
+"standard_name": "Head Smut",
+"type": "disease",
+"local_name": "Mata rog",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Late Blight",
+"type": "disease",
+"local_name": "Jhulsa",
+"native_script": "पिछात झुलसा",
+"language": "",
+"region": "Bihar",
+"source": "https://state.bihar.gov.in/cache/29/POPs/Potato.pdf"
+},
+{
+"standard_name": "Late Blight in Potato",
+"type": "disease",
+"local_name": "Chivara mudatha",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Leaf Curl Virus",
+"type": "disease",
+"local_name": "Telia pancha",
+"native_script": "",
+"language": "",
+"region": "Odisha",
+"source": ""
+},
+{
+"standard_name": "Leaf Curl Virus",
+"type": "disease",
+"local_name": "Tedha pancha",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Leaf Curl Virus",
+"type": "disease",
+"local_name": "Patta sikudna",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Leaf Rust in Wheat",
+"type": "disease",
+"local_name": "Tuppa tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Leaf Spot",
+"type": "disease",
+"local_name": "Aaku macha tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Leaf Spot",
+"type": "disease",
+"local_name": "Panavaril thipke",
+"native_script": "पानावरील ठिपके",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Leaf blast",
+"type": "disease",
+"local_name": "parn karpa",
+"native_script": "पानावरील करपा",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Little Leaf Phytoplasma",
+"type": "disease",
+"local_name": "Chinna akula tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Mango Anthracnose",
+"type": "disease",
+"local_name": "Pakshi Kannu Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Mango Dieback",
+"type": "disease",
+"local_name": "Kommalu Endipovadam, Dieback Vyadhi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Mango Malformation",
+"type": "disease",
+"local_name": "Maamidi Vaikalyam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Mango Scab",
+"type": "disease",
+"local_name": "Mamidi scab vyadhi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Mosaic Virus",
+"type": "disease",
+"local_name": "Chitkabri",
+"native_script": "",
+"language": "",
+"region": "UP, Bihar",
+"source": ""
+},
+{
+"standard_name": "Neck Blast",
+"type": "disease",
+"local_name": "Bal girna",
+"native_script": "",
+"language": "",
+"region": "WB, Odisha",
+"source": ""
+},
+{
+"standard_name": "Panama Wilt",
+"type": "disease",
+"local_name": "Arati Endu Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Partial Grain Filling",
+"type": "disease",
+"local_name": "Bhutta aadha bharna",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Pokkah Boeng",
+"type": "disease",
+"local_name": "Pokkah boeng",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Powdery Mildew",
+"type": "disease",
+"local_name": "Budidhi Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Powdery Mildew",
+"type": "disease",
+"local_name": "Budidha tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Powdery Mildew",
+"type": "disease",
+"local_name": "Bhuri",
+"native_script": "भुरी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Red Rot",
+"type": "disease",
+"local_name": "Erra kullu tegulu, Yerra kullu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Red Rot (Internal Reddening)",
+"type": "disease",
+"local_name": "Andar se lal",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Redgram Wilt",
+"type": "disease",
+"local_name": "Kandi vadi tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Rice Blast",
+"type": "disease",
+"local_name": "Aggi Tegulu",
+"native_script": "అగ్గితెగులు",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Rice Blast / Blight",
+"type": "disease",
+"local_name": "Jhulsa, Jhulsan",
+"native_script": "",
+"language": "",
+"region": "UP, MP, Rajasthan, Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Root Knot Nematode (Galls)",
+"type": "disease",
+"local_name": "Jad pe gaath, Gaath wali jad",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Root Nematode Damage",
+"type": "disease",
+"local_name": "Jad katna",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Root Rot",
+"type": "disease",
+"local_name": "Veru kullu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Root Rot",
+"type": "disease",
+"local_name": "Jad galan",
+"native_script": "",
+"language": "",
+"region": "WB, Assam",
+"source": ""
+},
+{
+"standard_name": "Root Rot (Drying)",
+"type": "disease",
+"local_name": "Jad sukhna",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Rotting / Blight",
+"type": "disease",
+"local_name": "Dhosa",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Rust",
+"type": "disease",
+"local_name": "Tuppu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Rust",
+"type": "disease",
+"local_name": "Tambera",
+"native_script": "तांबेरा",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Seed Decay / Rotting",
+"type": "disease",
+"local_name": "Sadna",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Seed Rot",
+"type": "disease",
+"local_name": "Dana galna",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Seedling Rot / Damping Off",
+"type": "disease",
+"local_name": "Galna, Galans",
+"native_script": "",
+"language": "",
+"region": "UP, Bihar",
+"source": ""
+},
+{
+"standard_name": "Sheath Blight",
+"type": "disease",
+"local_name": "Pamupoda tegalu",
+"native_script": "పాముపొడ తెగులు",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Sheath Rot",
+"type": "disease",
+"local_name": "Potta Kullu Tegulu",
+"native_script": "పొట్ట కుళ్ళు తెగులు",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Sigatoka Leaf Spot",
+"type": "disease",
+"local_name": "Kala pancha",
+"native_script": "",
+"language": "",
+"region": "South India",
+"source": ""
+},
+{
+"standard_name": "Smut",
+"type": "disease",
+"local_name": "Podi tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Smut",
+"type": "disease",
+"local_name": "Kani",
+"native_script": "काणी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Sooty Mold",
+"type": "disease",
+"local_name": "Masi Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Sooty Mold",
+"type": "disease",
+"local_name": "Kala churan",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Sooty Mold",
+"type": "disease",
+"local_name": "Kala mail",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Sooty Mold",
+"type": "disease",
+"local_name": "Mosimangu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Sooty Mold (Leaf Coating)",
+"type": "disease",
+"local_name": "Patti par mail",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Stem Rot",
+"type": "disease",
+"local_name": "Kandam kullu tegulu",
+"native_script": "కాండం కుళ్ళు తెగులు",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Stem Rot",
+"type": "disease",
+"local_name": "Sukha tan",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Stem Rust in Wheat",
+"type": "disease",
+"local_name": "Kandam thupa tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Sticky Panicle (Honeydew)",
+"type": "disease",
+"local_name": "Bal chipakna",
+"native_script": "",
+"language": "",
+"region": "East India",
+"source": ""
+},
+{
+"standard_name": "Sudden Drying / Wilt",
+"type": "disease",
+"local_name": "Ukatha",
+"native_script": "",
+"language": "",
+"region": "MP, Chhattisgarh",
+"source": ""
+},
+{
+"standard_name": "Sugarcane Grassy Shoot",
+"type": "disease",
+"local_name": "Gaddi Molakala Tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Tea Bush Wilt",
+"type": "disease",
+"local_name": "Wilt padna",
+"native_script": "",
+"language": "",
+"region": "Assam",
+"source": ""
+},
+{
+"standard_name": "Tikka Disease",
+"type": "disease",
+"local_name": "Tikka macha tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Tikka Leaf Spot",
+"type": "disease",
+"local_name": "Tikka",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Tikka Leaf Spot",
+"type": "disease",
+"local_name": "Tikka Rog",
+"native_script": "",
+"language": "",
+"region": "Gujarat, AP",
+"source": ""
+},
+{
+"standard_name": "Tikka Leaf Spot",
+"type": "disease",
+"local_name": "Tikka",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Tungro Virus",
+"type": "disease",
+"local_name": "Tungro virus",
+"native_script": "టుంగ్రో వైరస్",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/1ladq5c349e548594450792a1a2a29db6ce89"
+},
+{
+"standard_name": "Verticillium Wilt",
+"type": "disease",
+"local_name": "Verticillium vadalu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Viral Leaf Curl / Mosaic",
+"type": "disease",
+"local_name": "Aaku mudatha",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Waterlogging / Rumen Impaction",
+"type": "disease",
+"local_name": "Banh",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "White Rust",
+"type": "disease",
+"local_name": "Tellatuppu tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Wilt Disease",
+"type": "disease",
+"local_name": "Ukatha",
+"native_script": "",
+"language": "",
+"region": "All pulse states",
+"source": ""
+},
+{
+"standard_name": "Yellow Ear Rot (Tundu)",
+"type": "disease",
+"local_name": "Tundu",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Yellow Mosaic Virus",
+"type": "disease",
+"local_name": "Pasupu macha tegulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Yellow Mosaic Virus",
+"type": "disease",
+"local_name": "Pivla Vishanu",
+"native_script": "पिवळा विषाणू",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Yellow Rust",
+"type": "disease",
+"local_name": "Pili Rog, Kangiyari",
+"native_script": "",
+"language": "",
+"region": "Punjab, Haryana, UP",
+"source": ""
+},
+{
+"standard_name": "Yellow Sigatoka Leaf Spot",
+"type": "disease",
+"local_name": "Sigatoka aakumacha tegulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Zinc Deficiency (Khaira)",
+"type": "disease",
+"local_name": "Khaira",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "brown spots",
+"type": "disease",
+"local_name": "tapkiri thipake",
+"native_script": "तपकिरी ठिपके",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "stalk rot",
+"type": "disease",
+"local_name": "Khod kujavya",
+"native_script": "खोड कुजव्या",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "udbatta",
+"type": "disease",
+"local_name": "udbatta",
+"native_script": "उदबत्ता",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Aster",
+"type": "flower",
+"local_name": "Aster",
+"native_script": "ॲस्टर",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Mogra",
+"type": "flower",
+"local_name": "Mogra",
+"native_script": "मोगरा",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Aril Drying (Heat Stress)",
+"type": "injury",
+"local_name": "Dana sukhna",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Cold Injury",
+"type": "injury",
+"local_name": "Thandi maar",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Cold Stress (Poor Ear Opening)",
+"type": "injury",
+"local_name": "Bal ka muh band",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Continuous Fruit Drop",
+"type": "injury",
+"local_name": "Phal jhad lagatar",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Frost Injury",
+"type": "injury",
+"local_name": "Pala maar",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Frost Injury (Empty Siliqua)",
+"type": "injury",
+"local_name": "Dana na bharna",
+"native_script": "",
+"language": "",
+"region": "Haryana",
+"source": ""
+},
+{
+"standard_name": "Fruit Cracking",
+"type": "injury",
+"local_name": "Phal phatna",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Fruit Deformity (Poor Pollination)",
+"type": "injury",
+"local_name": "Phal tedha-medha",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Heat Stress (Flower Drop)",
+"type": "injury",
+"local_name": "Phool baithna",
+"native_script": "",
+"language": "",
+"region": "Telangana",
+"source": ""
+},
+{
+"standard_name": "Heat Stress (Grain Dried)",
+"type": "injury",
+"local_name": "Dana baith ke sookhna",
+"native_script": "",
+"language": "",
+"region": "Odisha",
+"source": ""
+},
+{
+"standard_name": "Heat Stress (Seed Shedding)",
+"type": "injury",
+"local_name": "Dana jhad jana",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Heat Stress / Sunscald",
+"type": "injury",
+"local_name": "Garmi jhulsa",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Heat Stress Scorch",
+"type": "injury",
+"local_name": "Hari jhulsa",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "High Temperature (Flower Burn)",
+"type": "injury",
+"local_name": "Phool jalna",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Misshapen Fruit (Pollination Issue)",
+"type": "injury",
+"local_name": "Tedha phal",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Moisture Stress (Dry Pods)",
+"type": "injury",
+"local_name": "Sukhi phalli",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Moisture Stress (Leaf Drop)",
+"type": "injury",
+"local_name": "Ganj pancha",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Moisture Stress (Panicle Arrest)",
+"type": "injury",
+"local_name": "Bal ruk jana",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Moisture Stress (Shrunken Cob)",
+"type": "injury",
+"local_name": "Bhutta sikudna",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Imbalance (Yellow Leaves)",
+"type": "injury",
+"local_name": "Hari peela pancha",
+"native_script": "",
+"language": "",
+"region": "UP, Bihar",
+"source": ""
+},
+{
+"standard_name": "Nutrient Stress (Leaf Fall)",
+"type": "injury",
+"local_name": "Hari peeli jhad",
+"native_script": "",
+"language": "",
+"region": "Bihar",
+"source": ""
+},
+{
+"standard_name": "Panicle Booting Cold Injury",
+"type": "injury",
+"local_name": "Bal bandh jana",
+"native_script": "",
+"language": "",
+"region": "UP, Uttarakhand",
+"source": ""
+},
+{
+"standard_name": "Potassium Deficiency (Red Leaves)",
+"type": "injury",
+"local_name": "Laal pancha",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Terminal Drought / Empty Grains",
+"type": "injury",
+"local_name": "Dana baithna",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Terminal Heat Stress (Ear Drying)",
+"type": "injury",
+"local_name": "Bal sookhna",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Waterlogging Injury (Anoxia)",
+"type": "injury",
+"local_name": "Chapai",
+"native_script": "",
+"language": "",
+"region": "East India",
+"source": ""
+},
+{
+"standard_name": "Aphid Honeydew (Sticky Stem)",
+"type": "pest",
+"local_name": "Chipchipa tan",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Aphids",
+"type": "pest",
+"local_name": "Mava",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Aphids",
+"type": "pest",
+"local_name": "Penu banka",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Armyworm",
+"type": "pest",
+"local_name": "Sainik Keet",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Armyworm",
+"type": "pest",
+"local_name": "Kattela purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Armyworm",
+"type": "pest",
+"local_name": "Lashkari Ali",
+"native_script": "लष्करी अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Bihar Hairy Caterpillar",
+"type": "pest",
+"local_name": "Bhaboo Kuta, Bhabu Kuta",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Black Thrips",
+"type": "pest",
+"local_name": "Nalla Tamara purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Brown Plant Hopper",
+"type": "pest",
+"local_name": "Pugaiyan",
+"native_script": "",
+"language": "",
+"region": "Tamil Nadu",
+"source": ""
+},
+{
+"standard_name": "Brown Plant Hopper",
+"type": "pest",
+"local_name": "Sudi Doma",
+"native_script": "సుడిదోమ",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Brown Plant Hopper",
+"type": "pest",
+"local_name": "Munja",
+"native_script": "",
+"language": "",
+"region": "Kerala",
+"source": ""
+},
+{
+"standard_name": "Brown Plant Hopper Damage",
+"type": "pest",
+"local_name": "Chakada",
+"native_script": "",
+"language": "",
+"region": "Odisha",
+"source": ""
+},
+{
+"standard_name": "Caseworm",
+"type": "pest",
+"local_name": "Aku chuttu purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Caterpillars / Larvae",
+"type": "pest",
+"local_name": "Eyal",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Chilli Thrips",
+"type": "pest",
+"local_name": "Tamara purugu, Thamara purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Cob borer",
+"type": "pest",
+"local_name": "Kanse pokharanari ali",
+"native_script": "कणसे पोखरणारी अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Cotton Aphid",
+"type": "pest",
+"local_name": "Molo",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Cotton Jassid",
+"type": "pest",
+"local_name": "Hara Tella",
+"native_script": "",
+"language": "",
+"region": "Punjab, Haryana, Uttar Pradesh, Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Cutworm",
+"type": "pest",
+"local_name": "Rella Raalchu Purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Earhead caterpillar",
+"type": "pest",
+"local_name": "Kansatil ali",
+"native_script": "कणसातील अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Early Shoot Borer (Dead Heart)",
+"type": "pest",
+"local_name": "Top ka marna",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Fall Armyworm",
+"type": "pest",
+"local_name": "Kathera Purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Fall Armyworm (Whorl Rot)",
+"type": "pest",
+"local_name": "Whorl galna",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Fruit Borer",
+"type": "pest",
+"local_name": "Kaya tholuchu purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Fruit Drop (Thrips / Drought)",
+"type": "pest",
+"local_name": "Sukha phal",
+"native_script": "",
+"language": "",
+"region": "Telangana",
+"source": ""
+},
+{
+"standard_name": "Fruit Fly",
+"type": "pest",
+"local_name": "Pandu ega",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Gram Pod Borer",
+"type": "pest",
+"local_name": "Chhota Sundi",
+"native_script": "",
+"language": "",
+"region": "MP, Telangana, UP",
+"source": ""
+},
+{
+"standard_name": "Grasshopper",
+"type": "pest",
+"local_name": "Naktoda",
+"native_script": "नाकतोडा",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Gundhi Bug",
+"type": "pest",
+"local_name": "Kampu nalli",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Hairy Caterpillar",
+"type": "pest",
+"local_name": "Juttu purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Hairy Caterpillar",
+"type": "pest",
+"local_name": "Kesal Ali",
+"native_script": "केसाळ अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Jassid",
+"type": "pest",
+"local_name": "Pacha doma",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Leaf Cutter Caterpillar",
+"type": "pest",
+"local_name": "Katarne wali sundi",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Leaf Eating Caterpillar",
+"type": "pest",
+"local_name": "Gongali purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Leaf Folder",
+"type": "pest",
+"local_name": "Aaku mudatha",
+"native_script": "ఆకుముడత",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Leaf Folder",
+"type": "pest",
+"local_name": "Pane Gundalnari Ali",
+"native_script": "पाने गुंडाळणारी अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Leaf-Eating Caterpillar",
+"type": "pest",
+"local_name": "Sundari keet",
+"native_script": "",
+"language": "",
+"region": "UP, Punjab",
+"source": ""
+},
+{
+"standard_name": "Leafhopper",
+"type": "pest",
+"local_name": "Phudka",
+"native_script": "",
+"language": "",
+"region": "Gujarat, UP",
+"source": ""
+},
+{
+"standard_name": "Lepidopteran Caterpillars",
+"type": "pest",
+"local_name": "Ladde purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Maize Stem Borer",
+"type": "pest",
+"local_name": "Tancha keet",
+"native_script": "",
+"language": "",
+"region": "Rajasthan, UP, MP",
+"source": ""
+},
+{
+"standard_name": "Mango Hopper",
+"type": "pest",
+"local_name": "Tenemanchu pururgu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Maruca",
+"type": "pest",
+"local_name": "Maruca",
+"native_script": "मरुका",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Midge Fly",
+"type": "pest",
+"local_name": "Putha purgu, gandu putha",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Nematodes",
+"type": "pest",
+"local_name": "Nooli purugulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Panicle Mite",
+"type": "pest",
+"local_name": "Kanki nalli",
+"native_script": "కంకి నల్లి (నల్ల కంకి తెగులు)",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Pink Bollworm",
+"type": "pest",
+"local_name": "Gulabi Sundi",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Pink Bollworm",
+"type": "pest",
+"local_name": "Gulabi Sundi",
+"native_script": "",
+"language": "",
+"region": "Maharashtra, Telangana, Gujarat",
+"source": ""
+},
+{
+"standard_name": "Pink Bollworm",
+"type": "pest",
+"local_name": "Gulabi ranhu purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Pink Mealybug",
+"type": "pest",
+"local_name": "Tukra",
+"native_script": "",
+"language": "",
+"region": "Tamil Nadu",
+"source": ""
+},
+{
+"standard_name": "Plume Moth",
+"type": "pest",
+"local_name": "Rekka ralchu purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Plume Moth",
+"type": "pest",
+"local_name": "Pisari Patang",
+"native_script": "पिसारी पतंग",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Pod Fly",
+"type": "pest",
+"local_name": "Mahua keet",
+"native_script": "",
+"language": "",
+"region": "UP, Bihar",
+"source": ""
+},
+{
+"standard_name": "Pod Fly",
+"type": "pest",
+"local_name": "Sheng Mashi",
+"native_script": "शेंग माशी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Pulse Beetle",
+"type": "pest",
+"local_name": "Ghub lagna",
+"native_script": "",
+"language": "",
+"region": "Madhya Pradesh",
+"source": ""
+},
+{
+"standard_name": "Pulse Beetle",
+"type": "pest",
+"local_name": "Dhora (Mung dhora, Gram dhora, Cowpea dhora)",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Red Palm Weevil",
+"type": "pest",
+"local_name": "Erramukku Purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Red Spider Mite",
+"type": "pest",
+"local_name": "Yerra nalli",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Red Spider Mite",
+"type": "pest",
+"local_name": "Lal Koli",
+"native_script": "लाल कोळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Rhinoceros Beetle",
+"type": "pest",
+"local_name": "Kommu Purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Rice Bug",
+"type": "pest",
+"local_name": "Gandhi Poka",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Rice Earhead Bug",
+"type": "pest",
+"local_name": "Gundhi Kira",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Rice Gall Midge",
+"type": "pest",
+"local_name": "Ulli kodu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Rice Hispa",
+"type": "pest",
+"local_name": "Pamri Poka",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Rice Hispa",
+"type": "pest",
+"local_name": "Hispa (Tataku tegulu)",
+"native_script": "హిస్పా (తాటాకు తెగులు)",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/1ladq5c349e548594450792a1a2a29db6ce89"
+},
+{
+"standard_name": "Rice Mealybug",
+"type": "pest",
+"local_name": "Pindi nalli",
+"native_script": "పిండి నల్లి",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/1ladq5c349e548594450792a1a2a29db6ce89"
+},
+{
+"standard_name": "Rice Weevil",
+"type": "pest",
+"local_name": "Kira lagna",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Root Borer",
+"type": "pest",
+"local_name": "Veru purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Root Borer (Tunneling)",
+"type": "pest",
+"local_name": "Surang banana",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Root Nematodes",
+"type": "pest",
+"local_name": "Jad kamzor",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Root-Knot Nematodes",
+"type": "pest",
+"local_name": "Root-Knot Nematodes",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Sap Sucker Insects",
+"type": "pest",
+"local_name": "Chusne wala keet",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Shoot fly",
+"type": "pest",
+"local_name": "Khodmashi",
+"native_script": "खोडमाशी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Sooty Mold / Honeydew Coating",
+"type": "pest",
+"local_name": "Mail jamana",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Sorghum Shoot Fly",
+"type": "pest",
+"local_name": "Jonna Movvu Eega",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Spider Mites",
+"type": "pest",
+"local_name": "Yerra Salidu purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Stem / Fruit Borer",
+"type": "pest",
+"local_name": "Chhed karne wala keet",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Stem Borer",
+"type": "pest",
+"local_name": "Khod Kida",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Stem Borer",
+"type": "pest",
+"local_name": "Kandam tholiche purugu",
+"native_script": "కాండం తొలిచే పురుగు",
+"language": "",
+"region": "Andhra / TS",
+"source": "https://workdrive.zohoexternal.in/file/zu51zb8d24ffaf93c496fa4f187c69cc9fbbb"
+},
+{
+"standard_name": "Stem Borer",
+"type": "pest",
+"local_name": "Khodkida",
+"native_script": "खोडकिडा",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Stem Borer / FAW (Whorl Drying)",
+"type": "pest",
+"local_name": "Beech ka sookhna",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Sticky Leaves (Whitefly/Aphid)",
+"type": "pest",
+"local_name": "Chipchipa pancha",
+"native_script": "सफेद मक्खी, लाही कीट",
+"language": "",
+"region": "UP, Bihar, MP, Punjab",
+"source": "https://state.bihar.gov.in/cache/29/POPs/Mirch.pdf"
+},
+{
+"standard_name": "Stink Bug",
+"type": "pest",
+"local_name": "Tari, Gandhi Puk",
+"native_script": "",
+"language": "",
+"region": "Assam",
+"source": ""
+},
+{
+"standard_name": "Sucking Pest Complex",
+"type": "pest",
+"local_name": "Mashi",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Tea Mosquito Bug",
+"type": "pest",
+"local_name": "T-doma, Teyaku doma",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Termite",
+"type": "pest",
+"local_name": "Sundi, Deemak",
+"native_script": "",
+"language": "",
+"region": "Rajasthan, MP",
+"source": ""
+},
+{
+"standard_name": "Termite",
+"type": "pest",
+"local_name": "Deemak",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Termites (Soil Insects)",
+"type": "pest",
+"local_name": "Zameen ke keede",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Termites in Coconut",
+"type": "pest",
+"local_name": "Chedapurugulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Tobacco Caterpillar",
+"type": "pest",
+"local_name": "Tobacco Sundi",
+"native_script": "",
+"language": "",
+"region": "Maharashtra, UP, Karnataka",
+"source": ""
+},
+{
+"standard_name": "Tobacco Caterpillar",
+"type": "pest",
+"local_name": "Pogaku ladde purugu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "White Backed Plant Hopper",
+"type": "pest",
+"local_name": "Nali",
+"native_script": "",
+"language": "",
+"region": "Odisha",
+"source": ""
+},
+{
+"standard_name": "White Backed Plant Hopper",
+"type": "pest",
+"local_name": "Tella vennu Doma",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "White Ear (Stem Borer)",
+"type": "pest",
+"local_name": "Safaid bal",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "White Grub",
+"type": "pest",
+"local_name": "Veru purugu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "White Grub (Root Eater)",
+"type": "pest",
+"local_name": "Jad ka dushman",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "White Grub / Root Grub",
+"type": "pest",
+"local_name": "Chhedi keet",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Whitefly",
+"type": "pest",
+"local_name": "Safed Makhi",
+"native_script": "",
+"language": "",
+"region": "All cotton states",
+"source": ""
+},
+{
+"standard_name": "Whitefly",
+"type": "pest",
+"local_name": "Thella dhomma",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Whitefly Honeydew",
+"type": "pest",
+"local_name": "Patta chamkila",
+"native_script": "",
+"language": "",
+"region": "North India",
+"source": ""
+},
+{
+"standard_name": "Yellow Mite",
+"type": "pest",
+"local_name": "Pacha nalli",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Yellow Stem Borer",
+"type": "pest",
+"local_name": "Majra Poka",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Yellow Stem Borer",
+"type": "pest",
+"local_name": "Sundi, Tancha keet",
+"native_script": "",
+"language": "",
+"region": "All rice-growing states",
+"source": ""
+},
+{
+"standard_name": "brown plant hoppers",
+"type": "pest",
+"local_name": "Tapkiri Tudtude",
+"native_script": "तपकिरी तुडतुडे",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "case worm",
+"type": "pest",
+"local_name": "Suralitil Ali",
+"native_script": "सुरळीतील अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "earhead bugs",
+"type": "pest",
+"local_name": "Lombyanvaril Dhekún",
+"native_script": "लोंब्यांवरील ढेकूण",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "green leaf hoppers",
+"type": "pest",
+"local_name": "Hirve Tudtude",
+"native_script": "हिरवे तुडतुडे",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "leaf miner",
+"type": "pest",
+"local_name": "Nagali",
+"native_script": "नागअळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "pod borer",
+"type": "pest",
+"local_name": "Ghate Ali",
+"native_script": "घाटे अळी",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "thrips",
+"type": "pest",
+"local_name": "Phulkide",
+"native_script": "फुलकिडे",
+"language": "Marathi",
+"region": "Maharashtra",
+"source": "https://workdrive.zohoexternal.in/file/mr4fv1d864c1fda0d46d1bccae88e8269d9b6"
+},
+{
+"standard_name": "Acre Measurement (Cents)",
+"type": "practice",
+"local_name": "100 centulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Acre Measurement (Square Yards)",
+"type": "practice",
+"local_name": "4840 Chedharapu jaggalu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Agricultural Field",
+"type": "practice",
+"local_name": "Polam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Agricultural Seasons",
+"type": "practice",
+"local_name": "Masaalu, Yasangi, Vanakala panta",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Algal Bloom",
+"type": "practice",
+"local_name": "Chipchipa paani",
+"native_script": "",
+"language": "",
+"region": "Eastern India",
+"source": ""
+},
+{
+"standard_name": "Biofertilizers",
+"type": "practice",
+"local_name": "Jeevana eruvulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Botanical Bio-Pesticide",
+"type": "practice",
+"local_name": "Modified Brahmastra",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Broadcasting Sowing",
+"type": "practice",
+"local_name": "Jemadam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Chemical Control Methods",
+"type": "practice",
+"local_name": "Rasayana paddhatulu, Rasayanalu, Rasayanalu pichukari cheyadam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Chopped Fodder Straw",
+"type": "practice",
+"local_name": "Bhusa",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Cold Shock Stress",
+"type": "practice",
+"local_name": "Achaanak thand",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Copper Micronutrient",
+"type": "practice",
+"local_name": "Ragi",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Crop Residues",
+"type": "practice",
+"local_name": "Panta Avasheshalu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Crop Ripening / Maturity",
+"type": "practice",
+"local_name": "Pakkam",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Crop Rotation",
+"type": "practice",
+"local_name": "Panta marpidi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Cropping Pattern",
+"type": "practice",
+"local_name": "Pantaala Namoona",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Detasseling in Maize",
+"type": "practice",
+"local_name": "Jallulu thesiveyuta",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Detrashing in Sugarcane",
+"type": "practice",
+"local_name": "Chetta chedaram",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Direct Sowing",
+"type": "practice",
+"local_name": "Neruga Vittukovadam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Drip Irrigation",
+"type": "practice",
+"local_name": "Bindhu sedhyam, Chukkala sagu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Dry Straw / Fodder",
+"type": "practice",
+"local_name": "Yendi gaddi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Drying Sheets / Tarpaulin",
+"type": "practice",
+"local_name": "Pallies",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Dryland Agriculture",
+"type": "practice",
+"local_name": "Metta bhummi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Earthworm Manure / Vermicompost",
+"type": "practice",
+"local_name": "Vaanapaamula Eruvu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Farm Yard Manure",
+"type": "practice",
+"local_name": "Pashuvula yeruvu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Farmer",
+"type": "practice",
+"local_name": "Raithu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Flowering Stage",
+"type": "practice",
+"local_name": "Putha dasha",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Fodder Straw / Wheat Turi",
+"type": "practice",
+"local_name": "Kadbi straw, Wheat turi",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Germination Stage",
+"type": "practice",
+"local_name": "Molaka, Molakallu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Grain Formation Stage",
+"type": "practice",
+"local_name": "Ginja dasha",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Granule Formulation",
+"type": "practice",
+"local_name": "Guliklu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Green Manure",
+"type": "practice",
+"local_name": "Pachi rotte yeruvu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Greenhouse Cultivation",
+"type": "practice",
+"local_name": "Haritha gruham, Niyantratha vathavaranamlo pantalu saggu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Hand Hoe / Trowel",
+"type": "practice",
+"local_name": "Khurpa, Kasola, Kasaula",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Harvesting Sickle",
+"type": "practice",
+"local_name": "Kodavali",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Harvesting Stage",
+"type": "practice",
+"local_name": "Kotha, Kothakoyadam",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Hot Dry Wind Stress",
+"type": "practice",
+"local_name": "Sookha hawa",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Humid Heat Stress",
+"type": "practice",
+"local_name": "Chipchipi garmi",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Intercultural Operations",
+"type": "practice",
+"local_name": "Anthar krishi",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Iron Nutrient",
+"type": "practice",
+"local_name": "Inumu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Long Duration Crops",
+"type": "practice",
+"local_name": "Deergakalika panta",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Macro Nutrients",
+"type": "practice",
+"local_name": "Sthula poshkalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Main Field Preparation",
+"type": "practice",
+"local_name": "Pradhana polam",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Mechanical Weed / Field Methods",
+"type": "practice",
+"local_name": "Yantrika paddhatulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Medium Duration Crops",
+"type": "practice",
+"local_name": "Madhyakalika panta",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Micro Nutrients",
+"type": "practice",
+"local_name": "Smuskha poshaklu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Milky Stage",
+"type": "practice",
+"local_name": "Palu dasha",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Mulching",
+"type": "practice",
+"local_name": "Kappadam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Natural / Biological Farming",
+"type": "practice",
+"local_name": "Sahaja, jeeva vyavasayam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Neem Cake Fertilizer",
+"type": "practice",
+"local_name": "Vepa pindi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Nitrogen Fertilizer",
+"type": "practice",
+"local_name": "Natrajan",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Nursery Preparation",
+"type": "practice",
+"local_name": "Narumadi tayari",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Oilseed Cake / Cattle Feed",
+"type": "practice",
+"local_name": "Khal",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Optimum Moisture Tillage / Sowing",
+"type": "practice",
+"local_name": "Wattar",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Organic Farming",
+"type": "practice",
+"local_name": "Sendriya vyavasayam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Organic Manure",
+"type": "practice",
+"local_name": "Sendriya eruvu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Organic Microbial Formulations",
+"type": "practice",
+"local_name": "Beejamrit, Jeevamrit, Ghanjeevamrit",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Paddy Straw Management",
+"type": "practice",
+"local_name": "Prali, Prali Char",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Pest and Disease Management",
+"type": "practice",
+"local_name": "Cheeda peedalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Pheromone Traps",
+"type": "practice",
+"local_name": "Lingakarshak buttalu, Lingakarshika battalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Phosphorus Fertilizer",
+"type": "practice",
+"local_name": "Baswaram",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Plant Growth Regulator",
+"type": "practice",
+"local_name": "Mokkala perugudala niyantrakam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Plant Nutrients",
+"type": "practice",
+"local_name": "Poshakalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Ploughing",
+"type": "practice",
+"local_name": "Dunnadam, Dhunnadam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Pre-Sowing Irrigation",
+"type": "practice",
+"local_name": "Rauni",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Propping in Sugarcane / Banana",
+"type": "practice",
+"local_name": "Aakulatho chuttadam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Puddling",
+"type": "practice",
+"local_name": "Dhammu cheydam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Ratoon Cropping",
+"type": "practice",
+"local_name": "Karshi Cheraku Yajamanyam",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Rice Bran",
+"type": "practice",
+"local_name": "Thavudu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Rice Husk",
+"type": "practice",
+"local_name": "Ooka",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Saline-Alkaline Soil Reclamation",
+"type": "practice",
+"local_name": "Kallar",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Seed Treatment",
+"type": "practice",
+"local_name": "Vithana sudhi, Vethana shudhi",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Seed Varieties",
+"type": "practice",
+"local_name": "Rakalu, Vividha rakala vittanalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Short Duration Crops",
+"type": "practice",
+"local_name": "Salpa kalika panta",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Soil Moisture",
+"type": "practice",
+"local_name": "Thema, Tema",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Soil Moisture Conservation",
+"type": "practice",
+"local_name": "Gil dabna",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Soil Testing",
+"type": "practice",
+"local_name": "Bhummi priksha",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Sowing Behind Plough (Kera / Pora)",
+"type": "practice",
+"local_name": "Kera, Pora",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Sowing Method",
+"type": "practice",
+"local_name": "Vithu paddathi, Daram tho natadam",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Sowing Time",
+"type": "practice",
+"local_name": "Vithe kalamu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Spraying Operation",
+"type": "practice",
+"local_name": "Pichikari",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Sticky Traps",
+"type": "practice",
+"local_name": "Jiguru attalu, Jeguru attalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Sudden Rain Stress",
+"type": "practice",
+"local_name": "Barish ka jhatka",
+"native_script": "",
+"language": "",
+"region": "Pan-India",
+"source": ""
+},
+{
+"standard_name": "Threshing",
+"type": "practice",
+"local_name": "Nurpidi",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Tillering Stage",
+"type": "practice",
+"local_name": "Pakka moggalu, Pilakalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Traditional Farming Methods",
+"type": "practice",
+"local_name": "Sampradaya paddhatulu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Transplantation Stage",
+"type": "practice",
+"local_name": "Natu, Vaari natadam, vudupu veyadam",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Tree Host Plant",
+"type": "practice",
+"local_name": "Rukmanjani",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Trimming / Pruning",
+"type": "practice",
+"local_name": "Kathirimpulu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Water Management",
+"type": "practice",
+"local_name": "Neeti yajamanyam",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Weed Management",
+"type": "practice",
+"local_name": "Kalupu nivarana, Kalupu mandhu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Wooden Leveler / Bund Former",
+"type": "practice",
+"local_name": "Jindra",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Wooden Pitchfork",
+"type": "practice",
+"local_name": "Trangli",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Acidic pH Soil",
+"type": "soil",
+"local_name": "Amla",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Alkaline pH Soil",
+"type": "soil",
+"local_name": "Kshara",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Black Soil / Regur",
+"type": "soil",
+"local_name": "Regadi nelalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Clayey Soil",
+"type": "soil",
+"local_name": "Banka mati",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Cold Soil",
+"type": "soil",
+"local_name": "Thandi mitti",
+"native_script": "",
+"language": "",
+"region": "Eastern state",
+"source": ""
+},
+{
+"standard_name": "Hungry Soil (Low Organic Matter)",
+"type": "soil",
+"local_name": "Bhookhi mitti",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Low Fertility Soil",
+"type": "soil",
+"local_name": "Peeli mitti",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Neutral pH Soil",
+"type": "soil",
+"local_name": "Tatastha",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Red Soil",
+"type": "soil",
+"local_name": "Erra nelalu, Yerra mati",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Saline Soil",
+"type": "soil",
+"local_name": "Choudu nelalu",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Saline Soil / Usar",
+"type": "soil",
+"local_name": "Reh, Usar",
+"native_script": "",
+"language": "",
+"region": "UP, Bihar",
+"source": "https://www.kharagpurcollege.ac.in/studyMaterial/52445Indian-Soil-Geography-semester-III-07-09-2020.pdf"
+},
+{
+"standard_name": "Sandy Soil",
+"type": "soil",
+"local_name": "Bhura mitti",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Soil Fertility",
+"type": "soil",
+"local_name": "Bhusaram, Saravantamaina matti",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Sticky Clay Soil",
+"type": "soil",
+"local_name": "Chipchipi mitti",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Toxic Soil (Iron Toxicity)",
+"type": "soil",
+"local_name": "Zehri mitti",
+"native_script": "",
+"language": "",
+"region": "Kerala",
+"source": ""
+},
+{
+"standard_name": "Barnyard Grass",
+"type": "weed",
+"local_name": "Shama Ghas",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Barnyard Grass",
+"type": "weed",
+"local_name": "Adivi vari",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Bermuda Grass",
+"type": "weed",
+"local_name": "Daro",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Bermuda Grass",
+"type": "weed",
+"local_name": "Arukampul",
+"native_script": "",
+"language": "",
+"region": "Tamil Nadu",
+"source": ""
+},
+{
+"standard_name": "Bermuda Grass",
+"type": "weed",
+"local_name": "Garika Gaddi, garaika",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Blumea Weed",
+"type": "weed",
+"local_name": "Pokasunga",
+"native_script": "",
+"language": "",
+"region": "Odisha",
+"source": ""
+},
+{
+"standard_name": "Brahmi / Water Hyssop",
+"type": "weed",
+"local_name": "Panikundi",
+"native_script": "",
+"language": "",
+"region": "Odisha",
+"source": ""
+},
+{
+"standard_name": "Broadleaf Weeds Complex",
+"type": "weed",
+"local_name": "Kandiali palak, Makoh, Rari, Rewari, Hirankhuri, Button booti",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Browntop Millet / Butter Rice Grass",
+"type": "weed",
+"local_name": "Benne akki hullu",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Burr Grass",
+"type": "weed",
+"local_name": "Bhurat",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Carrot Grass",
+"type": "weed",
+"local_name": "Gajar Gavat",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Chicory",
+"type": "weed",
+"local_name": "Kashni",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Chinese Grass Weed",
+"type": "weed",
+"local_name": "Chini gha",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Coat Buttons",
+"type": "weed",
+"local_name": "Ghaburi",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Coat Buttons",
+"type": "weed",
+"local_name": "Vettukaaya poondu",
+"native_script": "",
+"language": "",
+"region": "Tamil Nadu",
+"source": ""
+},
+{
+"standard_name": "Coat Buttons",
+"type": "weed",
+"local_name": "Kurikootticheera",
+"native_script": "",
+"language": "",
+"region": "Kerala",
+"source": ""
+},
+{
+"standard_name": "Common Vetch / Pea Weed",
+"type": "weed",
+"local_name": "Rewari",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Congress Grass",
+"type": "weed",
+"local_name": "Congress grass",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Congress Weed",
+"type": "weed",
+"local_name": "Vaiyaribhama",
+"native_script": "వయ్యారిభామ",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Country Mallow",
+"type": "weed",
+"local_name": "Kanghi buti",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Crabgrass",
+"type": "weed",
+"local_name": "Takri ghas",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Crowfoot Grass",
+"type": "weed",
+"local_name": "Madhana, Makra",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Dayflower",
+"type": "weed",
+"local_name": "Bans Patta",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Dodder",
+"type": "weed",
+"local_name": "Amarbel",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Field Bindweed",
+"type": "weed",
+"local_name": "Lapeta vel, Guara vel",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Horse Purslane",
+"type": "weed",
+"local_name": "Itsit, Chupatti",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Johnson Grass",
+"type": "weed",
+"local_name": "Baru",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Jungle Rice",
+"type": "weed",
+"local_name": "Samo",
+"native_script": "",
+"language": "",
+"region": "Gujarat",
+"source": ""
+},
+{
+"standard_name": "Jungle Rice / Barnyard Grass",
+"type": "weed",
+"local_name": "Swank",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Lamb's Quarters",
+"type": "weed",
+"local_name": "Bathua",
+"native_script": "",
+"language": "",
+"region": "Haryana",
+"source": ""
+},
+{
+"standard_name": "Little Seed Canary Grass",
+"type": "weed",
+"local_name": "Gulli Danda",
+"native_script": "",
+"language": "",
+"region": "Uttar Pradesh",
+"source": ""
+},
+{
+"standard_name": "Little Seed Canary Grass",
+"type": "weed",
+"local_name": "Mandusi, Kanki, Sitte Booti, Gulli Danda, Gehu Ki Mama",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Mexican Prickly Poppy",
+"type": "weed",
+"local_name": "Satyanaashi",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Nut Sedge",
+"type": "weed",
+"local_name": "Mutha Ghas",
+"native_script": "",
+"language": "",
+"region": "West Bengal",
+"source": ""
+},
+{
+"standard_name": "Nut Sedge Complex",
+"type": "weed",
+"local_name": "Paddy mothas, Wala motha, Gandi wala motha, Chhatri wala motha, Dodiyan wala motha",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Prickly Chaff Flower",
+"type": "weed",
+"local_name": "Aghada",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "Prickly Chaff Flower",
+"type": "weed",
+"local_name": "Puth kanda",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Purple Nut Sedge",
+"type": "weed",
+"local_name": "Motha",
+"native_script": "मोथा",
+"language": "",
+"region": "Bihar",
+"source": "https://www.bausabour.ac.in/packages-of-practices.aspx"
+},
+{
+"standard_name": "Purple Nut Sedge",
+"type": "weed",
+"local_name": "Thunga",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Purple Nut Sedge",
+"type": "weed",
+"local_name": "Dila, Deela",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Rabi Broadleaf Weeds Complex",
+"type": "weed",
+"local_name": "Bathu, Billi booti, Jangli hallon, Pitpapra, Jangli senji, Maina, Maini, Jangli palak",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Sedges",
+"type": "weed",
+"local_name": "Thunga jathi",
+"native_script": "",
+"language": "",
+"region": "AP/TS",
+"source": ""
+},
+{
+"standard_name": "Sweet Signalgrass",
+"type": "weed",
+"local_name": "Hanchi harak hullu",
+"native_script": "",
+"language": "",
+"region": "Karnataka",
+"source": ""
+},
+{
+"standard_name": "Velvetleaf / Yellow Abutilon",
+"type": "weed",
+"local_name": "Peeli buti",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Viper Grass",
+"type": "weed",
+"local_name": "Gunta nakka gaddi",
+"native_script": "గుంటనక్క గడ్డి",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Water Weeds / Wild Canna",
+"type": "weed",
+"local_name": "Ghrilla, Sanni, Sani, Ghuien",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Weeds (General)",
+"type": "weed",
+"local_name": "Kalupu",
+"native_script": "",
+"language": "",
+"region": "Andhra / TS",
+"source": ""
+},
+{
+"standard_name": "Wild Oat",
+"type": "weed",
+"local_name": "Jangli Jai",
+"native_script": "",
+"language": "",
+"region": "Haryana",
+"source": ""
+},
+{
+"standard_name": "Wild Oat",
+"type": "weed",
+"local_name": "Jangli Javi",
+"native_script": "",
+"language": "",
+"region": "Punjab",
+"source": ""
+},
+{
+"standard_name": "Wild Rice",
+"type": "weed",
+"local_name": "Banra",
+"native_script": "",
+"language": "",
+"region": "Assam",
+"source": ""
+},
+{
+"standard_name": "Wild Taro",
+"type": "weed",
+"local_name": "Pani-Kachu",
+"native_script": "",
+"language": "",
+"region": "Assam",
+"source": ""
+},
+{
+"standard_name": "Yellow Prickly Poppy",
+"type": "weed",
+"local_name": "Pili Kateri",
+"native_script": "",
+"language": "",
+"region": "Rajasthan",
+"source": ""
+},
+{
+"standard_name": "Yellow Thorn Apple",
+"type": "weed",
+"local_name": "Pivala Dhotra",
+"native_script": "",
+"language": "",
+"region": "Maharashtra",
+"source": ""
+},
+{
+"standard_name": "2,4, 5-t",
+"type": "chemical",
+"local_name": "2,4,5-t",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "2,4, 5-t",
+"type": "chemical",
+"local_name": "esteron 245",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "2,4, 5-t",
+"type": "chemical",
+"local_name": "2,4, 5-t",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "2,4, 5-t",
+"type": "chemical",
+"local_name": "weedone 2,4,5-t",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "2,4, 5-t",
+"type": "chemical",
+"local_name": "2,4,5-trichlorophenoxyacetic acid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "lasso",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "cp 50144",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "2-chloro-n-(2,6-diethylphenyl)-n-(methoxymethyl)acetamide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "micro-tech",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "alanex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "alachlor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Alachlor",
+"type": "chemical",
+"local_name": "intruder",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldicarb",
+"type": "chemical",
+"local_name": "2-methyl-2-(methylthio)propanal o-(n-methylcarbamoyl)oxime",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldicarb",
+"type": "chemical",
+"local_name": "aldicarb sulfone",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldicarb",
+"type": "chemical",
+"local_name": "temik",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldicarb",
+"type": "chemical",
+"local_name": "aldicarb",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldicarb",
+"type": "chemical",
+"local_name": "uc 21149",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldicarb",
+"type": "chemical",
+"local_name": "aldicarb sulfoxide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldrin",
+"type": "chemical",
+"local_name": "seedrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldrin",
+"type": "chemical",
+"local_name": "hhdn",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldrin",
+"type": "chemical",
+"local_name": "octalene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldrin",
+"type": "chemical",
+"local_name": "1,2,3,4,10,10-hexachloro-1,4,4a,5,8,8a-hexahydro-1,4:5,8-dimethanonaphthalene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldrin",
+"type": "chemical",
+"local_name": "aldrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aldrin",
+"type": "chemical",
+"local_name": "aldrex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "aluminum phosphide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "aluminium phosphide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "alp",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "celphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "quickphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "detia",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Aluminium Phosphide",
+"type": "chemical",
+"local_name": "phostoxin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ammonium Sulphamate",
+"type": "chemical",
+"local_name": "ammonium sulfamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ammonium Sulphamate",
+"type": "chemical",
+"local_name": "ams",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ammonium Sulphamate",
+"type": "chemical",
+"local_name": "ammonium sulphamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ammonium Sulphamate",
+"type": "chemical",
+"local_name": "sulfamic acid monoammonium salt",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ammonium Sulphamate",
+"type": "chemical",
+"local_name": "ammate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Ethyl",
+"type": "chemical",
+"local_name": "azinphos ethyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Ethyl",
+"type": "chemical",
+"local_name": "azinphos-ethyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Ethyl",
+"type": "chemical",
+"local_name": "ethyl azinphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Ethyl",
+"type": "chemical",
+"local_name": "gusathion a",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Ethyl",
+"type": "chemical",
+"local_name": "cotnion-ethyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Methyl",
+"type": "chemical",
+"local_name": "guthion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Methyl",
+"type": "chemical",
+"local_name": "gusathion m",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Methyl",
+"type": "chemical",
+"local_name": "azinphos methyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Methyl",
+"type": "chemical",
+"local_name": "azinphos-methyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Azinphos Methyl",
+"type": "chemical",
+"local_name": "cotnion-methyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benomyl",
+"type": "chemical",
+"local_name": "methyl 1-(butylcarbamoyl)benzimidazol-2-ylcarbamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benomyl",
+"type": "chemical",
+"local_name": "fundazol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benomyl",
+"type": "chemical",
+"local_name": "tersan 1991",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benomyl",
+"type": "chemical",
+"local_name": "benlate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benomyl",
+"type": "chemical",
+"local_name": "benomyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "benzene hexachloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "hexachlorocyclohexane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "gammexane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "agrocide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "hch",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "bhc",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Benzene Hexachloride",
+"type": "chemical",
+"local_name": "lindane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Binapacryl",
+"type": "chemical",
+"local_name": "binapacryl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Binapacryl",
+"type": "chemical",
+"local_name": "2-sec-butyl-4,6-dinitrophenyl 3-methylcrotonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Binapacryl",
+"type": "chemical",
+"local_name": "acricid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Binapacryl",
+"type": "chemical",
+"local_name": "endosan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Binapacryl",
+"type": "chemical",
+"local_name": "morocide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Binapacryl",
+"type": "chemical",
+"local_name": "ambox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Arsenate",
+"type": "chemical",
+"local_name": "pencal",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Arsenate",
+"type": "chemical",
+"local_name": "spra-cal",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Arsenate",
+"type": "chemical",
+"local_name": "tricalcium arsenate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Arsenate",
+"type": "chemical",
+"local_name": "calcium arsenate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Cyanide",
+"type": "chemical",
+"local_name": "cyanogas",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Cyanide",
+"type": "chemical",
+"local_name": "calcium cyanide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Cyanide",
+"type": "chemical",
+"local_name": "calcyanide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Calcium Cyanide",
+"type": "chemical",
+"local_name": "black cyanide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Captafol 80% Powder",
+"type": "chemical",
+"local_name": "merpafol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Captafol 80% Powder",
+"type": "chemical",
+"local_name": "captafol 80% powder",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Captafol 80% Powder",
+"type": "chemical",
+"local_name": "crisfolatan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Captafol 80% Powder",
+"type": "chemical",
+"local_name": "difolatan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Captafol 80% Powder",
+"type": "chemical",
+"local_name": "captafol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbaryl",
+"type": "chemical",
+"local_name": "carbaril",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbaryl",
+"type": "chemical",
+"local_name": "arylam",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbaryl",
+"type": "chemical",
+"local_name": "carylderm",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbaryl",
+"type": "chemical",
+"local_name": "sevin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbaryl",
+"type": "chemical",
+"local_name": "1-naphthyl methylcarbamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbaryl",
+"type": "chemical",
+"local_name": "carbaryl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbofuran",
+"type": "chemical",
+"local_name": "yaltox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbofuran",
+"type": "chemical",
+"local_name": "2,2-dimethyl-2,3-dihydro-1-benzofuran-7-yl methylcarbamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbofuran",
+"type": "chemical",
+"local_name": "carbofuran",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbofuran",
+"type": "chemical",
+"local_name": "furadan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbofuran",
+"type": "chemical",
+"local_name": "curaterr",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbophenothion",
+"type": "chemical",
+"local_name": "lethox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbophenothion",
+"type": "chemical",
+"local_name": "carbophenothion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbophenothion",
+"type": "chemical",
+"local_name": "garrathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbophenothion",
+"type": "chemical",
+"local_name": "trithion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Carbophenothion",
+"type": "chemical",
+"local_name": "s-{[(4-chlorophenyl)thio]methyl} o,o-diethyl phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chinomethionate (morestan)",
+"type": "chemical",
+"local_name": "quinomethionate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chinomethionate (morestan)",
+"type": "chemical",
+"local_name": "morestan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chinomethionate (morestan)",
+"type": "chemical",
+"local_name": "oxythioquinox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chinomethionate (morestan)",
+"type": "chemical",
+"local_name": "chinomethionate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chinomethionate (morestan)",
+"type": "chemical",
+"local_name": "chinomethionate (morestan)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chinomethionate (morestan)",
+"type": "chemical",
+"local_name": "chinomethionat",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorbenzilate",
+"type": "chemical",
+"local_name": "chlorobenzilate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorbenzilate",
+"type": "chemical",
+"local_name": "ethyl 2,2-bis(4-chlorophenyl)-2-hydroxyacetate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorbenzilate",
+"type": "chemical",
+"local_name": "chlorbenzilate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorbenzilate",
+"type": "chemical",
+"local_name": "akar",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorbenzilate",
+"type": "chemical",
+"local_name": "acaraben",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorbenzilate",
+"type": "chemical",
+"local_name": "folbex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlordane",
+"type": "chemical",
+"local_name": "1,2,4,5,6,7,8,8-octachloro-2,3,3a,4,7,7a-hexahydro-4,7-methano-1h-indene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlordane",
+"type": "chemical",
+"local_name": "velsicol 1068",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlordane",
+"type": "chemical",
+"local_name": "octachlor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlordane",
+"type": "chemical",
+"local_name": "toxichlor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlordane",
+"type": "chemical",
+"local_name": "chlordan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlordane",
+"type": "chemical",
+"local_name": "chlordane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorofenvinphos",
+"type": "chemical",
+"local_name": "supona",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorofenvinphos",
+"type": "chemical",
+"local_name": "dermaton",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorofenvinphos",
+"type": "chemical",
+"local_name": "chlorfenvinphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorofenvinphos",
+"type": "chemical",
+"local_name": "birlane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorofenvinphos",
+"type": "chemical",
+"local_name": "cvp",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorofenvinphos",
+"type": "chemical",
+"local_name": "chlorofenvinphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorpyriphos",
+"type": "chemical",
+"local_name": "chlorpyriphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorpyriphos",
+"type": "chemical",
+"local_name": "o,o-diethyl o-3,5,6-trichloropyridin-2-yl phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorpyriphos",
+"type": "chemical",
+"local_name": "dursban",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorpyriphos",
+"type": "chemical",
+"local_name": "lorsban",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorpyriphos",
+"type": "chemical",
+"local_name": "chlorpyrifos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Chlorpyriphos",
+"type": "chemical",
+"local_name": "brodan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "copper acetoarsenite",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "schweinfurt green",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "copper(ii) acetoarsenite",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "paris green",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "imperial green",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "emerald green",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Copper Acetoarsenite",
+"type": "chemical",
+"local_name": "vienna green",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Cypermethrin",
+"type": "chemical",
+"local_name": "ammo",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Cypermethrin",
+"type": "chemical",
+"local_name": "cymbush",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Cypermethrin",
+"type": "chemical",
+"local_name": "cypermethrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Cypermethrin",
+"type": "chemical",
+"local_name": "ripcord",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Cypermethrin",
+"type": "chemical",
+"local_name": "cyperkill",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Cypermethrin",
+"type": "chemical",
+"local_name": "demon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dalapon",
+"type": "chemical",
+"local_name": "proprop",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dalapon",
+"type": "chemical",
+"local_name": "dowpon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dalapon",
+"type": "chemical",
+"local_name": "radapon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dalapon",
+"type": "chemical",
+"local_name": "dalapon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dalapon",
+"type": "chemical",
+"local_name": "2,2-dichloropropanoic acid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dazomet",
+"type": "chemical",
+"local_name": "3,5-dimethyl-1,3,5-thiadiazinane-2-thione",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dazomet",
+"type": "chemical",
+"local_name": "mylone",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dazomet",
+"type": "chemical",
+"local_name": "fongasan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dazomet",
+"type": "chemical",
+"local_name": "dazomet",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dazomet",
+"type": "chemical",
+"local_name": "basamid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Diazinon",
+"type": "chemical",
+"local_name": "diazinon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Diazinon",
+"type": "chemical",
+"local_name": "spectracide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Diazinon",
+"type": "chemical",
+"local_name": "neocidol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Diazinon",
+"type": "chemical",
+"local_name": "o,o-diethyl o-[4-methyl-6-(propan-2-yl)pyrimidin-2-yl] phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Diazinon",
+"type": "chemical",
+"local_name": "basudin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dibromochloropropane (dbcp)",
+"type": "chemical",
+"local_name": "dbcp",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dibromochloropropane (dbcp)",
+"type": "chemical",
+"local_name": "1,2-dibromo-3-chloropropane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dibromochloropropane (dbcp)",
+"type": "chemical",
+"local_name": "dibromochloropropane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dibromochloropropane (dbcp)",
+"type": "chemical",
+"local_name": "fumazone",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dibromochloropropane (dbcp)",
+"type": "chemical",
+"local_name": "nemagon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dibromochloropropane (dbcp)",
+"type": "chemical",
+"local_name": "bbc 12",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dichlorovos",
+"type": "chemical",
+"local_name": "vapona",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dichlorovos",
+"type": "chemical",
+"local_name": "ddvp",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dichlorovos",
+"type": "chemical",
+"local_name": "dichlorvos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dichlorovos",
+"type": "chemical",
+"local_name": "2,2-dichlorovinyl dimethyl phosphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dichlorovos",
+"type": "chemical",
+"local_name": "dichlorovos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dichlorovos",
+"type": "chemical",
+"local_name": "nuvan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicofol",
+"type": "chemical",
+"local_name": "acarin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicofol",
+"type": "chemical",
+"local_name": "kelthane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicofol",
+"type": "chemical",
+"local_name": "mitigan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicofol",
+"type": "chemical",
+"local_name": "dicofol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicofol",
+"type": "chemical",
+"local_name": "2,2,2-trichloro-1,1-bis(4-chlorophenyl)ethanol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "dichloro diphenyl trichloroethane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "dicohlro diphenyl trichloroethane (ddt)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "chlorophenothane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "dicohlro diphenyl trichloroethane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "dicophane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "1,1,1-trichloro-2,2-bis(4-chlorophenyl)ethane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicohlro Diphenyl Trichloroethane (ddt)",
+"type": "chemical",
+"local_name": "ddt",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicrotophos",
+"type": "chemical",
+"local_name": "carbicron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicrotophos",
+"type": "chemical",
+"local_name": "ektafos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicrotophos",
+"type": "chemical",
+"local_name": "dicrotophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicrotophos",
+"type": "chemical",
+"local_name": "bidrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dicrotophos",
+"type": "chemical",
+"local_name": "(e)-2-dimethylcarbamoyl-1-methylvinyl dimethyl phosphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dieldrin",
+"type": "chemical",
+"local_name": "quintox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dieldrin",
+"type": "chemical",
+"local_name": "dieldrite",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dieldrin",
+"type": "chemical",
+"local_name": "alvit",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dieldrin",
+"type": "chemical",
+"local_name": "panoram d-31",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dieldrin",
+"type": "chemical",
+"local_name": "heod",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dieldrin",
+"type": "chemical",
+"local_name": "dieldrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dimethoate",
+"type": "chemical",
+"local_name": "perfekthion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dimethoate",
+"type": "chemical",
+"local_name": "cygon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dimethoate",
+"type": "chemical",
+"local_name": "dimethoate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dimethoate",
+"type": "chemical",
+"local_name": "rogor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dimethoate",
+"type": "chemical",
+"local_name": "o,o-dimethyl s-methylcarbamoylmethyl phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dimethoate",
+"type": "chemical",
+"local_name": "roxion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dinocap",
+"type": "chemical",
+"local_name": "2-(1-methylheptyl)-4,6-dinitrophenyl crotonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dinocap",
+"type": "chemical",
+"local_name": "mildex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dinocap",
+"type": "chemical",
+"local_name": "karathane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dinocap",
+"type": "chemical",
+"local_name": "dinocap",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Dinocap",
+"type": "chemical",
+"local_name": "crotothane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "endosulfron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "endosulfan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "phaser",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "cyclodan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "thiodan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "6,7,8,9,10,10-hexachloro-1,5,5a,6,9,9a-hexahydro-6,9-methano-2,4,3-benzodioxathiepine-3-oxide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endosulfron",
+"type": "chemical",
+"local_name": "benzoepin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endrin",
+"type": "chemical",
+"local_name": "mendrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endrin",
+"type": "chemical",
+"local_name": "hexadrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endrin",
+"type": "chemical",
+"local_name": "1,2,3,4,10,10-hexachloro-6,7-epoxy-1,4,4a,5,6,7,8,8a-octahydro-1,4-endo,endo-5,8-dimethanonaphthalene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endrin",
+"type": "chemical",
+"local_name": "endrex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Endrin",
+"type": "chemical",
+"local_name": "endrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Epn",
+"type": "chemical",
+"local_name": "santox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Epn",
+"type": "chemical",
+"local_name": "epn",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Epn",
+"type": "chemical",
+"local_name": "o-ethyl o-(4-nitrophenyl) phenylphosphonothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "ethylmercury chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "emc",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "ceresan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "granosan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "ethyl mercury chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "ethyl parathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "thiophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "o,o-diethyl o-(4-nitrophenyl) phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "parathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "e605",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "parathion-ethyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethyl Parathion",
+"type": "chemical",
+"local_name": "folidol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethylene Dibromide (edb)",
+"type": "chemical",
+"local_name": "dowfume",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethylene Dibromide (edb)",
+"type": "chemical",
+"local_name": "ethylene dibromide (edb)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethylene Dibromide (edb)",
+"type": "chemical",
+"local_name": "1,2-dibromoethane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethylene Dibromide (edb)",
+"type": "chemical",
+"local_name": "bromofume",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethylene Dibromide (edb)",
+"type": "chemical",
+"local_name": "edb",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ethylene Dibromide (edb)",
+"type": "chemical",
+"local_name": "ethylene dibromide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenarimol",
+"type": "chemical",
+"local_name": "rubigan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenarimol",
+"type": "chemical",
+"local_name": "fenarimol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenarimol",
+"type": "chemical",
+"local_name": "(rs)-2,4'-dichloro-α-(pyrimidin-5-yl)benzhydryl alcohol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenarimol",
+"type": "chemical",
+"local_name": "rimol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenarimol",
+"type": "chemical",
+"local_name": "bloc",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenitrothion",
+"type": "chemical",
+"local_name": "folithion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenitrothion",
+"type": "chemical",
+"local_name": "mep",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenitrothion",
+"type": "chemical",
+"local_name": "fenitrothion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenitrothion",
+"type": "chemical",
+"local_name": "accothion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenitrothion",
+"type": "chemical",
+"local_name": "sumithion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenitrothion",
+"type": "chemical",
+"local_name": "o,o-dimethyl o-(3-methyl-4-nitrophenyl) phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenthion",
+"type": "chemical",
+"local_name": "lebaycid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenthion",
+"type": "chemical",
+"local_name": "mercaptophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenthion",
+"type": "chemical",
+"local_name": "entex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenthion",
+"type": "chemical",
+"local_name": "baytex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenthion",
+"type": "chemical",
+"local_name": "o,o-dimethyl o-[3-methyl-4-(methylsulfanyl)phenyl] phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fenthion",
+"type": "chemical",
+"local_name": "fenthion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Acetate",
+"type": "chemical",
+"local_name": "brestan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Acetate",
+"type": "chemical",
+"local_name": "triphenyltin acetate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Acetate",
+"type": "chemical",
+"local_name": "fentin acetate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Acetate",
+"type": "chemical",
+"local_name": "batasan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Hydroxide",
+"type": "chemical",
+"local_name": "tubotin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Hydroxide",
+"type": "chemical",
+"local_name": "du-ter",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Hydroxide",
+"type": "chemical",
+"local_name": "fentin hydroxide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Hydroxide",
+"type": "chemical",
+"local_name": "fenolovo",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Fentin Hydroxide",
+"type": "chemical",
+"local_name": "triphenyltin hydroxide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ferbam",
+"type": "chemical",
+"local_name": "tris(dimethyldithiocarbamato)iron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ferbam",
+"type": "chemical",
+"local_name": "karbam black",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ferbam",
+"type": "chemical",
+"local_name": "fermate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ferbam",
+"type": "chemical",
+"local_name": "ferbam",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Ferbam",
+"type": "chemical",
+"local_name": "ferric dimethyldithiocarbamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Formothion",
+"type": "chemical",
+"local_name": "formothion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Formothion",
+"type": "chemical",
+"local_name": "anthio",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Formothion",
+"type": "chemical",
+"local_name": "s-[2-(formylmethylamino)-2-oxoethyl] o,o-dimethyl phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Formothion",
+"type": "chemical",
+"local_name": "aflix",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Heptachlor",
+"type": "chemical",
+"local_name": "heptachlorane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Heptachlor",
+"type": "chemical",
+"local_name": "heptachlor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Heptachlor",
+"type": "chemical",
+"local_name": "velsicol 104",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Heptachlor",
+"type": "chemical",
+"local_name": "drinox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Heptachlor",
+"type": "chemical",
+"local_name": "rhodiachlor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Lead Arsenate",
+"type": "chemical",
+"local_name": "lead(ii) arsenate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Lead Arsenate",
+"type": "chemical",
+"local_name": "lead arsenate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Lead Arsenate",
+"type": "chemical",
+"local_name": "gypsine",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Lead Arsenate",
+"type": "chemical",
+"local_name": "schultenite",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Lead Arsenate",
+"type": "chemical",
+"local_name": "soprabel",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Leptophos (phosvel)",
+"type": "chemical",
+"local_name": "vcs 506",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Leptophos (phosvel)",
+"type": "chemical",
+"local_name": "abar",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Leptophos (phosvel)",
+"type": "chemical",
+"local_name": "leptophos (phosvel)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Leptophos (phosvel)",
+"type": "chemical",
+"local_name": "leptophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Leptophos (phosvel)",
+"type": "chemical",
+"local_name": "phosvel",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Leptophos (phosvel)",
+"type": "chemical",
+"local_name": "o-(4-bromo-2,5-dichlorophenyl) o-methyl phenylphosphonothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Linuron",
+"type": "chemical",
+"local_name": "lorox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Linuron",
+"type": "chemical",
+"local_name": "linuron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Linuron",
+"type": "chemical",
+"local_name": "afalon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Linuron",
+"type": "chemical",
+"local_name": "linex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Linuron",
+"type": "chemical",
+"local_name": "3-(3,4-dichlorophenyl)-1-methoxy-1-methylurea",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Malathion",
+"type": "chemical",
+"local_name": "malathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Malathion",
+"type": "chemical",
+"local_name": "diethyl 2-[(dimethoxyphosphinothioyl)sulfanyl]butanedioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Malathion",
+"type": "chemical",
+"local_name": "cythion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Malathion",
+"type": "chemical",
+"local_name": "mercaptothion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Malathion",
+"type": "chemical",
+"local_name": "carbofos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Malathion",
+"type": "chemical",
+"local_name": "maldison",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Maleic Hydrazide",
+"type": "chemical",
+"local_name": "royal mh-30",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Maleic Hydrazide",
+"type": "chemical",
+"local_name": "1,2-dihydropyridazine-3,6-dione",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Maleic Hydrazide",
+"type": "chemical",
+"local_name": "maleic hydrazide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Maleic Hydrazide",
+"type": "chemical",
+"local_name": "mh-30",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Maleic Hydrazide",
+"type": "chemical",
+"local_name": "fazor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mancozeb",
+"type": "chemical",
+"local_name": "manzate 200",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mancozeb",
+"type": "chemical",
+"local_name": "penncozeb",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mancozeb",
+"type": "chemical",
+"local_name": "mancozeb",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mancozeb",
+"type": "chemical",
+"local_name": "manganese ethylenebis(dithiocarbamate) (polymeric) complex with zinc salt",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mancozeb",
+"type": "chemical",
+"local_name": "nemispor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mancozeb",
+"type": "chemical",
+"local_name": "dithane m-45",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Menazon",
+"type": "chemical",
+"local_name": "menazon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Menazon",
+"type": "chemical",
+"local_name": "s-((4,6-diamino-1,3,5-triazin-2-yl)methyl) o,o-dimethyl phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Menazon",
+"type": "chemical",
+"local_name": "saphicol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Menazon",
+"type": "chemical",
+"local_name": "saphizon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Menazon",
+"type": "chemical",
+"local_name": "sayfos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mephosfolan",
+"type": "chemical",
+"local_name": "diethyl (4-methyl-1,3-dithiolan-2-ylidene)phosphoramidate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mephosfolan",
+"type": "chemical",
+"local_name": "mephosfolan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mephosfolan",
+"type": "chemical",
+"local_name": "cytrolane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methomyl",
+"type": "chemical",
+"local_name": "s-methyl n-(methylcarbamoyloxy)thioacetimidate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methomyl",
+"type": "chemical",
+"local_name": "methomyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methomyl",
+"type": "chemical",
+"local_name": "lannate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methomyl",
+"type": "chemical",
+"local_name": "kipsin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methomyl",
+"type": "chemical",
+"local_name": "nudrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methoxy Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "memc",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methoxy Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "aretan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methoxy Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "methoxyethylmercury chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methoxy Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "methoxy ethyl mercury chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methoxy Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "agallol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methoxy Ethyl Mercury Chloride",
+"type": "chemical",
+"local_name": "ceresan universal",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Bromide",
+"type": "chemical",
+"local_name": "methyl bromide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Bromide",
+"type": "chemical",
+"local_name": "profume",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Bromide",
+"type": "chemical",
+"local_name": "embafume",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Bromide",
+"type": "chemical",
+"local_name": "bromomethane",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Bromide",
+"type": "chemical",
+"local_name": "haltox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "parathion-methyl",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "folidol-m",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "o,o-dimethyl o-(4-nitrophenyl) phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "penncap-m",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "dalf",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "metacid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Methyl Parathion",
+"type": "chemical",
+"local_name": "methyl parathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Metoxuron",
+"type": "chemical",
+"local_name": "3-(3-chloro-4-methoxyphenyl)-1,1-dimethylurea",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Metoxuron",
+"type": "chemical",
+"local_name": "metoxuron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Metoxuron",
+"type": "chemical",
+"local_name": "deftor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Metoxuron",
+"type": "chemical",
+"local_name": "purivel",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Metoxuron",
+"type": "chemical",
+"local_name": "dosanex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mevinphos (phosdrin)",
+"type": "chemical",
+"local_name": "mevinphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mevinphos (phosdrin)",
+"type": "chemical",
+"local_name": "duraphos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mevinphos (phosdrin)",
+"type": "chemical",
+"local_name": "2-methoxycarbonyl-1-methylvinyl dimethyl phosphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mevinphos (phosdrin)",
+"type": "chemical",
+"local_name": "gesfid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mevinphos (phosdrin)",
+"type": "chemical",
+"local_name": "phosdrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Mevinphos (phosdrin)",
+"type": "chemical",
+"local_name": "mevinphos (phosdrin)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Monocrotophos",
+"type": "chemical",
+"local_name": "monocrotophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Monocrotophos",
+"type": "chemical",
+"local_name": "azodrin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Monocrotophos",
+"type": "chemical",
+"local_name": "nuvacron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Monocrotophos",
+"type": "chemical",
+"local_name": "monocron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Monocrotophos",
+"type": "chemical",
+"local_name": "dimethyl (e)-1-methyl-2-(methylcarbamoyl)vinyl phosphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nickel Chloride",
+"type": "chemical",
+"local_name": "nickel dichloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nickel Chloride",
+"type": "chemical",
+"local_name": "nickel(ii) chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nickel Chloride",
+"type": "chemical",
+"local_name": "nickelous chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nickel Chloride",
+"type": "chemical",
+"local_name": "nickel chloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nicotin Sulfate",
+"type": "chemical",
+"local_name": "nicotin sulfate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nicotin Sulfate",
+"type": "chemical",
+"local_name": "nicotine sulfate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nicotin Sulfate",
+"type": "chemical",
+"local_name": "vofatox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nicotin Sulfate",
+"type": "chemical",
+"local_name": "black leaf 40",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nicotin Sulfate",
+"type": "chemical",
+"local_name": "nicotine sulphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nitrofen",
+"type": "chemical",
+"local_name": "2,4-dichloro-1-(4-nitrophenoxy)benzene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nitrofen",
+"type": "chemical",
+"local_name": "tok e-25",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nitrofen",
+"type": "chemical",
+"local_name": "nitrofen",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nitrofen",
+"type": "chemical",
+"local_name": "nitrofen (tok)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Nitrofen",
+"type": "chemical",
+"local_name": "nip",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Oxyfluorfen",
+"type": "chemical",
+"local_name": "oxyfluorfen",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Oxyfluorfen",
+"type": "chemical",
+"local_name": "2-chloro-α,α,α-trifluoro-p-tolyl 3-ethoxy-4-nitrophenyl ether",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Oxyfluorfen",
+"type": "chemical",
+"local_name": "galigan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Oxyfluorfen",
+"type": "chemical",
+"local_name": "koltar",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Oxyfluorfen",
+"type": "chemical",
+"local_name": "goal",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "p-dichlorobenzene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "paracide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "paradichlorobenzene (pdcb)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "para crystals",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "1,4-dichlorobenzene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "paradichlorobenzene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paradichlorobenzene (pdcb)",
+"type": "chemical",
+"local_name": "pdcb",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paraquat Dimethyl Sulphate",
+"type": "chemical",
+"local_name": "1,1'-dimethyl-4,4'-bipyridinium dichloride",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paraquat Dimethyl Sulphate",
+"type": "chemical",
+"local_name": "gramoxone",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paraquat Dimethyl Sulphate",
+"type": "chemical",
+"local_name": "methyl viologen",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paraquat Dimethyl Sulphate",
+"type": "chemical",
+"local_name": "weedol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paraquat Dimethyl Sulphate",
+"type": "chemical",
+"local_name": "paraquat dimethyl sulphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Paraquat Dimethyl Sulphate",
+"type": "chemical",
+"local_name": "paraquat",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "pentachloro nitrobenzene (pcnb)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "pentachloro nitrobenzene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "earthcide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "brassicol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "quintozene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "terraclor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachloro Nitrobenzene (pcnb)",
+"type": "chemical",
+"local_name": "pcnb",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachlorophenol",
+"type": "chemical",
+"local_name": "santobrite",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachlorophenol",
+"type": "chemical",
+"local_name": "pcp",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachlorophenol",
+"type": "chemical",
+"local_name": "pentachlorophenol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachlorophenol",
+"type": "chemical",
+"local_name": "penchlorol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachlorophenol",
+"type": "chemical",
+"local_name": "dowicide g",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Pentachlorophenol",
+"type": "chemical",
+"local_name": "penta",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phorate",
+"type": "chemical",
+"local_name": "o,o-diethyl s-(ethylthiomethyl) phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phorate",
+"type": "chemical",
+"local_name": "rampart",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phorate",
+"type": "chemical",
+"local_name": "granutox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phorate",
+"type": "chemical",
+"local_name": "phorate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phorate",
+"type": "chemical",
+"local_name": "thimet",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phosphamidon",
+"type": "chemical",
+"local_name": "phosphamidon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phosphamidon",
+"type": "chemical",
+"local_name": "dimecron",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phosphamidon",
+"type": "chemical",
+"local_name": "apamidon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phosphamidon",
+"type": "chemical",
+"local_name": "famfos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Phosphamidon",
+"type": "chemical",
+"local_name": "2-chloro-2-diethylcarbamoyl-1-methylvinyl dimethyl phosphate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Simazine",
+"type": "chemical",
+"local_name": "princep",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Simazine",
+"type": "chemical",
+"local_name": "simazine",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Simazine",
+"type": "chemical",
+"local_name": "gesatop",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Simazine",
+"type": "chemical",
+"local_name": "aquazine",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Simazine",
+"type": "chemical",
+"local_name": "2-chloro-4,6-bis(ethylamino)-1,3,5-triazine",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sirmate",
+"type": "chemical",
+"local_name": "rowmate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sirmate",
+"type": "chemical",
+"local_name": "sirmate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sirmate",
+"type": "chemical",
+"local_name": "dichlormate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sirmate",
+"type": "chemical",
+"local_name": "3,4-dichlorobenzyl methylcarbamate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Cyanide",
+"type": "chemical",
+"local_name": "cymag",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Cyanide",
+"type": "chemical",
+"local_name": "nacn",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Cyanide",
+"type": "chemical",
+"local_name": "sodium cyanide",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Cyanide",
+"type": "chemical",
+"local_name": "cyanobrik",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "ansar",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "monosodium methanearsonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "disodium methanearsonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "msma",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "dsma",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "daconate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Sodium Methane Arsonate",
+"type": "chemical",
+"local_name": "sodium methane arsonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tetradifon",
+"type": "chemical",
+"local_name": "tedion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tetradifon",
+"type": "chemical",
+"local_name": "1,2,4-trichloro-5-(4-chlorophenyl)sulfonylbenzene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tetradifon",
+"type": "chemical",
+"local_name": "tetradifon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tetradifon",
+"type": "chemical",
+"local_name": "roztoczol",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tetradifon",
+"type": "chemical",
+"local_name": "duphar",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "o,o-diethyl s-[2-(ethylthio)ethyl] phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "thiodemeton / disulfoton",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "disulfoton",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "di-syston",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "frumin al",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "dithiosystox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiodemeton / Disulfoton",
+"type": "chemical",
+"local_name": "thiodemeton",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiometon",
+"type": "chemical",
+"local_name": "intrathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiometon",
+"type": "chemical",
+"local_name": "thiometon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiometon",
+"type": "chemical",
+"local_name": "dithiomethon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiometon",
+"type": "chemical",
+"local_name": "ekatin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Thiometon",
+"type": "chemical",
+"local_name": "s-[2-(ethylthio)ethyl] o,o-dimethyl phosphorodithioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Toxaphene(camphechlor)",
+"type": "chemical",
+"local_name": "octachlorocamphene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Toxaphene(camphechlor)",
+"type": "chemical",
+"local_name": "toxaphene(camphechlor)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Toxaphene(camphechlor)",
+"type": "chemical",
+"local_name": "strobane-t",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Toxaphene(camphechlor)",
+"type": "chemical",
+"local_name": "camphechlor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Toxaphene(camphechlor)",
+"type": "chemical",
+"local_name": "toxaphene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Toxaphene(camphechlor)",
+"type": "chemical",
+"local_name": "chlorinated camphene",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Triazophos",
+"type": "chemical",
+"local_name": "o,o-diethyl o-(1-phenyl-1h-1,2,4-triazol-3-yl) phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Triazophos",
+"type": "chemical",
+"local_name": "triazophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Triazophos",
+"type": "chemical",
+"local_name": "hostathion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Triazophos",
+"type": "chemical",
+"local_name": "tiazophos",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichlorfon",
+"type": "chemical",
+"local_name": "neguvon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichlorfon",
+"type": "chemical",
+"local_name": "trichlorfon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichlorfon",
+"type": "chemical",
+"local_name": "dipterex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichlorfon",
+"type": "chemical",
+"local_name": "dylox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichlorfon",
+"type": "chemical",
+"local_name": "metrifonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichlorfon",
+"type": "chemical",
+"local_name": "dimethyl 2,2,2-trichloro-1-hydroxyethylphosphonate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichloro Acetic Acid (tca)",
+"type": "chemical",
+"local_name": "varitox",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichloro Acetic Acid (tca)",
+"type": "chemical",
+"local_name": "trichloro acetic acid (tca)",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichloro Acetic Acid (tca)",
+"type": "chemical",
+"local_name": "nata",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichloro Acetic Acid (tca)",
+"type": "chemical",
+"local_name": "trichloroethanoic acid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichloro Acetic Acid (tca)",
+"type": "chemical",
+"local_name": "tca",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trichloro Acetic Acid (tca)",
+"type": "chemical",
+"local_name": "trichloro acetic acid",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tridemorph",
+"type": "chemical",
+"local_name": "calixin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tridemorph",
+"type": "chemical",
+"local_name": "2,6-dimethyl-4-tridecylmorpholine",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tridemorph",
+"type": "chemical",
+"local_name": "beacon",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Tridemorph",
+"type": "chemical",
+"local_name": "tridemorph",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trifluralin",
+"type": "chemical",
+"local_name": "α,α,α-trifluoro-2,6-dinitro-n,n-dipropyl-p-toluidine",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trifluralin",
+"type": "chemical",
+"local_name": "triflurex",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trifluralin",
+"type": "chemical",
+"local_name": "trifluralin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trifluralin",
+"type": "chemical",
+"local_name": "elancolan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Trifluralin",
+"type": "chemical",
+"local_name": "treflan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Vamidothion",
+"type": "chemical",
+"local_name": "vamidoate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Vamidothion",
+"type": "chemical",
+"local_name": "o,o-dimethyl s-[2-(1-methylcarbamoylethylthio)ethyl] phosphorothioate",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Vamidothion",
+"type": "chemical",
+"local_name": "trucidor",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Vamidothion",
+"type": "chemical",
+"local_name": "vamidothion",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Vamidothion",
+"type": "chemical",
+"local_name": "kilval",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Warfarin",
+"type": "chemical",
+"local_name": "rodafarin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Warfarin",
+"type": "chemical",
+"local_name": "4-hydroxy-3-(3-oxo-1-phenylbutyl)-2h-chromen-2-one",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Warfarin",
+"type": "chemical",
+"local_name": "jantoven",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Warfarin",
+"type": "chemical",
+"local_name": "coumadin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Warfarin",
+"type": "chemical",
+"local_name": "marevan",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+},
+{
+"standard_name": "Warfarin",
+"type": "chemical",
+"local_name": "warfarin",
+"native_script": "",
+"language": "",
+"region": "",
+"source": ""
+}
+]
