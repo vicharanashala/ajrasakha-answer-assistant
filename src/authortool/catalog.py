@@ -1,8 +1,3 @@
-"""Read-only view of the PoP catalog: eligibility gates and a GET-only API client.
-
-Each gate is counted. Documents that fail a gate are either hidden or shown as provisional,
-depending on the policy setting.
-"""
 from __future__ import annotations
 
 import json
@@ -33,7 +28,6 @@ STRICT = Policy("strict", True, True, True, True)
 PROVISIONAL = Policy("provisional", False, False, False, False)
 POLICIES = {p.name: p for p in (STRICT, PROVISIONAL)}
 
-# Order of the funnel report. Each gate is applied to what survived the previous ones.
 GATES = ("english", "pdf", "sha256", "verified", "active", "year", "scope")
 
 
@@ -80,7 +74,6 @@ def failures(record: dict, policy: Policy) -> list[str]:
 
 
 def report(records: list[dict]) -> dict:
-    """Funnel and per-policy counts. `by_first_failure` explains every excluded document once."""
     survivors = records
     funnel = [{"gate": "all", "remaining": len(records)}]
     for gate in GATES:
@@ -102,15 +95,12 @@ def report(records: list[dict]) -> dict:
     return out
 
 
-# --- read-only API client -------------------------------------------------------------------
-
 class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         raise ValueError("Redirect refused: the service key must not follow redirects")
 
 
 class PopClient:
-    """GET-only client for the existing PoP dashboard API. It has no mutation methods."""
 
     MAX_JSON = 8 * 1024 * 1024
     MAX_FILE = 150 * 1024 * 1024

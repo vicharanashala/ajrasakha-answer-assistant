@@ -1,8 +1,3 @@
-"""Evidence records and pointer-validity checks.
-
-A valid pointer means the edition, page, passage and quote exist. It does not mean the passage
-supports the answer; `support` is a separate field set by a reviewer.
-"""
 from __future__ import annotations
 
 import json
@@ -45,7 +40,6 @@ def make_evidence(db: sqlite3.Connection, passage_id: int, quote: str | None = N
 
 
 def check_pointer(db: sqlite3.Connection, evidence: dict, files_dir=None) -> list[dict]:
-    """Return a list of problems; empty means the pointer is valid."""
     issues: list[dict] = []
 
     def bad(code, message):
