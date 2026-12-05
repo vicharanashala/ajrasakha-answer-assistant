@@ -6,10 +6,11 @@ __pycache__/
 .env
 .claude/
 
-# Library database, PDFs, logs: too large or local only. Only the two data files the tool needs are kept.
+# Library database, PDFs, logs: too large or local only. Only the data files the tool needs are kept.
 data/*
 !data/answer_sop.json
 !data/local_names.json
+!data/formulations.json
 
 # Local work: tests, evaluations with real farmer questions, reports, notes
 tests/
