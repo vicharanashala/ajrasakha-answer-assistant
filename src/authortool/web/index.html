@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source Finder</title>
+<style>
+  :root {
+    --bg: #f7f6f2; --panel: #ffffff; --soft: #f1efe8; --ink: #1c1c1a; --muted: #6d6b63; --line: #e4e1d8;
+    --accent: #2f6b3f; --accent-soft: #e3efe5; --accent-ink: #ffffff;
+    --found: #2f6b3f; --related: #9a6210; --none: #8a3b2e; --central: #2c5a8a; --central-soft: #e3ecf6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141412; --panel: #1c1c1a; --soft: #24241f; --ink: #ecebe5; --muted: #a09d93; --line: #33322c;
+      --accent: #63ad78; --accent-soft: #1f3324; --accent-ink: #0f130f;
+      --found: #6cbf83; --related: #e0a647; --none: #e07a66; --central: #7fb0e3; --central-soft: #1b2a3a;
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); display: flex; flex-direction: column;
+         font: 14.5px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line);
+           background: var(--panel); flex-wrap: wrap; }
+  .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; margin-right: auto; }
+  .brand i { width: 22px; height: 22px; border-radius: 6px; background: var(--accent); display: inline-block; }
+  header label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; }
+  header select, header input { background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; }
+  header input { width: 130px; }
+  .ghost { background: none; border: 1px solid var(--line); border-radius: 7px; padding: 5px 10px; cursor: pointer; }
+
+  .app { flex: 1; display: grid; grid-template-columns: minmax(360px, 44%) 1fr; min-height: 0; }
+  .left { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .thread { flex: 1; overflow-y: auto; padding: 18px 18px 8px; }
+  .composer { padding: 12px 16px 16px; border-top: 1px solid var(--line); background: var(--panel); }
+  .box { display: flex; gap: 8px; align-items: flex-end; background: var(--bg); border: 1px solid var(--line);
+         border-radius: 12px; padding: 8px; }
+  .box textarea { flex: 1; border: 0; background: none; resize: none; outline: none; min-height: 44px; max-height: 160px; }
+  .send { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 9px; padding: 8px 14px;
+          font-weight: 600; cursor: pointer; }
+  .send:disabled { opacity: .5; cursor: wait; }
+  .hint { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+  .empty { color: var(--muted); padding: 30px 8px; }
+  .empty h2 { color: var(--ink); font-size: 18px; margin: 0 0 6px; }
+  .examples { display: grid; gap: 8px; margin-top: 16px; }
+  .examples button { text-align: left; background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+                     padding: 10px 12px; cursor: pointer; }
+  .examples button:hover { border-color: var(--accent); }
+
+  .q { background: var(--accent-soft); border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px auto;
+       max-width: 92%; width: fit-content; }
+  .q small { display: block; color: var(--muted); font-size: 12px; }
+  .a { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 18px; }
+  .steps { list-style: none; margin: 0; padding: 0; font-size: 13px; color: var(--muted); }
+  .steps li { display: flex; gap: 8px; padding: 2px 0; }
+  .steps li::before { content: "✓"; color: var(--accent); width: 14px; flex: none; }
+  .steps li.miss::before { content: "–"; color: var(--muted); }
+  .steps li.live::before { content: "●"; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .2; } }
+  details.trace { margin-top: 4px; } details.trace summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+
+  .pill { display: inline-block; font-weight: 600; font-size: 13px; padding: 2px 10px; border-radius: 99px; margin: 8px 0 6px; }
+  .pill.found { background: var(--accent-soft); color: var(--found); }
+  .pill.related_only { background: #f6ead6; color: var(--related); }
+  .pill.not_in_books, .pill.error { background: #f5e1dc; color: var(--none); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.related_only { background: #3a2e16; }
+    :root:not([data-theme="light"]) .pill.not_in_books, :root:not([data-theme="light"]) .pill.error { background: #3a201b; } }
+  .reason { margin: 4px 0 8px; }
+  .meta { color: var(--muted); font-size: 12px; }
+  sup.ref { font-size: 11px; color: var(--accent); cursor: pointer; font-weight: 600; }
+
+  .cites { display: grid; gap: 8px; margin-top: 10px; }
+  .cite { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; cursor: pointer; background: var(--bg); }
+  .cite:hover, .cite.on { border-color: var(--accent); }
+  .cite .top { display: flex; gap: 8px; align-items: baseline; }
+  .num { background: var(--accent); color: var(--accent-ink); border-radius: 6px; font-size: 11px; font-weight: 700;
+         padding: 0 6px; flex: none; }
+  .cite .title { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cite .pg { color: var(--muted); font-size: 12px; flex: none; margin-left: auto; }
+  .cite .quote { font-size: 13px; color: var(--muted); margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 3;
+                 -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+  .tag { font-size: 11px; padding: 0 7px; border-radius: 99px; border: 1px solid currentColor; }
+  .t-direct { color: var(--found); } .t-related { color: var(--related); } .t-central { color: var(--central); }
+  .t-warn { color: var(--none); }
+
+  .cite { position: relative; }
+  .x { position: absolute; top: 7px; right: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--muted);
+       cursor: pointer; font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 6px; }
+  .x:hover { border-color: var(--none); color: var(--none); }
+  .cite .top { padding-right: 78px; min-width: 0; }
+  .cite .title { flex: 1; min-width: 0; }
+  .thread { overflow-x: hidden; }
+  .a, .cites, .cite, .finder, .hit .ht { min-width: 0; }
+  .left { min-width: 0; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; }
+  .tab { border: 1px solid var(--line); background: none; border-radius: 7px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+  .tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .tabhelp { margin: 6px 0 2px; }
+  .q { position: relative; }
+  .qdel { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 12px; padding: 0; margin-top: 2px; }
+  .qdel:hover { color: var(--none); text-decoration: underline; }
+  .goto { width: 52px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; }
+  .vadd { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  .t-added { color: var(--accent); }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  .primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 8px; padding: 7px 14px;
+             font-weight: 600; cursor: pointer; }
+  .primary:disabled { opacity: .5; cursor: wait; }
+  .finder { margin-top: 10px; border: 1px dashed var(--line); border-radius: 10px; padding: 10px; }
+  .finder form { display: flex; gap: 6px; }
+  .finder input { flex: 1; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; }
+  .hit { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .hit .ht { flex: 1; min-width: 0; }
+  .hit .ht b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hit .ht span { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .hit button { flex: none; }
+  .draft { margin-top: 12px; }
+  .draft h3 { font-size: 15px; margin: 0 0 6px; }
+  .answer { white-space: pre-wrap; line-height: 1.55; font-size: 14px; background: var(--bg); border: 1px solid var(--line);
+            border-radius: 8px; padding: 12px 14px; outline: none; }
+  .answer:focus { border-color: var(--accent); }
+  .answer a.ref { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .answer a.ref:hover { text-decoration: underline; }
+  .cite .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .srchead { font-size: 15px; margin: 16px 0 2px; }
+  .vadd { flex: none; }
+
+  .right { display: flex; flex-direction: column; min-height: 0; background: var(--soft); }
+  .vbar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--line);
+          background: var(--panel); min-height: 46px; }
+  .vbar .vt { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+  .vbar .nav { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; flex: none; }
+  .vbar a { color: var(--muted); font-size: 13px; flex: none; }
+  .canvas { flex: 1; overflow: auto; padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .canvas img { width: min(760px, 100%); background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.12); border-radius: 3px; }
+  .canvas .placeholder { color: var(--muted); margin-top: 18vh; text-align: center; max-width: 360px; }
+  .vquote { width: min(760px, 100%); background: var(--panel); border-left: 3px solid #e8c547; padding: 8px 12px;
+            border-radius: 0 6px 6px 0; font-size: 13px; white-space: pre-wrap; }
+
+  .drawer { position: fixed; inset: 0 0 0 auto; width: min(460px, 100%); background: var(--panel); border-left: 1px solid var(--line);
+            transform: translateX(100%); transition: transform .2s; z-index: 5; display: flex; flex-direction: column; }
+  .drawer.open { transform: none; box-shadow: -8px 0 24px rgba(0,0,0,.15); }
+  .drawer .dh { display: flex; padding: 12px 14px; border-bottom: 1px solid var(--line); font-weight: 600; }
+  .drawer .dh button { margin-left: auto; }
+  .drawer .dl { overflow-y: auto; padding: 8px 14px; }
+  .book { padding: 8px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+  .book:hover .bt { color: var(--accent); }
+  .book .bt { font-weight: 600; font-size: 13px; }
+  .book .bm { color: var(--muted); font-size: 12px; }
+  .sec { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 2px; }
+
+  @media (max-width: 860px) {
+    .app { grid-template-columns: 1fr; grid-template-rows: auto 60vh; }
+    .left { border-right: 0; border-bottom: 1px solid var(--line); }
+    .thread { max-height: 60vh; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><i></i>Source Finder</div>
+  <label>State <select id="state"></select></label>
+  <label>Crop <input id="crop" placeholder="optional"></label>
+  <span id="warming" class="meta" hidden>Getting search ready (first start, about 1-2 min)…</span>
+  <button class="ghost" id="libBtn" type="button">Library</button>
+</header>
+
+<div class="app">
+  <section class="left">
+    <div class="thread" id="thread">
+      <div class="empty" id="empty">
+        <h2>Ask a farmer's question</h2>
+        It reads the state's Package of Practices like an expert: contents page, crop chapter, the page itself,
+        and shows you the exact page and words. Central documents are used when the state's books don't answer it.
+        <div class="examples" id="examples"></div>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="box">
+        <textarea id="q" rows="2" placeholder="e.g. How to control peeli kungi in wheat?"></textarea>
+        <button class="send" id="send">Ask</button>
+      </div>
+      <div class="hint">Enter to send · Shift+Enter for a new line · answer in about 1-2 minutes</div>
+    </div>
+  </section>
+
+  <section class="right">
+    <div class="vbar">
+      <div class="vt" id="vt">No page open</div>
+      <div class="nav" id="nav" hidden>
+        <button class="ghost" id="prev" type="button">‹</button>
+        page <input class="goto" id="goto" type="number" min="1"> of <span id="pnum"></span>
+        <button class="ghost" id="next" type="button">›</button>
+      </div>
+      <button class="ghost vadd" id="vadd" type="button" hidden>+ Add this page as a source</button>
+      <a id="pdf" href="#" target="_blank" rel="noopener" hidden>Open PDF</a>
+    </div>
+    <div class="canvas" id="canvas"><div class="placeholder">The cited page will appear here, with the quoted words highlighted.</div></div>
+  </section>
+</div>
+
+<aside class="drawer" id="drawer">
+  <div class="dh"><span id="dtitle">Library</span><button class="ghost" id="dclose" type="button">Close</button></div>
+  <div class="dl" id="dlist"></div>
+</aside>
+
+<script>
+const $ = s => document.querySelector(s);
+async function watchReady() {
+  try {
+    const r = await (await fetch("/api/ready")).json();
+    $("#warming").hidden = r.ready;
+    if (!r.ready) setTimeout(watchReady, 3000);
+  } catch { setTimeout(watchReady, 3000); }
+}
+setTimeout(watchReady, 0);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const STATUS = {found: "Answered in the books", related_only: "Related pages only, no direct answer",
+                not_in_books: "Not in the books", no_answer: "The agent did not finish", error: "Something went wrong"};
+const EXAMPLES = [
+  ["Punjab", "Wheat", "Peeli kungi di roktham kiven kariye?"],
+  ["Punjab", "Mustard", "Gobhi sarson vich tela di roktham kiven kariye?"],
+  ["Kerala", "Banana", "How to control pseudostem weevil in banana?"],
+  ["Other", "Maize", "How to manage fall armyworm in maize?"],
+];
+let view = null;
+
+const store = {get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+               set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }};
+
+fetch("/api/states").then(r => r.json()).then(d => {
+  const sel = $("#state");
+  for (const s of d.states) sel.add(new Option(`${s.state} (${s.books})`, s.state));
+  sel.add(new Option(`Other state: central only (${d.central_books})`, "Other"));
+  sel.value = store.get("sf-state") || "Punjab";
+});
+for (const [state, crop, q] of EXAMPLES) {
+  const b = document.createElement("button");
+  b.innerHTML = `${esc(q)}<div class="meta">${esc(state === "Other" ? "Other state (central)" : state)} · ${esc(crop)}</div>`;
+  b.onclick = () => { $("#state").value = state; $("#crop").value = crop; $("#q").value = q; ask(); };
+  $("#examples").append(b);
+}
+
+$("#send").onclick = ask;
+$("#q").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ask(); } });
+
+function stepText(e, state) {
+  const a = e.args || {}, book = e.book_title ? `“${e.book_title}”` : "";
+  switch (e.tool) {
+    case "list_books": return `Looking at ${state === "Other" ? "the" : state + "’s"} books${a.crop ? " for " + a.crop : ""}`;
+    case "contents": return `Reading the contents of ${book || "a book"}`;
+    case "search": return `Searching ${a.scope === "central" ? "central documents" : (book || "the state’s books")} for “${a.query}”${a.pages ? " (pages " + a.pages + ")" : ""}`;
+    case "open_page": return `Opening ${book || "a book"}, page ${a.page}`;
+    case "lookup_local_name": return `Looking up the local word “${a.term}”`;
+    default: return e.tool;
+  }
+}
+
+async function ask() {
+  const question = $("#q").value.trim();
+  if (!question || $("#send").disabled) return;
+  const state = $("#state").value, crop = $("#crop").value.trim();
+  store.set("sf-state", state);
+  $("#empty")?.remove();
+  $("#q").value = ""; $("#send").disabled = true;
+
+  const turn = document.createElement("div");
+  turn.innerHTML = `<div class="q">${esc(question)}<small>${esc(state === "Other" ? "Other state (central)" : state)}${crop ? " · " + esc(crop) : ""}</small>
+      <button class="qdel" type="button" title="Delete this question and its answer">Delete</button></div>
+    <div class="a"><ul class="steps"><li class="live">Starting…</li></ul></div>`;
+  $("#thread").append(turn);
+  const steps = turn.querySelector(".steps"), box = turn.querySelector(".a");
+  turn.querySelector(".qdel").onclick = () => {
+    if (!confirm("Delete this question and its answer from the screen?")) return;
+    if (current && current.box === box) { current = null; updateAddButton(); }
+    turn.remove();
+  };
+  const scroll = () => $("#thread").scrollTop = $("#thread").scrollHeight;
+  scroll();
+
+  try {
+    const r = await fetch("/api/ask/stream", {method: "POST", headers: {"Content-Type": "application/json"},
+                                               body: JSON.stringify({question, state, crop})});
+    if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+    const reader = r.body.getReader(), dec = new TextDecoder();
+    let buf = "", done = false;
+    steps.innerHTML = "";
+    while (!done) {
+      const chunk = await reader.read();
+      if (chunk.done) break;
+      buf += dec.decode(chunk.value, {stream: true});
+      let i;
+      while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i); buf = buf.slice(i + 2);
+        if (!line.startsWith("data: ")) continue;
+        const ev = JSON.parse(line.slice(6));
+        if (ev.type === "step") {
+          steps.querySelector(".live")?.classList.remove("live");
+          const li = document.createElement("li");
+          li.textContent = stepText(ev, state);
+          li.className = "live" + (ev.found ? "" : " miss");
+          steps.append(li); scroll();
+        } else if (ev.type === "result") { showResult(box, steps, {...ev, _question: question, _state: state, _crop: crop}); done = true; }
+        else if (ev.type === "error") throw new Error(ev.detail);
+      }
+    }
+  } catch (err) {
+    const net = /connection|timeout|timed out|overloaded|529|503/i.test(err.message);
+    box.innerHTML = `<span class="pill error">${STATUS.error}</span>
+      <div class="reason">${net ? "The AI service did not respond (it is sometimes slow or busy). Please try again." : esc(err.message)}</div>
+      <button class="ghost retry" type="button">Try again</button>`;
+    box.querySelector(".retry").onclick = () => { $("#q").value = question; turn.remove(); ask(); };
+  } finally { $("#send").disabled = false; scroll(); }
+}
+
+let current = null;
+
+function showResult(box, steps, d) {
+  steps.querySelector(".live")?.classList.remove("live");
+  const trace = document.createElement("details");
+  trace.className = "trace";
+  trace.innerHTML = `<summary>${steps.children.length} steps · ${d.seconds} s</summary>`;
+  trace.append(steps);
+  const turn = {question: d._question, asked: d.asked || "", state: d._state, crop: d._crop, box,
+                sources: d.citations.filter(c => c.document_id && c.page >= 1 && c.page <= (c.page_count || c.page))
+                                    .map(c => ({...c, origin: "agent"}))};
+  current = turn;
+  box.innerHTML = `<span class="pill ${esc(d.status)}">${esc(STATUS[d.status] || d.status)}</span>
+    <div class="reason">${esc(d.reason)}</div>
+    ${d.asked ? `<div class="meta">Understood as: ${esc(d.asked)}</div>` : ""}
+    <div class="draft" hidden></div>
+    <h3 class="srchead">Sources</h3>
+    <div class="meta">Click a source to see its page on the right. Remove wrong ones or add missing ones, then press Redraft.</div>
+    <div class="cites"></div>
+    <div class="tools">
+      <button class="primary" data-act="draft" type="button">Redraft with these sources</button>
+      <button class="ghost" data-act="find" type="button">+ Add a source</button>
+    </div>
+    <div class="finder" hidden>
+      <div class="tabs"><button class="tab on" data-tab="browse" type="button">Browse the library</button>
+        <button class="tab" data-tab="search" type="button">Search inside books</button></div>
+      <form><input placeholder="Filter books by name or crop, e.g. paddy, rice, ICAR"><button class="ghost">Go</button></form>
+      <div class="meta tabhelp">Open a book, go to the page, then press “+ Add this page as a source” above the page.</div>
+      <div class="hits"></div>
+    </div>`;
+  box.prepend(trace);
+  let mode = "browse";
+  const finder = box.querySelector(".finder"), input = finder.querySelector("input");
+  const setMode = m => {
+    mode = m;
+    finder.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.tab === m));
+    input.placeholder = m === "browse" ? "Filter books by name or crop, e.g. paddy, rice, ICAR"
+                                       : "Search inside the books, e.g. neck blast tricyclazole rice";
+    finder.querySelector(".tabhelp").textContent = m === "browse"
+      ? "Open a book, go to the page, then press “+ Add this page as a source” above the page."
+      : "Finds matching pages. View a page, or add it straight away.";
+    finder.querySelector(".hits").innerHTML = "";
+    if (m === "browse") browseBooks(turn, input.value);
+  };
+  finder.querySelectorAll(".tab").forEach(t => t.onclick = () => setMode(t.dataset.tab));
+  box.querySelector('[data-act="find"]').onclick = () => {
+    finder.hidden = !finder.hidden;
+    if (!finder.hidden) { setMode(mode); input.focus(); }
+  };
+  finder.querySelector("form").onsubmit = e => {
+    e.preventDefault();
+    mode === "browse" ? browseBooks(turn, input.value) : findSources(turn, input.value);
+  };
+  input.oninput = () => { if (mode === "browse") browseBooks(turn, input.value); };
+  box.querySelector('[data-act="draft"]').onclick = () => makeDraft(turn);
+  renderSources(turn);
+  if (turn.sources.length) { openCite(turn.sources[0]); makeDraft(turn); }
+}
+
+function garbled(s) {
+  const words = (s || "").split(/\s+/).filter(w => w.length > 2);
+  return words.length > 3 && words.filter(w => /[a-z][A-Z]|[`~\[\]]/.test(w)).length / words.length > 0.2;
+}
+function note(c) {
+  const parts = [];
+  if (c.origin === "added") parts.push("Added by you");
+  if (c.tier === "central") parts.push("Central document (not a Punjab book)");
+  if (c.origin === "agent" && c.match !== "direct") parts.push("Background only: does not directly answer the question");
+  return parts.join(" · ");
+}
+
+function renderSources(turn) {
+  const list = turn.box.querySelector(".cites");
+  list.innerHTML = turn.sources.map((c, i) => `
+    <div class="cite" data-i="${i}">
+      <button class="x" data-rm="${i}" type="button" title="Remove this source">✕ Remove</button>
+      <div class="top"><span class="num">${i + 1}</span><span class="title">${esc(c.title)}</span><span class="pg">p. ${c.page}</span></div>
+      <div class="quote">${garbled(c.quote) ? "Punjabi text: read it on the page image (click this source)." : esc(c.quote)}</div>
+      ${note(c) ? `<div class="note">${note(c)}</div>` : ""}
+    </div>`).join("") || `<div class="meta">No sources. Add one from the library.</div>`;
+  list.querySelectorAll(".cite").forEach(el => el.onclick = e => {
+    if (e.target.dataset.rm !== undefined) {
+      turn.sources.splice(+e.target.dataset.rm, 1); renderSources(turn); updateAddButton(); return;
+    }
+    list.querySelectorAll(".cite").forEach(x => x.classList.remove("on")); el.classList.add("on");
+    openCite(turn.sources[+el.dataset.i]);
+  });
+  turn.box.querySelector('[data-act="draft"]').disabled = !turn.sources.length;
+}
+
+async function findSources(turn, query) {
+  const hits = turn.box.querySelector(".hits");
+  if (!query.trim()) return;
+  hits.innerHTML = `<div class="meta">Searching…</div>`;
+  const rows = await (await fetch("/api/sources/search", {method: "POST", headers: {"Content-Type": "application/json"},
+                                                          body: JSON.stringify({query, state: turn.state})})).json();
+  hits.innerHTML = rows.map((r, i) => `<div class="hit"><div class="ht"><b>${esc(r.title)} · p. ${r.page}${r.tier === "central" ? " · central" : ""}</b>
+      <span>${esc(r.snippet)}</span></div>
+      <button class="ghost" data-v="${i}" type="button">View</button><button class="ghost" data-a="${i}" type="button">Add</button></div>`).join("")
+    || `<div class="meta">Nothing found. Try other words.</div>`;
+  const src = r => ({document_id: r.document_id, title: r.title, tier: r.tier, page: r.page, page_count: r.page_count,
+                     quote: r.snippet, origin: "added"});
+  hits.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const r = rows[+b.dataset.v]; view = {doc: r.document_id, title: r.title,
+    tier: r.tier, page: r.page, pages: r.page_count, quote: "", citedPage: null}; draw(); });
+  hits.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { addSource(turn, src(rows[+b.dataset.a])); b.textContent = "Added"; b.disabled = true; });
+}
+
+const bookCache = {};
+async function browseBooks(turn, filter) {
+  const hits = turn.box.querySelector(".hits");
+  if (!bookCache[turn.state]) {
+    hits.innerHTML = `<div class="meta">Loading the library…</div>`;
+    bookCache[turn.state] = await (await fetch(`/api/books?state=${encodeURIComponent(turn.state)}`)).json();
+  }
+  const words = filter.toLowerCase().split(/\s+/).filter(Boolean);
+  const books = bookCache[turn.state].filter(b => words.every(w => `${b.title} ${b.crops || ""}`.toLowerCase().includes(w)));
+  const row = b => `<div class="hit"><div class="ht"><b>${esc(b.title)}</b>
+      <span>${b.tier === "central" ? "central · " : ""}${b.page_count} pages${b.crops ? " · " + esc(b.crops.split(",").slice(0, 6).join(", ")) : ""}</span></div>
+      <button class="ghost" data-open="${b.id}" type="button">Open</button></div>`;
+  hits.innerHTML = books.slice(0, 80).map(row).join("") +
+    (books.length > 80 ? `<div class="meta">${books.length - 80} more: type to narrow the list.</div>` : "") ||
+    `<div class="meta">No book matches “${esc(filter)}”.</div>`;
+  hits.querySelectorAll("[data-open]").forEach(btn => btn.onclick = () =>
+    openBook(bookCache[turn.state].find(b => b.id === btn.dataset.open)));
+}
+
+function addSource(turn, s) {
+  if (turn.sources.some(x => x.document_id === s.document_id && x.page === s.page)) return;
+  turn.sources.push(s); renderSources(turn); updateAddButton();
+}
+
+let structuresList = null;
+async function loadStructures() {
+  if (!structuresList) structuresList = await (await fetch("/api/structures")).json();
+  return structuresList;
+}
+
+async function makeDraft(turn, structureId) {
+  const out = turn.box.querySelector(".draft"), btn = turn.box.querySelector('[data-act="draft"]');
+  turn.box.querySelector(".finder").hidden = true;
+  out.hidden = false; btn.disabled = true;
+  out.scrollIntoView({behavior: "smooth", block: "nearest"});
+  out.innerHTML = `<h3>Answer</h3><div class="meta">Writing the answer from the ${turn.sources.length} sources below… (about 20-40 s)</div>`;
+  try {
+    const r = await fetch("/api/draft", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({question: turn.asked ? `${turn.question}\n(Understood as: ${turn.asked})` : turn.question, crop: turn.crop, state: turn.state, structure_id: structureId || null,
+                            sources: turn.sources.map(s => ({document_id: s.document_id, page: s.page}))})});
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.statusText);
+    const all = await loadStructures();
+    const opts = all.map(s => `<option value="${s.id}" ${s.id === d.structure.id ? "selected" : ""}>${esc(s.domain + " › " + s.sub_category)}${s.detailed ? "" : " (outline only)"}</option>`).join("");
+    const refs = turn.sources.map((s, i) => `[${i + 1}] ${s.title}, PDF page ${s.page}`).join("\n");
+    const body = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => turn.sources[n - 1] ? `<a class="ref" data-n="${n}" title="Open source ${n}">[${n}]</a>` : m);
+    out.innerHTML = `<h3>Answer</h3>
+      <div class="meta">SOP answer format used (change it if wrong, the answer is rewritten):<br>
+        <select data-struct style="max-width:100%">${d.structure.id ? "" : '<option value="0" selected>General answer</option>'}${opts}</select></div>
+      <div class="answer" contenteditable="true" spellcheck="false">${body}</div>
+      <div class="meta">Click [1], [2]… to see that page. You can edit the text. {fill: …} marks a value the books do not give.</div>
+      <div class="tools"><button class="ghost" type="button" data-copy>Copy answer</button>
+      <button class="ghost" type="button" data-redo>Redraft</button></div>`;
+    const sel = out.querySelector("[data-struct]"), ans = out.querySelector(".answer");
+    sel.onchange = () => makeDraft(turn, +sel.value);
+    ans.onclick = e => {
+      const n = e.target.dataset?.n;
+      if (!n) return;
+      const cards = turn.box.querySelectorAll(".cite");
+      cards.forEach(x => x.classList.remove("on")); cards[n - 1]?.classList.add("on");
+      openCite(turn.sources[n - 1]);
+    };
+    out.querySelector("[data-copy]").onclick = e => { navigator.clipboard?.writeText(ans.innerText + "\n\nSources:\n" + refs); e.target.textContent = "Copied"; };
+    out.querySelector("[data-redo]").onclick = () => makeDraft(turn, +sel.value);
+    out.scrollIntoView({behavior: "smooth", block: "start"});
+  } catch (err) {
+    out.innerHTML = `<div class="reason">Could not draft: ${esc(/connection|timeout/i.test(err.message) ? "the AI service did not respond, try again." : err.message)}</div>`;
+  } finally { btn.disabled = !turn.sources.length; }
+}
+
+function openCite(c) {
+  view = {doc: c.document_id, title: c.title, tier: c.tier, page: c.page, pages: c.page_count || c.page,
+          quote: c.quote, citedPage: c.page};
+  draw();
+}
+function openBook(b, page = 1) {
+  view = {doc: b.id, title: b.title, tier: b.tier, page, pages: b.page_count, quote: "", citedPage: null};
+  draw();
+}
+function updateAddButton() {
+  const inList = current && view && current.sources.some(s => s.document_id === view.doc && s.page === view.page);
+  $("#vadd").hidden = !(current && view) || inList;
+}
+function draw() {
+  if (!view) return;
+  const onCited = view.page === view.citedPage;
+  const src = `/api/documents/${view.doc}/pages/${view.page}.png?dpi=130` + (onCited && view.quote ? `&quote=${encodeURIComponent(view.quote.slice(0, 600))}` : "");
+  $("#vt").textContent = view.title + (view.tier === "central" ? "  (central)" : "");
+  $("#nav").hidden = false; $("#pdf").hidden = false;
+  $("#pnum").textContent = view.pages;
+  $("#goto").value = view.page; $("#goto").max = view.pages;
+  $("#pdf").href = `/api/documents/${view.doc}/pdf#page=${view.page}`;
+  $("#canvas").innerHTML = `<img alt="Page ${view.page}" src="${src}">` +
+    (onCited && view.quote ? `<div class="vquote">${esc(view.quote)}</div>` : "");
+  $("#canvas").scrollTop = 0;
+  updateAddButton();
+}
+$("#goto").onchange = () => {
+  const p = parseInt($("#goto").value, 10);
+  if (view && p >= 1 && p <= view.pages) { view.page = p; draw(); }
+};
+$("#vadd").onclick = () => {
+  if (!current || !view) return;
+  addSource(current, {document_id: view.doc, title: view.title, tier: view.tier, page: view.page, page_count: view.pages,
+                      quote: "(page added by you)", origin: "added"});
+};
+$("#prev").onclick = () => { if (view && view.page > 1) { view.page--; draw(); } };
+$("#next").onclick = () => { if (view && view.page < view.pages) { view.page++; draw(); } };
+
+$("#libBtn").onclick = async () => {
+  const state = $("#state").value;
+  $("#dtitle").textContent = `Library · ${state === "Other" ? "central documents" : state}`;
+  $("#dlist").innerHTML = `<div class="meta">Loading…</div>`;
+  $("#drawer").classList.add("open");
+  const books = await (await fetch(`/api/books?state=${encodeURIComponent(state)}`)).json();
+  const part = tier => books.filter(b => b.tier === tier);
+  const list = bs => bs.map(b => `<div class="book" data-id="${b.id}"><div class="bt">${esc(b.title)}</div>
+      <div class="bm">${b.page_count} pages${b.crops ? " · " + esc(b.crops.split(",").slice(0, 6).join(", ")) : ""}</div></div>`).join("");
+  $("#dlist").innerHTML = (state === "Other" ? "" : `<div class="sec">${esc(state)} (${part("state").length})</div>${list(part("state"))}`) +
+    `<div class="sec">Central (${part("central").length})</div>${list(part("central"))}`;
+  $("#dlist").querySelectorAll(".book").forEach(el => el.onclick = () => {
+    openBook(books.find(b => b.id === el.dataset.id)); $("#drawer").classList.remove("open");
+  });
+};
+$("#dclose").onclick = () => $("#drawer").classList.remove("open");
+</script>
+</body>
+</html>
