@@ -1,6 +1,8 @@
-# AjraSakha answer assistant
+# Anvaya
 
-A tool for AjraSakha authors. The author types a farmer's question; the tool finds the pages of the state
+Connecting Knowledge. Creating Answers.
+
+Anvaya is a tool for AjraSakha authors. The author types a farmer's question; the tool finds the pages of the state
 Package of Practices (PoP) books that answer it, plus central documents (ICAR and others), and drafts an
 answer in the team's SOP answer format with every point cited to a book and page. The author can open each
 cited page (the quoted lines are highlighted), remove or add sources, change the answer format, and redraft.

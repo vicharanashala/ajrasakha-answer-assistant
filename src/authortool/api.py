@@ -46,7 +46,7 @@ class EvidenceRequest(BaseModel):
 
 
 def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> FastAPI:
-    app = FastAPI(title="AjraSakha author tool", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="Anvaya", docs_url=None, redoc_url=None, openapi_url=None)
     files = Path(files_dir or config.FILES)
     password = os.getenv("AUTHORTOOL_PASSWORD", "")
 
@@ -62,7 +62,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
                     given = ""
             if not secrets.compare_digest(given.encode(), password.encode()):
                 return Response("Password required", status_code=401,
-                                headers={"WWW-Authenticate": 'Basic realm="AjraSakha answer assistant"'})
+                                headers={"WWW-Authenticate": 'Basic realm="Anvaya"'})
         return await call_next(request)
 
     def db():
