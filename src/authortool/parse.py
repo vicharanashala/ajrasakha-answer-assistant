@@ -282,3 +282,99 @@ def parse_pdf(path: Path) -> Parsed:
             pending.append(b)
         flush()
     return Parsed(pages, passages, len(boiler), notes)
+
+
+def _cell(text) -> str:
+    text = (text or "").replace("\xad\n", "").replace("\xad ", "").replace("\xad", "")
+    text = re.sub(r"\bP\s*O\s*\n\s*2\s+5\b", "P2O5", text)
+    text = re.sub(r"\bK\s*O\s*\n\s*2\b", "K2O", text)
+    text = " ".join(text.split())
+    return re.sub(r"([a-z])- ([a-z])", r"\1\2", text)
+
+
+def _numeric(text: str) -> bool:
+    return bool(re.fullmatch(r"[\d.,\-–/#*%()\s]+", text)) and bool(re.search(r"[\d#\-–]", text))
+
+
+def table_lines(rows: list[list]) -> list[str]:
+    rows = [[_cell(c) for c in r] for r in rows]
+    rows = [r for r in rows if any(r)]
+    if not rows:
+        return []
+    width = max(len(r) for r in rows)
+    rows = [r + [""] * (width - len(r)) for r in rows]
+
+    def is_data(r):
+        filled = [c for c in r[1:] if c]
+        return bool(filled) and sum(_numeric(c) for c in filled) * 2 >= len(filled)
+
+    def is_section(r):
+        return bool(r[0]) and not any(r[1:])
+
+    n_head = 1
+    while n_head < len(rows) and not rows[n_head][0] and any(rows[n_head][1:]) and not is_data(rows[n_head]):
+        n_head += 1
+    first_data = next((i for i, r in enumerate(rows) if is_data(r)), None)
+    if first_data and all(not is_section(r) for r in rows[:first_data]):
+        n_head = max(n_head, first_data)
+    head = [r[:] for r in rows[:n_head]]
+    for r in head[:-1]:
+        for j in range(1, width):
+            if not r[j] and r[j - 1]:
+                r[j] = r[j - 1]
+    if n_head > 1:
+        last = head[-1]
+        for j in range(2, width):
+            if not last[j] and last[j - 1] and head[0][j] == head[0][j - 1]:
+                last[j] = last[j - 1]
+    names = []
+    for j in range(width):
+        parts = []
+        for r in head:
+            if r[j] and r[j] not in parts:
+                parts.append(r[j])
+        names.append(" - ".join(parts) or f"column {j + 1}")
+    body = rows[n_head:]
+    labelled = sum(bool(r[0]) and not _numeric(r[0]) for r in body) * 2 >= sum(bool(r[0]) for r in body) > 0
+    start = 1 if labelled or not any(r[0] for r in body) else 0
+    out = ["Table columns: " + " | ".join(names)]
+    section, label = "", ""
+    for r in body:
+        if is_section(r) and start == 1:
+            section = r[0]
+            out.append(f"Table section: {section}")
+            continue
+        if start == 1 and r[0]:
+            label = r[0]
+        cells = [f"{names[j]} = {r[j]}" for j in range(start, width) if r[j]]
+        if not cells:
+            continue
+        lead = ", ".join(x for x in (section, label) if x) if start == 1 else ""
+        out.append("Table row" + (f" ({lead})" if lead else "") + ": " + "; ".join(cells))
+    return out
+
+
+def reading_text(path: Path, page_number: int) -> str | None:
+    try:
+        with pymupdf.open(path) as pdf:
+            if not 1 <= page_number <= pdf.page_count:
+                return None
+            page = pdf[page_number - 1]
+            tables = [t for t in page.find_tables().tables if t.row_count >= 2 and t.col_count >= 2]
+            if not tables:
+                return None
+            boxes = [pymupdf.Rect(t.bbox) for t in tables]
+            rendered = ["\n".join(["[Table]", *table_lines(t.extract()), "[End of table]"]) for t in tables]
+            out, done = [], set()
+            for x0, y0, x1, y1, text, *_ in page.get_text("blocks"):
+                centre = pymupdf.Point((x0 + x1) / 2, (y0 + y1) / 2)
+                inside = next((i for i, b in enumerate(boxes) if b.contains(centre)), None)
+                if inside is None:
+                    out.append(text.strip())
+                elif inside not in done:
+                    done.add(inside)
+                    out.append(rendered[inside])
+            out.extend(rendered[i] for i in range(len(tables)) if i not in done)
+            return "\n".join(x for x in out if x)
+    except Exception:
+        return None
