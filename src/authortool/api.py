@@ -182,11 +182,12 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
         try:
             pages = []
             for i, s in enumerate(request.sources, 1):
-                row = conn.execute("""SELECT d.title, d.tier, p.text FROM pages p JOIN documents d ON d.id=p.document_id
+                row = conn.execute("""SELECT d.title, d.tier FROM pages p JOIN documents d ON d.id=p.document_id
                                       WHERE p.document_id=? AND p.page_number=?""", (s.document_id, s.page)).fetchone()
                 if row is None:
                     continue
-                pages.append({"n": i, "title": row["title"], "page": s.page, "tier": row["tier"], "text": row["text"]})
+                text = agent.page_text(conn, s.document_id, s.page, files)
+                pages.append({"n": i, "title": row["title"], "page": s.page, "tier": row["tier"], "text": text})
         finally:
             conn.close()
         if not pages:

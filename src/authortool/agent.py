@@ -1,12 +1,14 @@
 from __future__ import annotations
 
+import functools
 import json
 import os
 import re
 import time
 from collections import Counter
+from pathlib import Path
 
-from . import answer_sop, config, local_names, retrieve
+from . import answer_sop, config, local_names, parse, retrieve
 
 BASE_URL = os.getenv("AGENT_BASE_URL", "https://api.minimax.io/anthropic")
 MODEL = os.getenv("AGENT_MODEL", "MiniMax-M3.1-Flash")
@@ -105,6 +107,20 @@ def _norm(t: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", (t or "").lower()))
 
 
+@functools.lru_cache(maxsize=512)
+def _reading_text(path: str, mtime: float, page: int) -> str | None:
+    return parse.reading_text(Path(path), page)
+
+
+def page_text(db, doc_id: str, page: int, files_dir: Path | None = None) -> str:
+    r = db.execute("SELECT text FROM pages WHERE document_id=? AND page_number=?", (doc_id, page)).fetchone()
+    stored = r["text"] if r else ""
+    path = Path(files_dir or config.FILES) / f"{doc_id}.pdf"
+    if not stored or not path.is_file():
+        return stored
+    return _reading_text(str(path), path.stat().st_mtime, page) or stored
+
+
 def quote_on_page(quote: str, page_text: str) -> bool:
     page = _norm(page_text)
     parts = [_norm(p) for p in re.split(r"\.{3,}|…", quote or "")]
@@ -137,8 +153,7 @@ class Library:
         return next((b for b in self.books.values() if low and (low in b["title"].lower() or b["title"].lower() in low)), None)
 
     def page_text(self, doc_id: str, page: int) -> str:
-        r = self.db.execute("SELECT text FROM pages WHERE document_id=? AND page_number=?", (doc_id, page)).fetchone()
-        return r["text"] if r else ""
+        return page_text(self.db, doc_id, page)
 
     def list_books(self, crop: str = "", limit: int = 40) -> str:
         state = [b for b in self.books.values() if b["tier"] != "central"]
@@ -242,12 +257,20 @@ Structure
 ([Crop], [Pest], [Disease] ...); the Introduction has no heading. Under each heading write short numbered \
 points as the section's "write" note says. Obey each section's rule/gate: leave a section out when its gate \
 does not apply (e.g. "only when a chemical is given", "if applicable") or the sources say nothing for it.
-- A section the structure always requires (for example identification, or symptoms before control) stays in \
-even when the sources say nothing for it: write one line under its heading, {fill: <what is needed>}, for \
-the expert to complete. Never write sentences like "the sources do not provide ..." in the answer.
+- Identification of a named pest, disease or weed (its look and the symptoms or damage) always stays in: if \
+the sources say nothing for it, write one line under its heading, {fill: <what is needed>}, for the expert to \
+complete. Any other section the sources say nothing about is left out: no {fill} line for it. Never write \
+sentences like "the sources do not provide ..." in the answer.
+- Safety precautions, the conclusion and the closing line are written in the structure's standard wording \
+even without a source.
 - Follow the domain rules (decision point / ETL ladder, control order, local-name first line, the product \
 and dose format).
 - Say each recommendation once. Do not repeat a point in another section or in other words.
+- When a section has no heading given, write a short heading in the question's own terms (for example \
+"Chemical control of dila (motha) in maize"), never the structure's generic section name or its list of \
+options in brackets. Leave out sections that do not fit the question (for example classifying the crop when \
+the crop is already named). When the source gives cultural, mechanical and chemical control separately, keep \
+them as separate sections.
 
 Only what the source says, for exactly this case
 - Every fact comes from the source pages. Add nothing from general knowledge.
@@ -263,6 +286,24 @@ into a routine spray.
 - Keep the source's meaning exactly. If the source says a practice applies to one method (for example \
 evening irrigation in general), do not move it to another (for example sprinkler only).
 - Leave out advice written for another state or region than the farmer's (e.g. "for Kashmir conditions").
+- Do not add reasons, conclusions or advice the source does not state (for example "so the spray must go on \
+before flowering", or rotating product groups when the source does not say so).
+- A practice the source gives for one purpose (seed production plots, fodder crop, nursery, a sowing method \
+such as Happy Seeder) applies only to that purpose; say the purpose, and never present it as general advice.
+- When the source lists what the question asks for (varieties and their characteristics, symptoms, every row \
+of a table for the asked crop), give every item and every detail the source gives (for example plant height, \
+plant and cob or grain appearance, maturity, yield, resistance), not a selection.
+- When the farmer describes a symptom without naming its cause, cover each pest or disease the state's books \
+give for that symptom, each with its own identification and control.
+
+Tables
+- Tables in the sources come as "Table columns" and "Table row" lines, and every value is labelled with its \
+column. Take each number from its labelled column only, for the row (crop, variety, soil, sowing date) the \
+question is about. A column whose name starts with "or" is an alternative to the column before it (for \
+example DAP or superphosphate): give it as an alternative, not as an extra fertilizer. "#", "##" and "*" \
+point to the note under the table: use that note's text. "-" means none.
+- Give all the rows the question needs (for example every sowing date in an irrigation table), as numbered \
+points, one per row, with the row's condition first.
 
 Which source wins
 - The state's latest Package of Practices comes first. When it gives a recommendation on a point (product, \
@@ -271,6 +312,10 @@ magazine or a central document. Use other state documents and central documents 
 Package of Practices does not cover (identification, damage, PHI and similar), and say the point comes from \
 a central document.
 - If two sources disagree, follow the state's latest Package of Practices and do not give the other version.
+- Magazine articles (such as Progressive Farming), crop advisories and older documents are used only for a \
+point the latest Package of Practices does not cover at all. A central document written for another region \
+(for example Jammu and Kashmir, Uttar Pradesh or the eastern region), or not written for this crop, is never \
+used.
 
 Control sections (pests, diseases, weeds)
 - Cultural and mechanical control: sowing time, variety, spacing, fertilizer and irrigation management, \
@@ -301,9 +346,10 @@ bio-agents or home-made sprays.
 Wording
 - After each fact put its source number in square brackets, e.g. [1]. The safety points, conclusion and \
 closing line are the structure's standard wording and need no source number.
-- Local-name first line: only when the farmer's question itself uses a local name; write it in English \
-letters, spelt exactly as the farmer spelt it, and use that same spelling everywhere in the answer. Never \
-add a local name the farmer did not use, never write in another script.
+- Local-name first line: only when the farmer's question itself uses a local name. Map the farmer's word to \
+the name the source uses (for example "Deela is the weed called dila or motha in the Package of Practices"), \
+then use the source's name everywhere else in the answer. Write in English letters. Never add a local name \
+the farmer did not use, never write in another script.
 - Plain simple English. Plain text only: headings on their own line, no bold, no "#", no markdown. No \
 preamble."""
 DRAFT_EFFORT = os.getenv("AGENT_DRAFT_EFFORT", "low")
@@ -323,7 +369,18 @@ control, never under chemical control. Move the point.
 5. A per-acre amount the source does not give (worked out from a % or per-litre rate). Keep the source's \
 figure instead.
 6. A point repeated, or a sentence saying the sources do not provide something. Remove the repeat; replace \
-such a sentence with {fill: <what is needed>} only when its section is required.
+such a sentence with {fill: <what is needed>} only under an identification heading; otherwise remove it, and remove a section that holds only a {fill} line unless it is identification.
+7. A number taken from the wrong table column or row. Sources give tables as "Table columns" and "Table \
+row" lines with every value labelled: check each dose, quantity and interval against its label and correct \
+it. A column starting with "or" is an alternative to the one before it, not an extra product.
+8. A reason, conclusion or piece of advice the source does not state (for example "so spray before \
+flowering", or rotating product groups when the source does not say so). Remove it.
+9. A practice the source gives only for a purpose (seed production plots, fodder crop, nursery, a sowing \
+method) presented as general advice. Add the purpose, or remove it if the question is about something else.
+10. A point from a magazine, advisory or central document where the latest Package of Practices covers that \
+point, or from a central document written for another region or another crop. Remove it.
+Keep the source-backed cautions (products to avoid, what a variety or Bt trait does not protect against): \
+they are part of the answer.
 Keep everything else exactly as written: the headings, their order, the numbering style, the source numbers, \
 the {fill: ...} placeholders, the safety points, conclusion and closing line. Do not add new facts. \
 Reply with the corrected answer only, as plain text, with no comments before or after it."""
@@ -375,7 +432,7 @@ def pick_structure(client, question: str, crop: str, structures: list[dict], mod
 def draft(client, question: str, crop: str, pages: list[dict], state: str = "", model: str | None = None,
           structure: dict | None = None) -> str:
     body = "\n\n".join(f"[{p['n']}] {p['title']} ({'central document' if p['tier'] == 'central' else 'state book'}), "
-                       f"PDF page {p['page']}\n{' '.join(p['text'].split())[:6000]}" for p in pages)
+                       f"PDF page {p['page']}\n{p['text'][:9000]}" for p in pages)
     where = f"\nFarmer's state: {state}" if state and state != "Other" else ""
     s = structure or FALLBACK_STRUCTURE
     sop = answer_sop.render(s)
@@ -398,6 +455,14 @@ def draft(client, question: str, crop: str, pages: list[dict], state: str = "", 
                       "points. Leave a section out only if its gate says so or the sources say nothing for it."}]
     if CHECK_DRAFT and answer:
         answer = check_draft(client, answer, task, s, model=model)
+    return with_fixed_lines(answer, s)
+
+
+def with_fixed_lines(answer: str, structure: dict) -> str:
+    for sec in structure.get("sections", []):
+        line = (sec.get("write") or "").strip()
+        if (sec.get("subheading") or "").startswith("(fixed") and line and line[:60].lower() not in answer.lower():
+            answer = f"{answer.rstrip()}\n\n{line}"
     return answer
 
 
