@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import functools
 import json
+import logging
 import os
 import re
 import time
@@ -9,6 +10,8 @@ from collections import Counter
 from pathlib import Path
 
 from . import answer_sop, config, local_names, parse, retrieve
+
+log = logging.getLogger(__name__)
 
 BASE_URL = os.getenv("AGENT_BASE_URL", "https://api.minimax.io/anthropic")
 MODEL = os.getenv("AGENT_MODEL", "MiniMax-M3.1-Flash")
@@ -39,6 +42,11 @@ ICAR). Open the pages that look relevant; do not judge a document by its title.
 and the damage it causes (from the state's books; if they have none, from a central document), and the \
 spray water volume per acre for the crop (often in a general note on spraying in the crop chapter, not next \
 to the product). Find and cite those pages too, marked "related" when they do not give the control itself.
+- For biological or non-chemical control of a pest or disease, also search the state book's organic farming \
+chapter: it often gives bio-agents, neem products, tricho-cards and mechanical methods for that pest.
+- For a nutrient deficiency question, also find the page that describes its symptoms in the crop, and the \
+dose with its water volume. For a symptom whose cause is not named, find each pest or disease the state's \
+books give for that symptom.
 - A page often covers several pests or diseases one after another. Quote only the lines written for the \
 asked one.
 - Always open_page a page and read it before citing it. Quote the exact words from that page that answer \
@@ -128,6 +136,30 @@ def quote_on_page(quote: str, page_text: str) -> bool:
     return bool(parts) and all(p[:120] in page for p in parts)
 
 
+INDIAN_STATES = ("Punjab", "Haryana", "Himachal Pradesh", "Jammu", "Kashmir", "Ladakh", "Uttarakhand",
+                 "Uttar Pradesh", "Bihar", "Jharkhand", "West Bengal", "Odisha", "Assam", "Rajasthan", "Gujarat",
+                 "Maharashtra", "Madhya Pradesh", "Chhattisgarh", "Karnataka", "Kerala", "Tamil Nadu",
+                 "Andhra Pradesh", "Telangana", "Delhi", "Goa", "Sikkim", "Manipur", "Meghalaya", "Mizoram",
+                 "Nagaland", "Tripura", "Arunachal")
+_STATE_HEAD = re.compile(r"(?i)\b(" + "|".join(INDIAN_STATES) + r")\b")
+_page_regions: dict[str, dict[int, frozenset]] = {}
+
+
+def page_regions(db, doc_id: str) -> dict[int, frozenset]:
+    if doc_id not in _page_regions:
+        heads = [(r["page_number"], frozenset(s.lower() for s in _STATE_HEAD.findall(" ".join(r["text"][:160].split()))))
+                 for r in db.execute("SELECT page_number, text FROM pages WHERE document_id=? ORDER BY page_number",
+                                     (doc_id,))]
+        regions: dict[int, frozenset] = {}
+        if len({s for _, found in heads for s in found}) >= 8:
+            current = frozenset()
+            for page, found in heads:
+                current = found or current
+                regions[page] = current
+        _page_regions[doc_id] = regions
+    return _page_regions[doc_id]
+
+
 class Library:
 
     def __init__(self, db, state: str, retriever: retrieve.Retriever, names: list[dict] | None = None):
@@ -154,6 +186,12 @@ class Library:
 
     def page_text(self, doc_id: str, page: int) -> str:
         return page_text(self.db, doc_id, page)
+
+    def other_region(self, doc_id: str, page: int) -> bool:
+        if not self.state or self.state == "Other":
+            return False
+        states = page_regions(self.db, doc_id).get(page)
+        return bool(states) and self.state.lower() not in states
 
     def list_books(self, crop: str = "", limit: int = 40) -> str:
         state = [b for b in self.books.values() if b["tier"] != "central"]
@@ -220,7 +258,7 @@ class Library:
         seen, rows = set(), []
         for h in hits:
             key = (h["document_id"], h["page"])
-            if key in seen:
+            if key in seen or self.other_region(*key):
                 continue
             seen.add(key)
             ctx = self.db.execute("SELECT context, text FROM passages WHERE id=?", (h["passage_id"],)).fetchone()
@@ -240,6 +278,10 @@ class Library:
         if not text:
             return f"No page {page} (book has {b['page_count']} pages)."
         self.opened.add((b["id"], int(page)))
+        if self.other_region(b["id"], int(page)):
+            states = ", ".join(sorted(s.title() for s in page_regions(self.db, b["id"])[int(page)]))
+            return (f"This page is in the section written for {states}, not {self.state}. Do not cite it; look "
+                    f"for the {self.state} section of this book instead.")
         return " ".join(text.split())[:7000]
 
     def lookup_local_name(self, term: str) -> str:
@@ -268,8 +310,9 @@ and dose format).
 - Say each recommendation once. Do not repeat a point in another section or in other words.
 - When a section has no heading given, write a short heading in the question's own terms (for example \
 "Chemical control of dila (motha) in maize"), never the structure's generic section name or its list of \
-options in brackets. Leave out sections that do not fit the question (for example classifying the crop when \
-the crop is already named). When the source gives cultural, mechanical and chemical control separately, keep \
+options in brackets. Leave out sections that do not fit the question, even when the structure gives their \
+heading (for example identifying or classifying the crop or cropping system when the question already names \
+the crop). When the source gives cultural, mechanical and chemical control separately, keep \
 them as separate sections.
 
 Only what the source says, for exactly this case
@@ -288,6 +331,8 @@ evening irrigation in general), do not move it to another (for example sprinkler
 - Leave out advice written for another state or region than the farmer's (e.g. "for Kashmir conditions").
 - Do not add reasons, conclusions or advice the source does not state (for example "so the spray must go on \
 before flowering", or rotating product groups when the source does not say so).
+- Trial or research results (for example "the following were tested and found effective") are not \
+recommendations: never give a product, dose or practice from them.
 - A practice the source gives for one purpose (seed production plots, fodder crop, nursery, a sowing method \
 such as Happy Seeder) applies only to that purpose; say the purpose, and never present it as general advice.
 - When the source lists what the question asks for (varieties and their characteristics, symptoms, every row \
@@ -301,7 +346,13 @@ Tables
 column. Take each number from its labelled column only, for the row (crop, variety, soil, sowing date) the \
 question is about. A column whose name starts with "or" is an alternative to the column before it (for \
 example DAP or superphosphate): give it as an alternative, not as an extra fertilizer. "#", "##" and "*" \
-point to the note under the table: use that note's text. "-" means none.
+point to the note under the table: use that note's text. When you give doses from a table that has a note \
+under it marked "*" (for example "* These nutrients can also be supplied from other fertilizers ..."), copy \
+that note once, word for word, right after those doses. A variety type the question names may sit in the \
+table under another name (desi cotton varieties are non-Bt varieties): give that row's doses. A cell marked "none" means the source recommends nothing for that row and column: say so (for example "no phosphorus for medium-phosphorus soil"), and never fill it with a value from another cell, row or page.
+- For fertilizer questions, when the sources give both the crop's own recommendation for when no soil test \
+is available and a soil-test table, give both: first the no-soil-test quantities from the crop chapter, then \
+the soil-test rows.
 - Give all the rows the question needs (for example every sowing date in an irrigation table), as numbered \
 points, one per row, with the row's condition first.
 
@@ -317,6 +368,12 @@ point the latest Package of Practices does not cover at all. A central document 
 (for example Jammu and Kashmir, Uttar Pradesh or the eastern region), or not written for this crop, is never \
 used.
 
+Symptom questions
+- When the question describes a symptom (for example "blackening of grains") instead of naming the pest or \
+disease, cover every cause the sources give for that symptom, the most common first, each with its own name, \
+identification and control, using the structure's headings for each cause in turn. Never answer for one cause \
+only when the sources give several.
+
 Control sections (pests, diseases, weeds)
 - Cultural and mechanical control: sowing time, variety, spacing, fertilizer and irrigation management, \
 field sanitation, removing or destroying damaged parts and residues, crop rotation, intercrops, border or \
@@ -324,7 +381,8 @@ trap crops, hand picking, light traps, pheromone traps for monitoring or mass tr
 - Biological control: living natural enemies and microbial products only: parasitoids (e.g. Trichogramma), \
 predators, Bacillus thuringiensis (Bt) sprays, Beauveria, Metarhizium, Trichoderma, Pseudomonas, NPV, and \
 conserving natural enemies. Bt sprays always go here, never under chemical control. Pheromone traps, \
-intercrops and border crops never go here.
+mating disruption (pheromone paste, PB knot, gossyplure), intercrops and border crops never go here: they go \
+under cultural and mechanical control.
 - Chemical control: synthetic pesticides only.
 
 Products and doses
@@ -332,6 +390,11 @@ Products and doses
 gives a per-acre (or per-hectare) quantity. When the source gives only a concentration (for example a 2% \
 spray), write the concentration and the water volume; never work out a per-acre amount yourself. When the \
 source's dose is already per acre, do not repeat it in brackets.
+- Give every product the source lists for this pest, crop and stage: each one in an "or" list, neem-based \
+products, granules for standing water, and products given only for one type (for example "for basmati"), \
+which you label with that type. Never shorten the source's list.
+- A note that applies to the whole list (for example "Prefer Ecotin at pest initiation stage" or "use gloves \
+with granules") is written once, after the list, never repeated on each product line.
 - Every spray states its water volume per acre. If the product line has none, use the spray water volume the \
 sources give for that crop (often in a general note on the crop's spraying); if no source gives it, write \
 {fill: water volume per acre}.
@@ -339,6 +402,11 @@ sources give for that crop (often in a general note on the crop's spraying); if 
 written there.
 - In the product format, leave out parts the source does not give (repeat interval, number of sprays, % of \
 active ingredient) instead of writing blanks.
+- PHI (waiting period before harvest): the "Major Uses of Pesticides" lists (CIB&RC, PPQS) give it as \
+"waiting period / PHI (days)". For each chemical in the answer, use the row with the same active ingredient, \
+the same strength and formulation, and the same crop, and write "PHI: N days" with that source's number. If \
+that row gives "-" or no such row is in the sources, write {fill: PHI in days}. Never take a product, dose, \
+water volume or pest from these lists: they are used for the PHI only.
 - Placeholders inside control points: only for the ETL / decision value and the PHI of a chemical when the \
 sources do not give them, written as {fill: PHI in days} or {fill: ETL}. Never invent them. No PHI for \
 bio-agents or home-made sprays.
@@ -372,15 +440,19 @@ figure instead.
 such a sentence with {fill: <what is needed>} only under an identification heading; otherwise remove it, and remove a section that holds only a {fill} line unless it is identification.
 7. A number taken from the wrong table column or row. Sources give tables as "Table columns" and "Table \
 row" lines with every value labelled: check each dose, quantity and interval against its label and correct \
-it. A column starting with "or" is an alternative to the one before it, not an extra product.
+it. A column marked "alternative to" another is an alternative, not an extra product. A cell marked "none" means nothing is recommended there: remove any amount the draft gives for it.
 8. A reason, conclusion or piece of advice the source does not state (for example "so spray before \
 flowering", or rotating product groups when the source does not say so). Remove it.
 9. A practice the source gives only for a purpose (seed production plots, fodder crop, nursery, a sowing \
 method) presented as general advice. Add the purpose, or remove it if the question is about something else.
 10. A point from a magazine, advisory or central document where the latest Package of Practices covers that \
 point, or from a central document written for another region or another crop. Remove it.
-Keep the source-backed cautions (products to avoid, what a variety or Bt trait does not protect against): \
-they are part of the answer.
+Keep the source-backed cautions (products to avoid): they are part of the answer. Remove any point that lists \
+a variety or Bt cotton as a control for a pest it does not protect against (for example Bt cotton and pink \
+bollworm).
+11. A PHI that does not match the "Major Uses of Pesticides" row for the same active ingredient, strength, \
+formulation and crop. Correct it to that row's waiting period, or {fill: PHI in days} if there is no such row \
+or it gives "-". Keep correct PHI values from these lists: the Package of Practices does not cover PHI.
 Keep everything else exactly as written: the headings, their order, the numbering style, the source numbers, \
 the {fill: ...} placeholders, the safety points, conclusion and closing line. Do not add new facts. \
 Reply with the corrected answer only, as plain text, with no comments before or after it."""
@@ -454,8 +526,264 @@ def draft(client, question: str, crop: str, pages: list[dict], state: str = "", 
                       "heading wording exactly (placeholders filled in), each heading on its own line before its "
                       "points. Leave a section out only if its gate says so or the sources say nothing for it."}]
     if CHECK_DRAFT and answer:
-        answer = check_draft(client, answer, task, s, model=model)
-    return with_fixed_lines(answer, s)
+        state_body = "\n\n".join(p["text"][:9000] for p in pages if p["tier"] != "central")
+        answer = check_draft(client, answer, task, s, model=model, issues=number_issues(answer, body),
+                             missing=missing_products(answer, state_body), outside=outside_points(answer, pages))
+        issues = number_issues(answer, body)
+        unsupported = [f"{line} ({why})" for line, why in unsupported_points(fixed_phi(answer, pages, crop), pages, crop)]
+        if issues or unsupported:
+            answer = check_draft(client, answer, task, s, model=model, issues=issues, unsupported=unsupported)
+    answer = strict_sources(fixed_phi(answer, pages, crop), pages, crop)
+    answer = fixed_strengths(answer, "\n".join(p["text"] for p in pages))
+    answer = without_unsourced_mixes(answer, "\n".join(p["text"] for p in pages))
+    return with_fixed_lines(without_gap_notes(answer), s)
+
+
+_MIX = re.compile(r"(?i),?\s*\(?(?:using|by dissolving|by mixing|prepared with|i\.e\.,?|that is,?)?\s*"
+                  r"(\d+(?:\.\d+)?)\s*(kg|g|ml|litres?)\s+(?:of\s+)?([a-z][a-z-]*)[a-z ()0-9:-]{0,40}?\s+in\s+"
+                  r"(\d+)\s*(?:litres?|l)\s+(?:of\s+)?water(?:\s+per\s+acre)?\)?")
+
+
+def without_unsourced_mixes(answer: str, sources: str) -> str:
+    flat = re.sub(r"\s+", " ", sources).lower()
+
+    def fix(m):
+        amount, unit, word = m.group(1), m.group(2).lower(), m.group(3).lower()
+        start, end = m.string.rfind("\n", 0, m.start()) + 1, m.string.find("\n", m.end())
+        line = m.string[start:end if end >= 0 else None]
+        if not re.search(rf"(?i)\d\s*%\s+(?:solution of\s+|spray of\s+)?{re.escape(word[:6])}", line):
+            return m.group(0)
+        near =rf"(?<![\d.]){re.escape(amount)}\s*{unit[:2]}\w*\.?\s+(?:of\s+)?{re.escape(word[:6])}"
+        if re.search(near, flat):
+            return m.group(0)
+        log.info("removed unsourced mix: %s", m.group(0).strip())
+        return ""
+    return _MIX.sub(fix, answer)
+
+
+_STRENGTH = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*%\s*(SC|WG|WDG|WP|EC|SE|DF|SL|CS|GR|FS|OD|ZC|EW|SG|SP|ME|DC|G)\b")
+
+
+def fixed_strengths(answer: str, sources: str) -> str:
+    def fix(m):
+        if float(m.group(1)) <= 100:
+            return m.group(0)
+        return f"{m.group(1)} {m.group(2)}"
+    return _STRENGTH.sub(fix, answer)
+
+
+STANDARD_SECTIONS = re.compile(r"(?i)safe|precaution|conclusion|confirm current|contact|for further|for specific")
+_NUMBER = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?![\d.])")
+_POINT = re.compile(r"^\s*\d+\.\s+")
+
+
+def _plain_numbers(text: str) -> str:
+    return re.sub(r"(?<=\d),(?=\d{3}\b)", "", re.sub(r"\s+", " ", text))
+
+
+def unsupported_points(answer: str, pages: list[dict], crop: str = "") -> list[tuple[str, str]]:
+    texts = {p["n"]: _plain_numbers(p["text"]) for p in pages}
+    found, section, stack, intro = [], "", [], []
+    for line in answer.splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        depth = len(line) - len(line.lstrip())
+        own = [int(n) for n in re.findall(r"\[(\d+)\]", line)]
+        if not _POINT.match(line):
+            if len(stripped) < 120 and not own:
+                section = stripped
+            intro, stack = own, []
+            continue
+        stack = [(d, c) for d, c in stack if d < depth]
+        inherited = next((c for d, c in reversed(stack) if c), intro)
+        stack.append((depth, own or inherited))
+        if STANDARD_SECTIONS.search(section) or stripped.endswith(":"):
+            continue
+        content = re.sub(r"\{fill[^}]*\}|PHI:[^.\[]*|\[\d+\]", " ", _POINT.sub("", line))
+        if "{fill" in line and not _NUMBER.search(re.sub(r"^\s*\d+\.", "", content)):
+            continue
+        if len(re.findall(r"[A-Za-z]{3,}", content)) < 4:
+            continue
+        cites = own or inherited
+        numbers = {n for n in _NUMBER.findall(_plain_numbers(content)) if float(n) > 10 or "." in n}
+        if not cites:
+            found.append((stripped, "no source number"))
+            continue
+        wrong = cell_mismatches(stripped, pages, crop)
+        if wrong:
+            found.append((stripped, "table: " + "; ".join(wrong)))
+            continue
+        absent = [n for n in numbers if not _has_number(" ".join(texts.get(c, "") for c in cites), n)]
+        if absent:
+            found.append((stripped, f"{', '.join(sorted(absent))} not on the cited page"))
+    return found
+
+
+_TABLE_ROW = re.compile(r"Table row \(([^)]*(?:\([^)]*\)[^)]*)*)\):\s*(.*)")
+_CATEGORY = re.compile(r"(?i)\b(very high|low|medium|high)\b")
+
+
+def table_rows(pages: list[dict]) -> list[tuple[set[str], list[tuple[str, str, str]]]]:
+    rows = []
+    for p in pages:
+        for line in p["text"].splitlines():
+            m = _TABLE_ROW.search(line)
+            if not m:
+                continue
+            label = m.group(1).split(",")[-1].lower()
+            words = {w for w in re.findall(r"[a-z]{4,}", label)} - {"conditions", "direct", "seeded", "well",
+                                                                      "transplanted", "irrigated", "rainfed"}
+            cells = []
+            for cell in m.group(2).split("; "):
+                col, _, value = cell.partition(" = ")
+                leaf = re.split(r"\s[\(\[]", col, maxsplit=1)[0]
+                name = re.search(rf"(?i)\b({_NAMES})\b", leaf)
+                if name and re.match(r"\s*\d", value):
+                    cat = _CATEGORY.findall(col.split("[")[-1]) if "[" in col else []
+                    cells.append((_fert(name.group(1)), cat[-1].lower() if cat else "", value.split()[0]))
+            if words and cells:
+                rows.append((words, cells))
+    return rows
+
+
+_SOIL_CATEGORY = re.compile(r"(?i)\b(very high|low|medium|high)[\s-]+(?:available\s+|soil\s+)?"
+                           r"(?:fertility|nitrogen|phosphorus|potassium|organic|n\b|p\b|k\b)")
+_NOT_A_CELL = re.compile(r"(?i)without (?:a )?soil test|no soil test|absence of (?:a )?soil test|split|\beach\b|"
+                         r"irrigation|reduce|basal|nursery|instead|spray|per tonne|for every|top.?dress")
+
+def cell_mismatches(line: str, pages: list[dict], crop: str = "") -> list[str]:
+    low = line.lower()
+    if not _SOIL_CATEGORY.search(line) or _NOT_A_CELL.search(line):
+        return []
+    all_rows = table_rows(pages)
+    rows = [(w, c) for w, c in all_rows if all(x in low for x in w)]
+    if not rows and crop:
+        names = set(_crop_names(crop)) | set(re.findall(r"[a-z]{4,}", crop.lower()))
+        rows = [(w, c) for w, c in all_rows if w & names]
+    if not rows:
+        return []
+    wrong, cat, name = [], "", ""
+    for clause in re.split(r"[;,]|\band\b", line):
+        found = _SOIL_CATEGORY.findall(clause)
+        cat = found[0].lower() if found else cat
+        for number, fert in _KG.findall(clause):
+            name = _fert(fert) if fert else name
+            if not name or not cat:
+                continue
+            cells = [v for _, cs in rows for f, c, v in cs if f == name and c == cat]
+            if cells and number not in cells:
+                wrong.append(f"{number} kg {name} for {cat} but the table gives {', '.join(sorted(set(cells)))}")
+    return wrong
+
+
+def _has_number(text: str, number: str) -> bool:
+    return bool(re.search(rf"(?<![\d.]){re.escape(number)}(?![\d])", text))
+
+
+def _pages_with(line: str, pages: list[dict]) -> list[int]:
+    content = re.sub(r"\{fill[^}]*\}|PHI:[^.\[]*|\[\d+\]", " ", _POINT.sub("", line))
+    numbers = {n for n in _NUMBER.findall(_plain_numbers(content)) if float(n) > 10 or "." in n}
+    if not numbers:
+        return []
+    ranked = sorted(pages, key=lambda p: p.get("tier") == "central")
+    has = {p["n"]: {n for n in numbers if _has_number(_plain_numbers(p["text"]), n)} for p in ranked}
+    for p in ranked:
+        if has[p["n"]] == numbers:
+            return [p["n"]]
+    for p in ranked:
+        rest = numbers - has[p["n"]]
+        if has[p["n"]] and rest:
+            other = next((q["n"] for q in ranked if q["n"] != p["n"] and rest <= has[q["n"]]), None)
+            if other:
+                return [p["n"], other]
+    return []
+
+
+def strict_sources(answer: str, pages: list[dict], crop: str = "") -> str:
+    flagged = dict(unsupported_points(answer, pages, crop))
+    if not flagged:
+        return answer
+    kept, removed = [], False
+    for line in answer.splitlines():
+        why = flagged.get(line.strip())
+        if why is None:
+            kept.append(line)
+            continue
+        found = [] if why == "no source number" or why.startswith("table:") else _pages_with(line, pages)
+        if found:
+            line = line.rstrip()
+            add = "".join(f"[{n}]" for n in found if f"[{n}]" not in line)
+            kept.append(f"{line}{add}" if line.endswith("]") else f"{line} {add}".rstrip())
+            log.info("re-cited point to sources %s (%s): %s", found, why, line[:200])
+        else:
+            removed = True
+            log.info("removed unsupported point (%s): %s", why, line[:200])
+    return renumber(kept) if removed else "\n".join(kept)
+
+
+def renumber(lines: list[str]) -> str:
+    out, counters = [], {}
+    for line in lines:
+        m = re.match(r"^(\s*)(\d+)\.(\s+)", line)
+        if m:
+            depth = len(m.group(1))
+            counters = {d: c for d, c in counters.items() if d <= depth}
+            counters[depth] = counters.get(depth, 0) + 1
+            line = f"{m.group(1)}{counters[depth]}.{m.group(3)}{line[m.end():]}"
+        elif line.strip():
+            counters = {}
+        out.append(line)
+    return "\n".join(out)
+
+
+_GAP = re.compile(r"(?i)(?:[;,]\s*|\.\s+|^)[^.;]*\b(?:sources?|package of practices)\s+(?:do|does)\s+not\s+"
+                  r"(?:give|provide|mention|specify|state|include|list)[^.;]*")
+
+
+def without_gap_notes(answer: str) -> str:
+    out = []
+    for line in answer.splitlines():
+        cut = _GAP.sub("", line).rstrip(" ,;")
+        if cut != line:
+            if not re.search(r"[a-z]{3}", re.sub(r"^\s*\d+\.\s*|\[\d+\]", "", cut)):
+                continue
+            if not re.search(r"[.!?\]]$", cut):
+                cut += "."
+        out.append(cut)
+    return "\n".join(out)
+
+
+_PHI = re.compile(r"PHI:\s*(\d+(?:\s*[-–]\s*\d+)?)\s*days?", re.I)
+
+
+def _phi_value(text: str) -> str:
+    return "-".join(str(int(x)) for x in re.findall(r"\d+", text))
+
+
+_PHI_FILL = re.compile(r"(?i)(?:PHI:\s*)?\{fill:\s*PHI[^}]*\}")
+_PHI_DAYS = re.compile(r"^\s*\d+(?:\s*[-–]\s*\d+)?\s*$")
+
+
+def fixed_phi(answer: str, sources, crop: str = "") -> str:
+    pages = [{"n": 0, "text": sources}] if isinstance(sources, str) else sources
+    names = _crop_names(crop)
+    rows = [{**m.groupdict(), "n": p["n"]} for p in pages for line in p["text"].splitlines()
+            if (m := _ROW.search(line.strip())) and (not names or any(c in m["crop"].lower() for c in names))]
+    out = []
+    for line in answer.splitlines():
+        named = [r for r in rows if re.search(r"\d", r["phi"]) and _named_on(r["product"], line)]
+        m = _PHI.search(line)
+        if m and _phi_value(m.group(1)) not in {_phi_value(r["phi"]) for r in named}:
+            line = line[:m.start()] + "PHI: {fill: PHI in days}" + line[m.end():]
+        fill = _PHI_FILL.search(line)
+        exact = [r for r in named if _PHI_DAYS.match(r["phi"])]
+        if fill and exact and len({_phi_value(r["phi"]) for r in exact}) == 1:
+            r = exact[0]
+            cite = f" [{r['n']}]" if r["n"] and f"[{r['n']}]" not in line else ""
+            line = line[:fill.start()] + f"PHI: {_phi_value(r['phi']).replace('-', '–')} days{cite}" + line[fill.end():]
+        out.append(line)
+    return "\n".join(out)
 
 
 def with_fixed_lines(answer: str, structure: dict) -> str:
@@ -466,9 +794,112 @@ def with_fixed_lines(answer: str, structure: dict) -> str:
     return answer
 
 
-def check_draft(client, answer: str, task: str, structure: dict, model: str | None = None) -> str:
+FERTILIZERS = {
+    "urea": "urea", "neem coated urea": "urea", "dap": "dap", "diammonium phosphate": "dap",
+    "ssp": "superphosphate", "single superphosphate": "superphosphate", "single super phosphate": "superphosphate",
+    "superphosphate": "superphosphate", "super phosphate": "superphosphate", "mop": "muriate of potash",
+    "muriate of potash": "muriate of potash", "nitrophosphate": "nitrophosphate", "k2o": "k2o", "p2o5": "p2o5",
+    "n": "n",
+}
+_NAMES = "|".join(sorted((re.escape(k) for k in FERTILIZERS), key=len, reverse=True))
+_AMOUNT = re.compile(rf"(?<![\d.])(\d+(?:\.\d+)?)\s*kg\s+(?:of\s+)?({_NAMES})\b", re.I)
+_KG = re.compile(rf"(?i)(?<![\d.])(\d+(?:\.\d+)?)\s*kg\b(?:\s+(?:of\s+)?({_NAMES})\b)?")
+_CELL = re.compile(rf"\b({_NAMES})\b[^=;\n]*=\s*(\d+(?:\.\d+)?)", re.I)
+
+
+def _fert(name: str) -> str:
+    return FERTILIZERS[re.sub(r"\s+", " ", name.lower())]
+
+
+def source_amounts(text: str) -> dict[str, set[str]]:
+    found: dict[str, set[str]] = {}
+    for number, name in _AMOUNT.findall(text):
+        found.setdefault(_fert(name), set()).add(number)
+    for name, number in _CELL.findall(text):
+        found.setdefault(_fert(name), set()).add(number)
+    return found
+
+
+def number_issues(answer: str, sources: str) -> list[str]:
+    known = source_amounts(sources)
+    issues = []
+    for m in _AMOUNT.finditer(answer):
+        number, name = m.group(1), _fert(m.group(2))
+        if re.search(r"(?i)\b(?:every|each|per)\s*$", answer[max(0, m.start() - 12):m.start()]):
+            continue
+        if name in known and number not in known[name]:
+            line = f'"{" ".join(m.group(0).split())}": the sources give {name} only as {", ".join(sorted(known[name], key=float))} kg'
+            if line not in issues:
+                issues.append(line)
+    return issues
+
+
+_INGREDIENT = re.compile(r"\(([a-z][a-z ,\-]{3,60}?)\*?\s*(?:\d+(?:\.\d+)?\s*%)?\)")
+_SENTENCE = re.compile(r"(?<=\.)\s+(?=[A-Z])")
+
+
+def missing_products(answer: str, sources: str) -> list[str]:
+    low = answer.lower()
+    text = re.sub(r"\s+", " ", sources)
+    missing = []
+    for sentence in _SENTENCE.split(text):
+        names = [n.strip(" ,-").lower() for n in _INGREDIENT.findall(sentence.lower())]
+        names = [n for n in names if len(n.split()) <= 4 and not re.search(
+            r"\b(?:per|kg|litres?|ml|days?|level|etl|threshold|insecticides?|fungicides?|herbicides?)\b", n)]
+        if len(names) < 2:
+            continue
+        present = [n for n in names if n.split()[0] in low]
+        if not present or len(present) == len(names):
+            continue
+        for n in names:
+            if n.split()[0] not in low:
+                item = f'{n} (listed with {present[0]}: "{sentence[:160].strip()}...")'
+                if not any(m.startswith(n + " ") for m in missing):
+                    missing.append(item)
+    return missing
+
+
+def outside_points(answer: str, pages: list[dict]) -> list[str]:
+    pop = {p["n"] for p in pages if p["tier"] != "central" and "package of practices" in p["title"].lower()}
+    if not pop:
+        return []
+    points = []
+    for line in answer.splitlines():
+        cited = {int(n) for n in re.findall(r"\[(\d+)\]", line)}
+        if cited and not cited & pop:
+            points.append(line.strip()[:220])
+    return points
+
+
+def check_draft(client, answer: str, task: str, structure: dict, model: str | None = None,
+                issues: list[str] | None = None, missing: list[str] | None = None,
+                outside: list[str] | None = None, unsupported: list[str] | None = None) -> str:
+    note = ""
+    if issues:
+        note = ("\n\nThese amounts in the draft do not match what the sources give for that fertilizer. Find the "
+                "right value in the labelled table column or the note it points to, and correct each one:\n"
+                + "\n".join(f"- {i}" for i in issues))
+    if missing:
+        note += ("\n\nThese products are in the same source recommendation as products the draft gives, but the "
+                 "draft leaves them out. Add each one that the source gives for this pest, crop and stage, in the "
+                 "same product format with its dose, water volume and PHI rule, labelled with any type the source "
+                 "limits it to (for example basmati). Skip one only if the source gives it for another pest:\n"
+                 + "\n".join(f"- {m}" for m in missing))
+    if outside:
+        note += ("\n\nThese points cite no Package of Practices page, only a magazine, advisory or central "
+                 "document. For each one, look at the Package of Practices pages in the sources: if they cover that "
+                 "point (sowing time, seed rate, variety, dose, fertilizer, control method), remove it. Remove it "
+                 "too if the document is written for another region or another crop. Keep it only for what the "
+                 "Package of Practices does not cover, such as identification or damage:\n"
+                 + "\n".join(f"- {o}" for o in outside))
+    if unsupported:
+        note += ("\n\nThese points are not backed by the page they cite: they have no source number, or a number in "
+                 "them is not on the cited page. For each one, find the source page that gives it, put that page's "
+                 "number in brackets and copy the figure exactly as that page gives it. If no source page gives the "
+                 "point, remove it. Points left unsupported will be deleted:\n"
+                 + "\n".join(f"- {u}" for u in unsupported))
     resp = _call(client, model=model or DRAFT_MODEL, max_tokens=8000, system=CHECK_SYSTEM,
-                 messages=[{"role": "user", "content": f"{task}\n\nDraft answer:\n{answer}"}],
+                 messages=[{"role": "user", "content": f"{task}\n\nDraft answer:\n{answer}{note}"}],
                  extra_body={"output_config": {"effort": DRAFT_EFFORT}})
     checked = "".join(b.text for b in resp.content if b.type == "text").strip()
     lost_headings = len(missing_headings(checked, structure)) > len(missing_headings(answer, structure))
@@ -524,6 +955,109 @@ def _call(client, **kwargs):
             if wait is None or type(err).__name__ not in TRANSIENT:
                 raise
             time.sleep(wait)
+
+
+REGISTRATION_LIST = "Pesticide registration list"
+CROP_NAMES = {"paddy": ("paddy", "rice"), "rice": ("paddy", "rice"), "basmati": ("paddy", "rice"),
+              "maize": ("maize", "corn"), "corn": ("maize", "corn"), "mustard": ("mustard", "rapeseed"),
+              "rapeseed": ("mustard", "rapeseed"), "raya": ("mustard", "rapeseed"), "gram": ("gram", "chickpea"),
+              "chickpea": ("gram", "chickpea"), "moong": ("moong", "green gram", "mungbean"),
+              "sugarcane": ("sugarcane",), "cotton": ("cotton",), "wheat": ("wheat",), "barley": ("barley",)}
+_ROW = re.compile(r"Product (?P<product>.*?); crop (?P<crop>.*?); pest or disease (?P<pest>.*?);.*?"
+                  r"waiting period / PHI \(days\) = (?P<phi>.*)$")
+_registration_rows: dict = {}
+
+
+def _document_rows(doc_id: str, files_dir: Path) -> list[tuple[int, str]]:
+    pdf = files_dir / f"{doc_id}.pdf"
+    cache = files_dir / f"{doc_id}.rows.json"
+    if cache.is_file() and cache.stat().st_mtime >= pdf.stat().st_mtime:
+        return [tuple(x) for x in json.loads(cache.read_text(encoding="utf-8"))]
+    rows = parse.major_uses_document(pdf)
+    cache.write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+    return rows
+
+
+def registration_rows(db, files_dir: Path | None = None) -> list[dict]:
+    files_dir = Path(files_dir or config.FILES)
+    docs = tuple((d["id"], d["title"]) for d in db.execute(
+        "SELECT id, title FROM documents WHERE advisory_type=? AND superseded_by IS NULL ORDER BY id",
+        (REGISTRATION_LIST,)) if (files_dir / f"{d['id']}.pdf").is_file())
+    if docs not in _registration_rows:
+        rows = []
+        for doc_id, title in docs:
+            for n, line in _document_rows(doc_id, files_dir):
+                m = _ROW.match(line)
+                if m:
+                    rows.append({**m.groupdict(), "document_id": doc_id, "title": title, "page": n, "line": line})
+        _registration_rows.clear()
+        _registration_rows[docs] = rows
+    return _registration_rows[docs]
+
+
+def _crop_names(text: str) -> tuple[str, ...]:
+    words = re.findall(r"[a-z]+", (text or "").lower())
+    return next((CROP_NAMES[w] for w in words if w in CROP_NAMES), ())
+
+
+def _named_on(product: str, text: str) -> bool:
+    ingredients = [re.sub(r"\bdimethyl\s*", "", _plain(re.split(r"\d+(?:\.\d+)?\s*%", p)[0]))
+                   for p in product.split("+")]
+    ingredients = [i for i in ingredients if re.search(r"[a-z]{3}", i)]
+    strength = re.search(r"(\d+(?:\.\d+)?)\s*%", product)
+    code = re.findall(r"\b([A-Z]{1,3})\s*$", product.strip())
+    if not ingredients or not strength or not code:
+        return False
+    low = _plain(text)
+    if not all(i and i in low for i in ingredients):
+        return False
+    value = float(strength.group(1))
+    for m in re.finditer(re.escape(ingredients[0]), low):
+        window = low[max(0, m.start() - 90):m.end() + 90]
+        near = [float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s*%?\s*(?:w w |w v )?" + code[0].lower() + r"\b", window)]
+        if value in near:
+            return True
+    return False
+
+
+def _plain(text: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9.%]", " ", text.lower())).strip()
+
+
+QUESTION_WORDS = {"how", "control", "manage", "management", "can", "what", "which", "the", "crop", "crops", "field",
+                  "spray", "should", "use", "used", "for", "with", "from", "into", "about", "and", "against", "attack",
+                  "insect", "pest", "pests", "disease", "diseases", "chemical", "best", "recommended", "insecticide",
+                  "fungicide", "herbicide", "this", "that", "there", "when", "where"}
+
+
+def _pest_words(question: str, crop_names: tuple[str, ...]) -> list[str]:
+    words = re.findall(r"[a-z]+", question.lower())
+    return [w for w in words if len(w) > 3 and w not in QUESTION_WORDS and w not in crop_names
+            and w not in CROP_NAMES]
+
+
+def phi_citations(db, crop: str, texts: list[str], question: str = "", limit: int = 8) -> list[dict]:
+    names = _crop_names(crop) or _crop_names(question)
+    text = "\n".join(texts)
+    if not names or not text:
+        return []
+    pests = _pest_words(question, names)
+    glossary = local_names.load()
+    pests += [w for p in list(pests) for e in local_names.lookup(p, glossary, limit=3)
+              for w in re.findall(r"[a-z]{4,}", e["standard_name"].lower())]
+    rows = [r for r in registration_rows(db)
+            if any(n in r["crop"].lower() for n in names) and _named_on(r["product"], text)]
+    for_pest = [r for r in rows if any(w.rstrip("s") in re.sub(r"[^a-z]", "", r["pest"].lower()) for w in pests)]
+    by_page: dict = {}
+    for r in for_pest or rows:
+        by_page.setdefault((r["document_id"], r["page"], r["title"]), []).append(r)
+    out = []
+    for (doc_id, page, title), rows in list(by_page.items())[:limit]:
+        out.append({"document_id": doc_id, "title": title, "tier": "central", "page": page,
+                    "quote": "\n".join(r["line"] for r in rows),
+                    "covers": "registered use and waiting period (PHI) of " + ", ".join(sorted({r["product"] for r in rows})),
+                    "match": "related", "opened": False, "quote_on_page": True})
+    return out
 
 
 def research(db, retriever: retrieve.Retriever, question: str, state: str, crop: str = "", domain: str = "",
@@ -589,7 +1123,7 @@ def research(db, retriever: retrieve.Retriever, question: str, state: str, crop:
             page = int(c.get("page") or 0)
         except (TypeError, ValueError):
             page = 0
-        if b and not 1 <= page <= b["page_count"]:
+        if b and (not 1 <= page <= b["page_count"] or lib.other_region(b["id"], page)):
             continue
         text = lib.page_text(b["id"], page) if b else ""
         cites.append({"document_id": b["id"] if b else None, "title": b["title"] if b else c.get("book"),
@@ -598,6 +1132,8 @@ def research(db, retriever: retrieve.Retriever, question: str, state: str, crop:
                       "match": c.get("match", "direct"),
                       "opened": bool(b) and (b["id"], page) in lib.opened,
                       "quote_on_page": quote_on_page(c.get("quote", ""), text)})
+    cites += phi_citations(db, crop or question, [lib.page_text(c["document_id"], c["page"]) for c in cites
+                                                   if c["document_id"] and c["tier"] != "central"], question=question)
     status = final.get("status")
     if status == "found":
         cites.sort(key=lambda c: c["match"] != "direct")

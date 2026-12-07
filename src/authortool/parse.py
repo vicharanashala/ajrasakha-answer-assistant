@@ -296,6 +296,14 @@ def _numeric(text: str) -> bool:
     return bool(re.fullmatch(r"[\d.,\-–/#*%()\s]+", text)) and bool(re.search(r"[\d#\-–]", text))
 
 
+def _value(text: str) -> str:
+    if re.fullmatch(r"[#*]+", text):
+        return f"no amount in the table, see the note marked {text}"
+    if re.fullmatch(r"[-–—]+", text):
+        return "none (the source recommends nothing here)"
+    return text
+
+
 def table_lines(rows: list[list]) -> list[str]:
     rows = [[_cell(c) for c in r] for r in rows]
     rows = [r for r in rows if any(r)]
@@ -327,13 +335,22 @@ def table_lines(rows: list[list]) -> list[str]:
         for j in range(2, width):
             if not last[j] and last[j - 1] and head[0][j] == head[0][j - 1]:
                 last[j] = last[j - 1]
-    names = []
+    groups, leaves = [], []
     for j in range(width):
         parts = []
         for r in head:
             if r[j] and r[j] not in parts:
                 parts.append(r[j])
-        names.append(" - ".join(parts) or f"column {j + 1}")
+        leaves.append(parts[-1] if parts else f"column {j + 1}")
+        groups.append(" - ".join(parts[:-1]))
+    names = []
+    for j in range(width):
+        leaf = leaves[j]
+        if re.match(r"(?i)or\b", leaf) and j > 0:
+            leaf = f"{leaf[2:].strip()} (alternative to {re.sub(r'(?i)^or ', '', leaves[j - 1])})"
+        elif re.search(r"(?i)\bor$", leaf) and j + 1 < width:
+            leaf = f"{leaf[:-2].strip()} (alternative to {leaves[j + 1]})"
+        names.append(f"{leaf} [{groups[j]}]" if groups[j] else leaf)
     body = rows[n_head:]
     labelled = sum(bool(r[0]) and not _numeric(r[0]) for r in body) * 2 >= sum(bool(r[0]) for r in body) > 0
     start = 1 if labelled or not any(r[0] for r in body) else 0
@@ -346,12 +363,87 @@ def table_lines(rows: list[list]) -> list[str]:
             continue
         if start == 1 and r[0]:
             label = r[0]
-        cells = [f"{names[j]} = {r[j]}" for j in range(start, width) if r[j]]
+        cells = [f"{names[j]} = {_value(r[j])}" for j in range(start, width) if r[j]]
         if not cells:
             continue
         lead = ", ".join(x for x in (section, label) if x) if start == 1 else ""
         out.append("Table row" + (f" ({lead})" if lead else "") + ": " + "; ".join(cells))
     return out
+
+
+MAJOR_USES_HEAD = re.compile(r"(?i)^(crop|name of commodity|common name|a\.\s*i|formulation|dilution|waiting|"
+                             r"dosage|dose|agricultural use|exposure|aeration)")
+
+
+def _major_uses_rows(page) -> list[list[str]]:
+    rows = []
+    for t in sorted(page.find_tables().tables, key=lambda t: t.bbox[1]):
+        rows += [[_cell(c) for c in r if _cell(c)] for r in t.extract()]
+    return [r for r in rows if r]
+
+
+FORMULATION_CODE = re.compile(r"(?i:\d\s*%|\d\s*g\s*/\s*l\b)|\b(EC|SC|WP|WG|WDG|SG|SP|GR|DP|SL|DF|FS|WS|EW|OD|ZC|CS|SE|ME|AS|ES|G|L|"
+                              r"Tablet|Pouch|Paste|Granules?|Powder)\b")
+
+
+def _is_product(row: list[str]) -> bool:
+    return (len(row) == 1 and len(row[0]) < 120 and not _numeric(row[0]) and not MAJOR_USES_HEAD.match(row[0])
+            and bool(FORMULATION_CODE.search(row[0])))
+
+
+def major_uses_lines(rows: list[list[str]], product: str = "") -> tuple[list[str], str]:
+    out, crop = [], ""
+    for r in rows:
+        if _is_product(r):
+            product, crop = r[0], ""
+            continue
+        if any(MAJOR_USES_HEAD.match(c) for c in r) or len(r) < 2:
+            continue
+        if _numeric(r[1]) or r[1] == "-":
+            pest, values = r[0], r[1:]
+        elif len(r) >= 3:
+            crop, pest, values = r[0], r[1], r[2:]
+        else:
+            continue
+        names = ["a.i. (g per ha)", "formulation (g or mL per ha)", "water (litres per ha)",
+                 "waiting period / PHI (days)"][-len(values):] if len(values) <= 4 else []
+        if names and len(values) == 3 and not _phi_like(values[-1]):
+            names = names[:0] + ["a.i. (g per ha)", "formulation (g or mL per ha)", "water (litres per ha)"]
+        if names:
+            parts = [f"{n} = {v}" for n, v in zip(names, values)]
+        else:
+            parts = [f"values = {' | '.join(values)}"]
+        out.append(f"Product {product or 'not named'}; crop {crop}; pest or disease {pest}; " + "; ".join(parts))
+    return out, product
+
+
+def _phi_like(value: str) -> bool:
+    numbers = [int(n) for n in re.findall(r"\d+", value)]
+    return value.strip() in {"-", "NA", "N.A.", "Nil"} or (
+        bool(numbers) and all(n <= 365 for n in numbers) and bool(re.fullmatch(r"[\d\s\-–()days.]+", value)))
+
+
+def major_uses_document(path: Path) -> list[tuple[int, str]]:
+    out, product = [], ""
+    with pymupdf.open(path) as pdf:
+        for n in range(pdf.page_count):
+            lines, product = major_uses_lines(_major_uses_rows(pdf[n]), product)
+            out += [(n + 1, line) for line in lines]
+    return out
+
+
+def _last_product(pdf, upto: int) -> str:
+    for n in range(upto - 1, -1, -1):
+        found = [r[0] for r in _major_uses_rows(pdf[n]) if _is_product(r)]
+        if found:
+            return found[-1]
+    return ""
+
+
+def is_major_uses(pdf) -> bool:
+    text = " ".join(" ".join(pdf[n].get_text() for n in range(min(3, pdf.page_count))).lower().split())
+    return bool(re.search(r"major uses? of (bio-)?pesticide", text)) or (
+        "waiting period" in text and "dilution in water" in text)
 
 
 def reading_text(path: Path, page_number: int) -> str | None:
@@ -360,6 +452,10 @@ def reading_text(path: Path, page_number: int) -> str | None:
             if not 1 <= page_number <= pdf.page_count:
                 return None
             page = pdf[page_number - 1]
+            if is_major_uses(pdf):
+                lines, _ = major_uses_lines(_major_uses_rows(page), _last_product(pdf, page_number - 1))
+                head = "Major uses of pesticides (CIB&RC, PPQS): registered crop, pest, dose per hectare and waiting period"
+                return "\n".join([head, *lines]) if lines else None
             tables = [t for t in page.find_tables().tables if t.row_count >= 2 and t.col_count >= 2]
             if not tables:
                 return None
