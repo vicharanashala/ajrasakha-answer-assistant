@@ -139,7 +139,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
         for c in out["citations"]:
             if c["document_id"]:
                 c["page_image"] = (f"/api/documents/{c['document_id']}/pages/{c['page']}.png"
-                                   f"?quote={urlquote(c['quote'][:600])}")
+                                   f"?quote={urlquote(c['quote'][:2000])}")
         return out
 
     @app.get("/api/books")
@@ -226,7 +226,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
                 for c in out["citations"]:
                     if c["document_id"]:
                         c["page_image"] = (f"/api/documents/{c['document_id']}/pages/{c['page']}.png"
-                                           f"?quote={urlquote(c['quote'][:600])}")
+                                           f"?quote={urlquote(c['quote'][:2000])}")
                         c["page_count"] = conn.execute("SELECT page_count FROM documents WHERE id=?",
                                                        (c["document_id"],)).fetchone()[0]
                 events.put({"type": "result", **out})
@@ -329,14 +329,101 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
     return app
 
 
-def quote_rects(page, quote: str) -> list:
+LIGATURES = str.maketrans({"ϐ": "f", "ﬁ": "fi", "ﬂ": "fl", "ﬀ": "ff", "ﬃ": "ffi", "ﬄ": "ffl"})
+SPLIT = re.compile(r"[/–—-]")
+TABLE_ROW = re.compile(r"Table row(?: \((.*?)\))?: (.*)")
+
+
+def _tokens(text: str) -> list[str]:
+    out = []
+    for part in SPLIT.split((text or "").translate(LIGATURES).lower()):
+        out += [t for t in (re.sub(r"[^0-9a-z]", "", w) for w in part.split()) if t]
+    return out
+
+
+def _page_tokens(page) -> list[tuple[str, list]]:
+    words = page.get_text("words", sort=True)
+    out = []
+    i = 0
+    while i < len(words):
+        w = words[i]
+        text, rects = w[4], [pymupdf.Rect(w[:4])]
+        while text.endswith(("-", "­")) and i + 1 < len(words) and words[i + 1][6] != w[6]:
+            i += 1
+            text = text.rstrip("-­") + words[i][4]
+            rects.append(pymupdf.Rect(words[i][:4]))
+        out += [(t, rects) for t in _tokens(text)]
+        i += 1
+    return out
+
+
+def _run_rects(page, quote: str, min_run: int = 3) -> list:
+    page_toks = _page_tokens(page)
+    words = [t for t, _ in page_toks]
+    starts: dict = {}
+    for j, t in enumerate(words):
+        starts.setdefault(t, []).append(j)
+    q = _tokens(quote)
+    runs = []
+    last = None
+    i = 0
+    while i < len(q):
+        best, at = 0, -1
+        for j in starts.get(q[i], ()):
+            n = 0
+            while i + n < len(q) and j + n < len(words) and q[i + n] == words[j + n]:
+                n += 1
+            if n > best or (n == best and last is not None and abs(j - last) < abs(at - last)):
+                best, at = n, j
+        if best >= min_run:
+            runs.append((at, best))
+            last = at + best
+            i += best
+        else:
+            i += 1
+    anchors = [(a, n) for a, n in runs if n >= 6]
+    if anchors:
+        runs = [(a, n) for a, n in runs
+                if n >= 6 or any(b - 60 <= a <= b + m + 60 for b, m in anchors)]
+    return [r for a, n in runs for j in range(a, a + n) for r in page_toks[j][1]]
+
+
+def _table_rects(page, rows: list[str]) -> list:
+    wanted = [set(_tokens(" ".join(filter(None, m.groups())))) for m in rows]
     rects = []
-    for part in re.split(r"\.{3,}|…", quote or ""):
-        words = part.split()
-        for i in range(0, max(len(words) - 4, 1), 5):
-            piece = " ".join(words[i:i + 5])
-            if len(piece) >= 12:
-                rects += page.search_for(piece)
+    for table in page.find_tables().tables:
+        for row, cells in zip(table.rows, table.extract()):
+            have = set(_tokens(" ".join(c or "" for c in cells)))
+            if have and any(len(have & w) >= max(2, 0.7 * len(have)) for w in wanted):
+                rects.append(pymupdf.Rect(row.bbox))
+    return rects
+
+
+def _merge_lines(rects: list) -> list:
+    lines: dict = {}
+    for r in rects:
+        lines.setdefault((round(r.y0), round(r.y1)), []).append(r)
+    out = []
+    for group in lines.values():
+        group.sort(key=lambda r: r.x0)
+        cur = pymupdf.Rect(group[0])
+        for r in group[1:]:
+            if r.x0 - cur.x1 < 12:
+                cur |= r
+            else:
+                out.append(cur)
+                cur = pymupdf.Rect(r)
+        out.append(cur)
+    return out
+
+
+def quote_rects(page, quote: str) -> list:
+    rows = [m for m in (TABLE_ROW.match(line.strip()) for line in (quote or "").splitlines()) if m]
+    rects = _merge_lines(_run_rects(page, quote))
+    if rows or "Table" in (quote or ""):
+        rows = rows or [m for m in TABLE_ROW.finditer(quote)]
+        if rows:
+            rects += _table_rects(page, rows)
     return rects
 
 

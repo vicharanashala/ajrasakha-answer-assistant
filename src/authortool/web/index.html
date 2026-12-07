@@ -470,8 +470,10 @@ async function makeDraft(turn, structureId) {
     if (!r.ok) throw new Error(d.detail || r.statusText);
     const all = await loadStructures();
     const opts = all.map(s => `<option value="${s.id}" ${s.id === d.structure.id ? "selected" : ""}>${esc(s.domain + " › " + s.sub_category)}${s.detailed ? "" : " (outline only)"}</option>`).join("");
-    const refs = turn.sources.map((s, i) => `[${i + 1}] ${s.title}, PDF page ${s.page}`).join("\n");
-    const body = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => turn.sources[n - 1] ? `<a class="ref" data-n="${n}" title="Open source ${n}">[${n}]</a>` : m);
+    const used = [...new Set([...d.answer.matchAll(/\[(\d+)\]/g)].map(m => +m[1]))].filter(n => turn.sources[n - 1]).sort((a, b) => a - b);
+    const shown = new Map(used.map((n, i) => [n, i + 1]));
+    const refs = used.map(n => `[${shown.get(n)}] ${turn.sources[n - 1].title}, PDF page ${turn.sources[n - 1].page}`).join("\n");
+    const body = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => shown.has(+n) ? `<a class="ref" data-n="${n}" title="Open source ${shown.get(+n)}">[${shown.get(+n)}]</a>` : m);
     out.innerHTML = `<h3>Answer</h3>
       <div class="meta">SOP answer format used (change it if wrong, the answer is rewritten):<br>
         <select data-struct style="max-width:100%">${d.structure.id ? "" : '<option value="0" selected>General answer</option>'}${opts}</select></div>
@@ -512,7 +514,7 @@ function updateAddButton() {
 function draw() {
   if (!view) return;
   const onCited = view.page === view.citedPage;
-  const src = `/api/documents/${view.doc}/pages/${view.page}.png?dpi=130` + (onCited && view.quote ? `&quote=${encodeURIComponent(view.quote.slice(0, 600))}` : "");
+  const src = `/api/documents/${view.doc}/pages/${view.page}.png?dpi=130` + (onCited && view.quote ? `&quote=${encodeURIComponent(view.quote.slice(0, 2000))}` : "");
   $("#vt").textContent = view.title + (view.tier === "central" ? "  (central)" : "");
   $("#nav").hidden = false; $("#pdf").hidden = false;
   $("#pnum").textContent = view.pages;
