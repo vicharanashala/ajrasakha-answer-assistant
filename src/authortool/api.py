@@ -217,6 +217,36 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
         return {"answer": answer, "structure": {k: chosen[k] for k in ("id", "domain", "sub_category")},
                 "added_sources": added, "from_facts": from_facts}
 
+    drafts: dict[str, dict] = {}
+
+    @app.post("/api/draft/start")
+    def start_draft(request: DraftRequest):
+        import threading
+        job = secrets.token_hex(8)
+        drafts[job] = {}
+
+        def run():
+            try:
+                drafts[job] = {"status": 200, "body": make_draft(request)}
+            except HTTPException as error:
+                drafts[job] = {"status": error.status_code, "body": {"detail": error.detail}}
+            except Exception as error:
+                drafts[job] = {"status": 500, "body": {"detail": f"Drafting failed: {error}"}}
+        threading.Thread(target=run, daemon=True).start()
+        return {"job": job}
+
+    @app.get("/api/draft/{job}")
+    def draft_result(job: str):
+        got = drafts.get(job)
+        if got is None:
+            raise HTTPException(404, "This draft is no longer available. Press Redraft.")
+        if not got:
+            return {"done": False}
+        drafts.pop(job, None)
+        if got["status"] != 200:
+            raise HTTPException(got["status"], got["body"]["detail"])
+        return {"done": True, **got["body"]}
+
     @app.get("/api/structures")
     def structures():
         return [{k: s[k] for k in ("id", "domain", "sub_category", "detailed")} for s in answer_sop.load()]
