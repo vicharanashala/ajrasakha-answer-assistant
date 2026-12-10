@@ -332,7 +332,12 @@ evening irrigation in general), do not move it to another (for example sprinkler
 - Do not add reasons, conclusions or advice the source does not state (for example "so the spray must go on \
 before flowering", or rotating product groups when the source does not say so).
 - Trial or research results (for example "the following were tested and found effective") are not \
-recommendations: never give a product, dose or practice from them.
+recommendations: never give a product, dose or practice from them, and never quote trial figures such as \
+"reduced damage by 33-76%".
+- Do not explain terms the structure defines for you (for example what ETL means); give the ETL value and how \
+to count it.
+- A note that belongs to a control measure (for example the waiting period before cutting fodder after a \
+spray) goes with that measure, never in the introduction or the "About" section.
 - A practice the source gives for one purpose (seed production plots, fodder crop, nursery, a sowing method \
 such as Happy Seeder) applies only to that purpose; say the purpose, and never present it as general advice.
 - When the source lists what the question asks for (varieties and their characteristics, symptoms, every row \
@@ -528,15 +533,92 @@ def draft(client, question: str, crop: str, pages: list[dict], state: str = "", 
     if CHECK_DRAFT and answer:
         state_body = "\n\n".join(p["text"][:9000] for p in pages if p["tier"] != "central")
         answer = check_draft(client, answer, task, s, model=model, issues=number_issues(answer, body),
-                             missing=missing_products(answer, state_body), outside=outside_points(answer, pages))
+                             missing=missing_products(answer, state_body)
+                             + missing_table_products(answer, state_body, question, crop)
+                             + missing_section_doses(answer, state_body, question, crop),
+                             outside=outside_points(answer, pages))
         issues = number_issues(answer, body)
         unsupported = [f"{line} ({why})" for line, why in unsupported_points(fixed_phi(answer, pages, crop), pages, crop)]
         if issues or unsupported:
             answer = check_draft(client, answer, task, s, model=model, issues=issues, unsupported=unsupported)
+    before = answer
     answer = strict_sources(fixed_phi(answer, pages, crop), pages, crop)
+    answer = without_unsupported_rotation(answer, pages)
+    answer = _REPEAT_FILL.sub("", with_book_sentences(answer, pages, question, crop))
     answer = fixed_strengths(answer, "\n".join(p["text"] for p in pages))
     answer = without_unsourced_mixes(answer, "\n".join(p["text"] for p in pages))
-    return with_fixed_lines(without_gap_notes(answer), s)
+    answer = without_trial_results(without_extra_fills(answer))
+    return with_fixed_lines(without_empty_headings(without_gap_notes(answer), before), s)
+
+
+def _heading(line: str) -> bool:
+    s = line.strip()
+    return bool(s) and not _POINT.match(line) and len(s) < 100 and not s.startswith("{") \
+        and not re.search(r"[.:;!?\]]$", s) and not line[:1].isspace()
+
+
+def _empty_headings(text: str) -> set[str]:
+    lines = text.splitlines()
+    empty = set()
+    for i, line in enumerate(lines):
+        if _heading(line):
+            nxt = next((l for l in lines[i + 1:] if l.strip()), None)
+            if nxt is None or _heading(nxt):
+                empty.add(line.strip())
+    return empty
+
+
+def without_empty_headings(answer: str, before: str = "") -> str:
+    drop = _empty_headings(answer) - _empty_headings(before)
+    if not drop:
+        return answer
+    keep = [l for l in answer.splitlines() if l.strip() not in drop]
+    return re.sub(r"\n{3,}", "\n\n", "\n".join(keep)).strip("\n")
+
+
+_FILL = re.compile(r"\{fill:[^}]*\}")
+_KEEP_FILL = re.compile(r"(?i)\{fill:\s*(?:PHI|water|dose|ETL)")
+
+
+_NO_FILL_SECTION = re.compile(r"(?i)^about\b|^damage\b|severity|major or minor|impact if")
+
+
+def without_extra_fills(answer: str) -> str:
+    out, section, heading, emptied, dropped_point = [], "", None, set(), False
+    for line in answer.splitlines():
+        stripped = line.strip()
+        if stripped and not _POINT.match(line) and not stripped.startswith("{fill"):
+            section, heading = stripped, len(out)
+        if not _FILL.search(line) or not _NO_FILL_SECTION.search(section):
+            out.append(line)
+            continue
+        cut = _FILL.sub(lambda m: m.group(0) if _KEEP_FILL.match(m.group(0)) else "", line).rstrip()
+        if cut != line.rstrip() and not re.search(r"[A-Za-z]{3}", re.sub(r"^\s*\d+\.\s*|\[\d+\]", "", cut)):
+            dropped_point = dropped_point or bool(_POINT.match(line))
+            if heading is not None:
+                emptied.add(heading)
+            continue
+        out.append(re.sub(r"\s+(\[\d+\])", r" \1", cut))
+    for i in sorted(emptied, reverse=True):
+        rest = out[i + 1:]
+        end = next((j for j, l in enumerate(rest) if l.strip() and not _POINT.match(l)), len(rest))
+        if not any(l.strip() for l in rest[:end]):
+            del out[i:i + 1 + end]
+    return renumber(out) if dropped_point else "\n".join(out)
+
+
+_TRIAL = re.compile(r"(?i)(?:^|(?<=[.;]))\s*[^.;]*\b(?:showed|recorded|resulted in|was found|were found|found effective|"
+                    r"gave)\b[^.;]*\b(?:reduction|increase|increased|higher yield|yield of)\b[^.;\[]*[.;]?")
+
+
+def without_trial_results(answer: str) -> str:
+    out = []
+    for line in answer.splitlines():
+        cut = _TRIAL.sub("", line) if _POINT.match(line) else line
+        if cut != line:
+            cut = re.sub(r"\s*[;,]\s*(?=\[\d+\]|$)", ". ", cut).replace(". .", ".").replace("..", ".").rstrip()
+        out.append(cut)
+    return "\n".join(out)
 
 
 _MIX = re.compile(r"(?i),?\s*\(?(?:using|by dissolving|by mixing|prepared with|i\.e\.,?|that is,?)?\s*"
@@ -575,6 +657,7 @@ def fixed_strengths(answer: str, sources: str) -> str:
 STANDARD_SECTIONS = re.compile(r"(?i)safe|precaution|conclusion|confirm current|contact|for further|for specific")
 _NUMBER = re.compile(r"(?<![\d.])\d+(?:\.\d+)?(?![\d.])")
 _POINT = re.compile(r"^\s*\d+\.\s+")
+_BULLET = re.compile(r"^\s*[-•*]\s+")
 
 
 def _plain_numbers(text: str) -> str:
@@ -583,19 +666,22 @@ def _plain_numbers(text: str) -> str:
 
 def unsupported_points(answer: str, pages: list[dict], crop: str = "") -> list[tuple[str, str]]:
     texts = {p["n"]: _plain_numbers(p["text"]) for p in pages}
-    found, section, stack, intro = [], "", [], []
+    found, section, stack, intro, parents = [], "", [], [], []
     for line in answer.splitlines():
         stripped = line.strip()
         if not stripped:
             continue
         depth = len(line) - len(line.lstrip())
         own = [int(n) for n in re.findall(r"\[(\d+)\]", line)]
-        if not _POINT.match(line):
+        if not _POINT.match(line) and not _BULLET.match(line):
             if len(stripped) < 120 and not own:
                 section = stripped
-            intro, stack = own, []
+            intro, stack, parents = own, [], []
             continue
         stack = [(d, c) for d, c in stack if d < depth]
+        parents = [(d, t) for d, t in parents if d < depth]
+        context = " ".join(t for _, t in parents)
+        parents.append((depth, stripped))
         inherited = next((c for d, c in reversed(stack) if c), intro)
         stack.append((depth, own or inherited))
         if STANDARD_SECTIONS.search(section) or stripped.endswith(":"):
@@ -610,14 +696,75 @@ def unsupported_points(answer: str, pages: list[dict], crop: str = "") -> list[t
         if not cites:
             found.append((stripped, "no source number"))
             continue
-        wrong = cell_mismatches(stripped, pages, crop)
+        wrong = cell_mismatches(stripped, pages, crop, context)
         if wrong:
             found.append((stripped, "table: " + "; ".join(wrong)))
             continue
-        absent = [n for n in numbers if not _has_number(" ".join(texts.get(c, "") for c in cites), n)]
+        wrong = dose_mismatch(stripped, pages)
+        if wrong:
+            found.append((stripped, "dose: " + wrong))
+            continue
+        if _INVENTED.search(content) and not any(_INVENTED.search(re.sub(r"\s+", " ", p["text"])) or
+                                                 re.search(r"(?i)same\s+group", p["text"]) for p in pages):
+            found.append((stripped, "invented: no source says this"))
+            continue
+        absent = [n for n in numbers if not _number_on(" ".join(texts.get(c, "") for c in cites), n)]
         if absent:
             found.append((stripped, f"{', '.join(sorted(absent))} not on the cited page"))
     return found
+
+
+_INVENTED = re.compile(r"(?i)\brotat\w*\b[^.]*\b(?:group|insecticide|fungicide|herbicide|chemical|product)")
+_CODE = r"(?:EC|SC|WP|WG|WDG|SG|SP|GR|SL|DF|FS|CS|EW|OD|SE|ZC|DC|G)"
+_STRENGTH_CODE = re.compile(rf"([A-Za-z][A-Za-z-]{{3,}})\s+\d+(?:\.\d+)?\s*%?\s*{_CODE}\b(?:\s*\(([^)]*)\))?")
+_DOSE = re.compile(r"(?i)(?<![\d.])(\d+(?:\.\d+)?)\s*(ml|g|kg|litres?|l)\b")
+_FORM_WORDS = {"emulsifiable", "concentrate", "suspension", "wettable", "powder", "water", "soluble", "granule",
+               "granules", "dispersible", "flowable", "capsule", "emulsion", "liquid", "dust", "oil", "dry"}
+
+
+def _is_pop(page: dict) -> bool:
+    return (page.get("title") or "").lower().startswith("package of practices")
+
+
+def dose_mismatch(line: str, pages: list[dict]) -> str:
+    body = re.sub(r"\[\d+\]|PHI:[^.\[]*|\{fill[^}]*\}", " ", line)
+    products = list(_STRENGTH_CODE.finditer(body))
+    dose = _DOSE.search(body)
+    if len(products) != 1 or not dose or dose.start() < products[0].start():
+        return ""
+    m = products[0]
+    names = {m.group(1).lower()} | {w.lower() for w in re.findall(r"[A-Za-z]{4,}", m.group(2) or "")}
+    names = {_plain(n) for n in names} - _FORM_WORDS
+    seen = False
+    for p in pages:
+        if p.get("tier") == "central" or not _is_pop(p):
+            continue
+        rows = [_plain(_plain_numbers(l)) for l in p["text"].splitlines() if l.lstrip().startswith("Table row")]
+        prose = _plain(_plain_numbers("\n".join(l for l in p["text"].splitlines()
+                                                if not l.lstrip().startswith("Table row"))))
+        for name in names:
+            pattern = rf"(?<![a-z]){re.escape(name)}"
+            for row in rows:
+                if re.search(pattern, row):
+                    seen = True
+                    if _has_number(row, dose.group(1)):
+                        return ""
+            for hit in re.finditer(pattern, prose):
+                seen = True
+                if _has_number(prose[max(0, hit.start() - 150):hit.end() + 150], dose.group(1)):
+                    return ""
+    return f"the Package of Practices gives another dose than {dose.group(0)}" if seen else ""
+
+
+def _pages_by_words(line: str, pages: list[dict]) -> list[int]:
+    words = {w for w in re.findall(r"[a-z]{5,}", _plain(re.sub(r"\[\d+\]|\{fill[^}]*\}", " ", line)))}
+    if len(words) < 5:
+        return []
+    best = max(pages, key=lambda p: len(words & set(re.findall(r"[a-z]{5,}", _plain(p["text"])))), default=None)
+    if best is None:
+        return []
+    share = len(words & set(re.findall(r"[a-z]{5,}", _plain(best["text"])))) / len(words)
+    return [best["n"]] if share >= 0.8 else []
 
 
 _TABLE_ROW = re.compile(r"Table row \(([^)]*(?:\([^)]*\)[^)]*)*)\):\s*(.*)")
@@ -652,12 +799,14 @@ _SOIL_CATEGORY = re.compile(r"(?i)\b(very high|low|medium|high)[\s-]+(?:availabl
 _NOT_A_CELL = re.compile(r"(?i)without (?:a )?soil test|no soil test|absence of (?:a )?soil test|split|\beach\b|"
                          r"irrigation|reduce|basal|nursery|instead|spray|per tonne|for every|top.?dress")
 
-def cell_mismatches(line: str, pages: list[dict], crop: str = "") -> list[str]:
+def cell_mismatches(line: str, pages: list[dict], crop: str = "", context: str = "") -> list[str]:
     low = line.lower()
     if not _SOIL_CATEGORY.search(line) or _NOT_A_CELL.search(line):
         return []
     all_rows = table_rows(pages)
     rows = [(w, c) for w, c in all_rows if all(x in low for x in w)]
+    if not rows and context:
+        rows = [(w, c) for w, c in all_rows if all(x in context.lower() for x in w)]
     if not rows and crop:
         names = set(_crop_names(crop)) | set(re.findall(r"[a-z]{4,}", crop.lower()))
         rows = [(w, c) for w, c in all_rows if w & names]
@@ -675,6 +824,17 @@ def cell_mismatches(line: str, pages: list[dict], crop: str = "") -> list[str]:
             if cells and number not in cells:
                 wrong.append(f"{number} kg {name} for {cat} but the table gives {', '.join(sorted(set(cells)))}")
     return wrong
+
+
+def _number_on(text: str, number: str) -> bool:
+    if _has_number(text, number):
+        return True
+    if "." not in number:
+        return False
+    whole, part = number.split(".", 1)
+    if part.strip("0") == "" and _has_number(text, whole):
+        return True
+    return bool(re.search(rf"(?<![\d.]){whole}\s*\.?\s*{part}(?![\d])", text))
 
 
 def _has_number(text: str, number: str) -> bool:
@@ -710,7 +870,12 @@ def strict_sources(answer: str, pages: list[dict], crop: str = "") -> str:
         if why is None:
             kept.append(line)
             continue
-        found = [] if why == "no source number" or why.startswith("table:") else _pages_with(line, pages)
+        if why == "no source number":
+            found = _pages_with(line, pages) or _pages_by_words(line, pages)
+        elif why.startswith(("table:", "dose:", "invented:")):
+            found = []
+        else:
+            found = _pages_with(line, pages)
         if found:
             line = line.rstrip()
             add = "".join(f"[{n}]" for n in found if f"[{n}]" not in line)
@@ -731,7 +896,7 @@ def renumber(lines: list[str]) -> str:
             counters = {d: c for d, c in counters.items() if d <= depth}
             counters[depth] = counters.get(depth, 0) + 1
             line = f"{m.group(1)}{counters[depth]}.{m.group(3)}{line[m.end():]}"
-        elif line.strip():
+        elif line.strip() and not line[:1].isspace() and not re.match(r"[-•*{]", line.strip()):
             counters = {}
         out.append(line)
     return "\n".join(out)
@@ -1132,6 +1297,7 @@ def research(db, retriever: retrieve.Retriever, question: str, state: str, crop:
                       "match": c.get("match", "direct"),
                       "opened": bool(b) and (b["id"], page) in lib.opened,
                       "quote_on_page": quote_on_page(c.get("quote", ""), text)})
+    cites += table_continuations(lib, cites)
     cites += phi_citations(db, crop or question, [lib.page_text(c["document_id"], c["page"]) for c in cites
                                                    if c["document_id"] and c["tier"] != "central"], question=question)
     status = final.get("status")
