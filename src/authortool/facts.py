@@ -803,3 +803,194 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
     return "\n".join(out).strip(), sources, report
 
 
+def _fact_line(f: dict, n: int) -> str:
+    bits = [f"{f['id']}. [{f['kind']}]"]
+    for key in ("product", "ingredient", "dose", "basis", "water", "timing", "condition", "applies_to"):
+        if f[key]:
+            bits.append(f"{key}: {f[key]};")
+    bits.append(f"says: {f['text']} [source {n}]")
+    return " ".join(bits)
+
+
+def write(client, question: str, crop: str, sections: list[tuple[str, list[dict]]], number: dict,
+          model: str | None = None) -> dict[str, list[str]]:
+    task = [f"Question: {question}", f"Crop: {crop}", ""]
+    for shown, group in sections:
+        task.append(f"## {shown}")
+        task += [_fact_line(f, number[f"{f['document_id']}:{f['page']}"]) for f in group]
+        task.append("")
+    resp = agent._call(client, model=model or agent.DRAFT_MODEL, max_tokens=16000, system=WRITE_SYSTEM,
+                       extra_body={"output_config": {"effort": agent.DRAFT_EFFORT}},
+                       messages=[{"role": "user", "content": "\n".join(task)}])
+    text = "".join(getattr(b, "text", "") for b in resp.content)
+    out: dict[str, list[str]] = {}
+    current = None
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("## "):
+            current = line[3:].strip()
+            out[current] = []
+        elif current and re.match(r"^\d+[.)]\s+", line):
+            out[current].append(re.sub(r"^\d+[.)]\s+", "", line))
+    return out
+
+
+def dosed(f: dict) -> bool:
+    return (f["kind"] in DOSED and bool(_NUM.search(f["dose"]))) or (f["kind"] == "spray" and bool(f["product"]))
+
+
+def _key(f: dict) -> str:
+    return f"{f['document_id']}:{f['page']}"
+
+
+def _needed(f: dict) -> list[str]:
+    need = [n for n in sorted(_numbers(f)) if n in _NUM.findall(" ".join(f[k] for k in ("dose", "water", "timing", "condition", "text")))]
+    if f["product"]:
+        need.append(_brand(f))
+    return need
+
+
+def checked(written: list[str], group: list[dict], number: dict, table: dict[str, str]) -> tuple[list[str], list[str]]:
+    lines = [ln for ln in written if ln.strip()]
+    text = _plain(" ".join(lines))
+    missing = []
+    for f in group:
+        lacks = [x for x in _needed(f) if not (agent._number_on(text, x) if _NUM.fullmatch(x) else x in text)]
+        if lacks:
+            missing.append(f["id"])
+            lines.append(f"{_point(f, table)}{_check_note(f)} [{number[_key(f)]}]")
+    known = _plain(" ".join(" ".join(f[k] for k in FIELDS if isinstance(f.get(k), str)) for f in group))
+    allowed = {str(v) for v in number.values()}
+    fixed = []
+    for line in lines:
+        body = re.sub(r"\[\d+\]", "", line)
+        body = body.replace("{fill: PHI in days}", "")
+        extra = [n for n in dict.fromkeys(_NUM.findall(body)) if not agent._number_on(known, n)]
+        cites = [c for c in re.findall(r"\[(\d+)\]", line) if c not in allowed]
+        for c in cites:
+            line = line.replace(f"[{c}]", "")
+        if extra:
+            line = line.rstrip() + f" {{check: {', '.join(extra)} not in the book facts}}"
+        if not re.search(r"\[\d+\]", line):
+            words = _tokens(line)
+            near = [f for f in group if _tokens(f["text"]) and
+                    len(_tokens(f["text"]) & words) / len(_tokens(f["text"])) >= 0.5]
+            cites = dict.fromkeys(number[_key(f)] for f in (near or group[:1]))
+            line = line.rstrip() + " " + "".join(f"[{c}]" for c in cites)
+        line = re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", line)
+        fixed.append(line.strip())
+    return fixed, missing
+
+
+_DOES_NOT = re.compile(r"(?i)^(.{3,40}?)\s+(?:does not|do not|is not|are not|provides?\b.*\bexcept|gives? no|has no)\b")
+
+
+def _ruled_out(found: list[dict], question: str, crop: str) -> set[str]:
+    names = topic_names(question, crop)
+    subjects = set()
+    for f in found:
+        m = _DOES_NOT.match(f["text"].strip())
+        if m and _about(f, names):
+            subjects.add(_plain(m.group(1)))
+    out = set()
+    for f in found:
+        if f["kind"] in ("caution", "identification", "damage", "symptom", "general"):
+            continue
+        text = _plain(f["text"])
+        if any(sub in text for sub in subjects) and not _DOES_NOT.match(f["text"].strip()):
+            out.add(f["id"])
+    return out
+
+
+def linked_tables(db, crop: str, question: str, cited: list[dict], structure: dict,
+                  found: list[dict] | None = None) -> list[dict]:
+    if not re.search(r"(?i)fertili|nutrient", structure.get("domain", "") + structure.get("sub_category", "")):
+        return []
+    names = set(agent._crop_names(crop) or agent._crop_names(question))
+    for f in found or []:
+        if not _other_crop(f, crop, question):
+            names |= {w for w in re.findall(r"[a-z]{4,}", f["crop"].lower()) if w not in ("crop", "crops", "type")}
+    docs = {c["document_id"]: c for c in cited if c.get("tier", "state") != "central"}
+    out = []
+    for doc_id, c in docs.items():
+        for r in db.execute("SELECT page_number, text FROM pages WHERE document_id=? AND text LIKE ? AND text LIKE ?",
+                            (doc_id, "%Fertilizer recommendations%", "%fertility categor%")):
+            if any(re.search(rf"(?i)\b{re.escape(n)}\b", r["text"]) for n in names):
+                out.append({"document_id": doc_id, "page": r["page_number"], "title": c.get("title", ""),
+                            "tier": c.get("tier", "state")})
+    return out
+
+
+def spray_note_pages(db, found: list[dict]) -> list[dict]:
+    out = []
+    docs = {}
+    for f in found:
+        if f["kind"] == "spray" and f.get("product") and not f.get("water") and f.get("tier", "state") != "central":
+            docs.setdefault(f["document_id"], (f.get("title", ""), set()))[1].add(f["page"])
+    for doc_id, (title, pages) in docs.items():
+        lo, hi = min(pages) - 3, max(pages) + 8
+        for r in db.execute("SELECT page_number, text FROM pages WHERE document_id=? AND page_number BETWEEN ? AND ?",
+                            (doc_id, lo, hi)):
+            if re.search(r"(?i)litres? spray material per acre|spray technology", r["text"] or ""):
+                out.append({"document_id": doc_id, "page": r["page_number"], "title": title, "tier": "state"})
+                break
+    return out
+
+
+def _volume_notes(found: list[dict]) -> list[dict]:
+    sprayed = {f["document_id"] for f in found if f["kind"] == "spray" and f.get("product") and not f.get("water")}
+    return [f for f in found if f["document_id"] in sprayed and not f.get("product")
+            and _SPRAY_VOLUME.search(f["text"]) and re.search(r"\d", f["text"])]
+
+
+def gap_pages(db, empty: list[str], cited: list[dict], state: str = "Punjab", per: int = 2) -> dict[str, list[dict]]:
+    from . import retrieve
+    lib = agent.Library(db, state, retrieve.Retriever(db))
+    have = {(c["document_id"], c["page"]) for c in cited}
+    out: dict[str, list[dict]] = {}
+    for h in empty:
+        found = []
+        for scope in ("state", "central"):
+            for r in lib.search_rows(h, scope=scope, limit=per):
+                key = (r["document_id"], r["page"])
+                if key not in have and not _MAJOR_USES.search(r["title"]):
+                    have.add(key)
+                    found.append({"document_id": r["document_id"], "page": r["page"], "title": r["title"],
+                                  "tier": r["tier"]})
+        out[h] = found
+    return out
+
+
+GAP_HEADINGS = re.compile(r"(?i)identify|symptom|damage|biological|about ")
+
+
+def _fill_gaps(client, db, question, crop, structure, cited, mine, plan, report, model):
+    body = [h for h in headings_of(structure) if not re.search(r"(?i)stay safe|safety|conclusion", h)]
+    used = {raw for raw, _, ids in report["sections"] if ids}
+    empty = {raw: shown for raw, shown in ((h, report_name(h, report)) for h in body)
+             if raw not in used and GAP_HEADINGS.search(raw)}
+    if not empty:
+        return [], {}
+    names = topic_names(question, crop)
+    pages = gap_pages(db, list(empty.values()), cited)
+    added, sections = [], {}
+    start = len(mine)
+    for raw, shown in empty.items():
+        extra = load(client, db, pages.get(shown, []), model)
+        crops = agent._crop_names(crop) or agent._crop_names(question)
+        keep = [f for f in extra if _about({**f, "text": "", "applies_to": ""}, names)
+                and not _other_crop(f, crop, question) and _heading_for(f, body) == raw
+                and (f["tier"] != "central" or any(c in f["crop"].lower() for c in crops))]
+        for f in keep:
+            start += 1
+            f["id"] = f"g{start}"
+        added += keep
+        if keep:
+            sections[shown] = [f["id"] for f in keep]
+    return added, sections
+
+
+def report_name(raw: str, report: dict) -> str:
+    return next((shown for r, shown, _ in report.get("all_sections", []) if r == raw), raw)
+
+
