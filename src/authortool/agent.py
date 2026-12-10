@@ -927,6 +927,8 @@ def _phi_value(text: str) -> str:
 
 
 _PHI_FILL = re.compile(r"(?i)(?:PHI:\s*)?\{fill:\s*PHI[^}]*\}")
+_BIOLOGICAL = re.compile(r"(?i)bacillus|thuringiensis|metarhizium|beauveria|trichoderma|pseudomonas|\bnpv\b|"
+                         r"trichogramma|verticillium|lecanicillium|paecilomyces|\bbt\b")
 _PHI_DAYS = re.compile(r"^\s*\d+(?:\s*[-–]\s*\d+)?\s*$")
 
 
@@ -942,6 +944,10 @@ def fixed_phi(answer: str, sources, crop: str = "") -> str:
         if m and _phi_value(m.group(1)) not in {_phi_value(r["phi"]) for r in named}:
             line = line[:m.start()] + "PHI: {fill: PHI in days}" + line[m.end():]
         fill = _PHI_FILL.search(line)
+        if fill and _BIOLOGICAL.search(line):
+            head = line[:fill.start()].rstrip(" .;,")
+            line = (head + ("" if head.endswith("]") else ".") + " " + line[fill.end():].lstrip(" .")).rstrip()
+            fill = None
         exact = [r for r in named if _PHI_DAYS.match(r["phi"])]
         if fill and exact and len({_phi_value(r["phi"]) for r in exact}) == 1:
             r = exact[0]
@@ -1022,6 +1028,167 @@ def missing_products(answer: str, sources: str) -> list[str]:
                 if not any(m.startswith(n + " ") for m in missing):
                     missing.append(item)
     return missing
+
+
+_GROUP = re.compile(r"^[A-Z]\s+\S")
+_ROW_PRODUCT = re.compile(r"Table row \([^,]*,\s*(.*)\):")
+
+
+def table_blocks(text: str) -> list[tuple[str, list[tuple[str, str]]]]:
+    blocks: list[tuple[str, list[tuple[str, str]]]] = []
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("Table columns:"):
+            blocks.append((line.split(":", 1)[1].split("|")[0], []))
+        elif line.startswith("Table section:"):
+            name = line.split(":", 1)[1].strip()
+            if not _GROUP.match(name):
+                blocks.append((name, []))
+        elif line.startswith("Table row") and blocks:
+            m = _ROW_PRODUCT.match(line)
+            names = re.findall(r"\(([^()]*[a-z][^()]*)\)", m.group(1)) if m else []
+            if names:
+                blocks[-1][1].append((re.sub(r"[^a-z]", "", names[-1].lower()), m.group(1).strip(" .l")))
+    return blocks
+
+
+def missing_table_products(answer: str, sources: str, question: str, crop: str = "") -> list[str]:
+    words = _pest_words(question, _crop_names(crop) or _crop_names(question))
+    if not words:
+        return []
+    flat = re.sub(r"[^a-z]", "", _plain(answer))
+    missing = []
+    for heading, rows in table_blocks(sources):
+        head = re.sub(r"[^a-z]", "", heading.lower())
+        if not rows or not all(w in head for w in words):
+            continue
+        for ingredient, label in rows:
+            key = re.sub(r"[^a-z]", "", _plain(ingredient))
+            brands = [b.lower() for b in re.findall(r"[A-Za-z]{4,}", label.split("(")[0])]
+            if any(b in flat for b in brands):
+                continue
+            if key and key[:8] not in flat and f"{label} (book table: {heading.strip()})" not in missing:
+                missing.append(f"{label} (book table: {heading.strip()})")
+    return missing
+
+
+_DOSE_OF = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(mL|ml|g|kg)\s+of\s+([A-Z][A-Za-z]{3,})([^()]{0,30}\(([^)]*)\))?")
+_PEST_HEADER = re.compile(r"\n\s*[A-Z][A-Za-z ,\-]{3,80}:\s")
+
+
+def pest_section(text: str, question: str, crop: str = "") -> str:
+    words = _pest_words(question, _crop_names(crop) or _crop_names(question))
+    if not words:
+        return ""
+    m = re.search(r"(?i)\b" + r"\s+".join(re.escape(w) for w in words) + r"\s*:", text)
+    if not m:
+        return ""
+    end = _PEST_HEADER.search(text, m.end())
+    return text[m.start():end.start() if end else len(text)]
+
+
+def missing_section_doses(answer: str, sources: str, question: str, crop: str = "") -> list[str]:
+    section = re.sub(r"\s+", " ", pest_section(sources, question, crop))
+    low = answer.lower()
+    missing = []
+    for m in _DOSE_OF.finditer(section):
+        amount, brand, ingredient = m.group(1), m.group(3).lower(), (m.group(5) or "").lower().strip("* ")
+        names = [n for n in (brand, ingredient.split()[0] if ingredient else "") if n]
+        hits = [h.start() for n in names for h in re.finditer(re.escape(n), low)]
+        if not hits:
+            continue
+        if any(re.search(rf"(?<![\d.]){re.escape(amount)}\s*(?:mL|ml|g|kg)\b", answer[max(0, h - 120):h + 120])
+               for h in hits):
+            continue
+        item = f"{amount} {m.group(2)} of {m.group(3)} (book: \"{_sentence_at(section, m.start(), m.end())}\")"
+        if not any(item.split(" (book")[0] == x.split(" (book")[0] for x in missing):
+            missing.append(item)
+    return missing
+
+
+def _sentence_at(text: str, start: int, end: int) -> str:
+    before = [b.end() for b in re.finditer(r"\.\s+(?=[A-Z])", text[:start])]
+    after = re.search(r"\.(?=\s+[A-Z]|\s*$)", text[end:])
+    return text[before[-1] if before else 0:end + (after.end() if after else len(text) - end)].strip()
+
+
+def with_book_sentences(answer: str, pages: list[dict], question: str, crop: str = "") -> str:
+    state = [p for p in pages if p.get("tier") != "central"]
+    missing = missing_section_doses(answer, "\n\n".join(p["text"] for p in state), question, crop)
+    sentences = []
+    for item in missing:
+        sentence = item.split(' (book: "', 1)[1].rstrip('")')
+        if sentence not in sentences:
+            sentences.append(sentence)
+    if not sentences:
+        return answer
+    lines = answer.splitlines()
+    heads = [i for i, l in enumerate(lines) if re.match(r"(?i)\s*biological control", l)] or \
+            [i for i, l in enumerate(lines) if re.match(r"(?i)\s*chemical control", l)]
+    if not heads:
+        return answer
+    at = heads[0] + 1
+    while at < len(lines) and not (lines[at].strip() and _heading(lines[at])):
+        at += 1
+    while at > heads[0] + 1 and not lines[at - 1].strip():
+        at -= 1
+    numbers = [int(m.group(1)) for l in lines[heads[0] + 1:at] if (m := re.match(r"\s*(\d+)\.", l))]
+    flat = {p["n"]: re.sub(r"\s+", " ", p["text"]) for p in state}
+    new = []
+    for k, sentence in enumerate(sentences):
+        cite = next((n for n, t in flat.items() if sentence[:60] in t), None)
+        ref = f" [{cite}]" if cite else ""
+        new.append(f"{(numbers[-1] if numbers else 0) + k + 1}. {sentence.replace('*', '')}{ref}")
+    return "\n".join(lines[:at] + new + lines[at:])
+
+
+_REPEAT_FILL = re.compile(r"\s*Repeat after \{fill[^}]*\}[^.]*?(?:\{fill[^}]*\}[^.]*?)?\.")
+
+
+_ROTATE_CLAUSE = re.compile(r"(?i),?\s+and\s+rotate\s+(?:the\s+|between\s+)?(?:different\s+)?(?:chemical\s+|insecticide\s+)?"
+                            r"groups?\b")
+
+
+def without_unsupported_rotation(answer: str, pages: list[dict]) -> str:
+    if any(_INVENTED.search(re.sub(r"\s+", " ", p["text"])) or re.search(r"(?i)same\s+group", p["text"])
+           for p in pages):
+        return answer
+    lines = []
+    for line in answer.splitlines():
+        if _INVENTED.search(line) or re.search(r"(?i)\brotate\b", line):
+            cut = _ROTATE_CLAUSE.sub("", line)
+            if re.search(r"(?i)\brotat", cut):
+                cut = " ".join(s for s in re.split(r"(?<=[.!?])\s+", cut) if not re.search(r"(?i)\brotat", s))
+                if not cut.strip() or _POINT.match(line) and not _POINT.sub("", cut).strip():
+                    continue
+            line = cut
+        lines.append(line)
+    return "\n".join(lines)
+
+
+def _table_edge(text: str, last: bool) -> bool:
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    edge = lines[-6:] if last else lines[:6]
+    return any(l.startswith(("Table row", "Table section:", "Table columns:")) for l in edge)
+
+
+def table_continuations(lib, cites: list[dict]) -> list[dict]:
+    have = {(c["document_id"], c["page"]) for c in cites}
+    added = []
+    for c in cites:
+        doc, page = c["document_id"], c["page"]
+        if not doc or c["tier"] == "central" or (doc, page + 1) in have:
+            continue
+        book = lib._book(doc)
+        if not book or page + 1 > book["page_count"]:
+            continue
+        nxt = lib.page_text(doc, page + 1)
+        if _table_edge(lib.page_text(doc, page), True) and _table_edge(nxt, False):
+            have.add((doc, page + 1))
+            added.append({"document_id": doc, "title": c["title"], "tier": c["tier"], "page": page + 1,
+                          "quote": "", "covers": f"table continued from page {page}", "match": "related",
+                          "opened": False, "quote_on_page": False})
+    return added
 
 
 def outside_points(answer: str, pages: list[dict]) -> list[str]:
@@ -1131,6 +1298,7 @@ CROP_NAMES = {"paddy": ("paddy", "rice"), "rice": ("paddy", "rice"), "basmati": 
 _ROW = re.compile(r"Product (?P<product>.*?); crop (?P<crop>.*?); pest or disease (?P<pest>.*?);.*?"
                   r"waiting period / PHI \(days\) = (?P<phi>.*)$")
 _registration_rows: dict = {}
+_DOSE_CELL = re.compile(r"^\s*[\d.]+\s*(?:gm|g|ml|kg|l|litres?)?\s*$", re.I)
 
 
 def _document_rows(doc_id: str, files_dir: Path) -> list[tuple[int, str]]:
@@ -1151,10 +1319,19 @@ def registration_rows(db, files_dir: Path | None = None) -> list[dict]:
     if docs not in _registration_rows:
         rows = []
         for doc_id, title in docs:
+            last: dict[str, str] = {}
             for n, line in _document_rows(doc_id, files_dir):
                 m = _ROW.match(line)
-                if m:
-                    rows.append({**m.groupdict(), "document_id": doc_id, "title": title, "page": n, "line": line})
+                if not m:
+                    continue
+                row = m.groupdict()
+                if _DOSE_CELL.match(row["pest"]) and row["product"] in last:
+                    line = line.replace(f"; crop {row['crop']}; pest or disease {row['pest']};",
+                                        f"; crop {last[row['product']]}; pest or disease {row['crop']};")
+                    row["crop"], row["pest"] = last[row["product"]], row["crop"]
+                else:
+                    last[row["product"]] = row["crop"]
+                rows.append({**row, "document_id": doc_id, "title": title, "page": n, "line": line})
         _registration_rows.clear()
         _registration_rows[docs] = rows
     return _registration_rows[docs]
@@ -1185,8 +1362,16 @@ def _named_on(product: str, text: str) -> bool:
     return False
 
 
+SAME_INGREDIENT = {"alphamethrin": "alphacypermethrin", "alpha cypermethrin": "alphacypermethrin",
+                   "chlorpyriphos": "chlorpyrifos", "beta cyfluthrin": "betacyfluthrin",
+                   "lambda cyhalothrin": "lambdacyhalothrin"}
+
+
 def _plain(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9.%]", " ", text.lower())).strip()
+    text = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9.%]", " ", text.lower())).strip()
+    for name, same in SAME_INGREDIENT.items():
+        text = re.sub(rf"\b{name}\b", same, text)
+    return text
 
 
 QUESTION_WORDS = {"how", "control", "manage", "management", "can", "what", "which", "the", "crop", "crops", "field",
