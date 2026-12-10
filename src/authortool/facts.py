@@ -405,3 +405,401 @@ def load(client, db, cited: list[dict], model: str | None = None, workers: int =
     return out
 
 
+def topic_names(question: str, crop: str) -> list[list[str]]:
+    crops = agent._crop_names(crop) or agent._crop_names(question) or tuple(re.findall(r"[a-z]+", crop.lower()))
+    words = [w.rstrip("s") for w in agent._pest_words(question, crops)]
+    names = [words] if words else []
+    glossary = local_names.load()
+    for w in agent._pest_words(question, crops):
+        for e in local_names.lookup(w, glossary, limit=3):
+            name = [x.rstrip("s") for x in re.findall(r"[a-z]{3,}", e["standard_name"].lower())]
+            if name and name not in names:
+                names.append(name)
+    return names
+
+
+def _about(f: dict, names: list[list[str]]) -> bool:
+    where = _plain(" ".join((f["topic"], f["applies_to"], f["text"])))
+    return any(all(w in where for w in name) for name in names)
+
+
+def _other_crop(f: dict, crop: str, question: str) -> bool:
+    mine = set(agent._crop_names(crop) or agent._crop_names(question) or re.findall(r"[a-z]+", crop.lower()))
+    theirs = agent._crop_names(f["crop"])
+    return bool(theirs) and not set(theirs) & mine
+
+
+def _meaning(name: str, table: dict[str, str]) -> str:
+    for code in sorted(table, key=len, reverse=True):
+        if re.search(rf"(\d\s*%?\s*){code}\b", name):
+            return f"{code} = {table[code].split('(')[0].strip().lower()}"
+    return ""
+
+
+def _formulated(name: str, table: dict[str, str]) -> str:
+    for code in sorted(table, key=len, reverse=True):
+        m = re.search(rf"(\d\s*%?\s*){code}\b(?!\s*\()", name)
+        if m:
+            return name[:m.end()] + f" ({_meaning(name, table)})" + name[m.end():]
+    return name
+
+
+def _clean_joining(text: str, facts: list[dict]) -> str:
+    names = {w for f in facts for w in re.findall(r"[a-z]{4,}", (f["product"] + " " + f["ingredient"]).lower())}
+    keep = []
+    for sentence in _SENTENCE.split((text or "").strip()):
+        words = set(re.findall(r"[a-z]{4,}", sentence.lower()))
+        if sentence and not re.search(r"\d", sentence) and not words & names:
+            keep.append(sentence)
+    return " ".join(keep)
+
+
+def _check_note(f: dict) -> str:
+    numeric = bool(_NUM.search(" ".join(f[k] for k in ("dose", "water", "timing", "condition", "text"))))
+    worry = [x for x in f.get("flags", []) if x.startswith(NUMBER_FLAGS) and numeric]
+    return f" {{check: {'; '.join(worry)}}}" if worry else ""
+
+
+def _point(f: dict, table: dict[str, str]) -> str:
+    if f["kind"] == "spray" and f["product"] and f["dose"]:
+        extra = [x for x in (f["ingredient"] if f["ingredient"].lower() not in f["product"].lower() else "",
+                             _meaning(f["product"], table)) if x]
+        name = f["product"] + (f" ({'; '.join(extra)})" if extra else "")
+        per = f["basis"] and not re.search(r"/|\bper\b", f["dose"], re.I)
+        parts = [f"{name} @ {f['dose']}" + (f" {f['basis']}" if per else "")]
+        for key in ("water", "applies_to", "timing", "condition"):
+            value = f[key].strip()
+            if value and not any(value.lower() in x.lower() for x in parts):
+                parts.append(value)
+        line = ", ".join(parts)
+        if not agent._BIOLOGICAL.search(line):
+            line += ". PHI: {fill: PHI in days}"
+        return line
+    text = f["text"].strip()
+    if f["condition"] and _covered(f["condition"], text) and f["kind"] in DOSED:
+        text = f"If {f['condition']}: {text[0].lower()}{text[1:]}"
+    elif f["applies_to"] and _covered(f["applies_to"], text):
+        text = f"{f['applies_to'][0].upper()}{f['applies_to'][1:]}: {text[0].lower()}{text[1:]}"
+    return text
+
+
+def _covered(extra: str, text: str) -> bool:
+    words = _words(extra)
+    return bool(words) and len(words & _words(text)) / len(words) < 0.6
+
+
+def _spray_key(f: dict) -> tuple:
+    clean = lambda x: _plain(re.sub(r"[*]", "", x))
+    return (clean(f["ingredient"]), clean(f["dose"]), clean(f["basis"]), clean(f["water"]),
+            clean(f["timing"]), clean(f["condition"]), clean(f["applies_to"]))
+
+
+def _joined_products(names: list[str]) -> str:
+    split = [re.match(r"^(.*?)(\s+\d[\d.]*\s*%?\s*[A-Z]{1,3})$", n.strip()) for n in names]
+    if all(split) and len({m.group(2).replace(" ", "") for m in split}) == 1:
+        return "/".join(m.group(1).strip() for m in split) + " " + split[0].group(2).strip()
+    return " or ".join(names)
+
+
+def _name_like(words: list[str]) -> bool:
+    text = " ".join(words)
+    return 0 < len(words) <= 5 and bool(re.search(r"[A-Za-z]", text)) and not re.fullmatch(
+        r"[\d.,\-–/% ]+\s*(?:ml|g|gm|kg|l|litres?|days?|cm|per ?cent|q|quintals?)?", text, re.I)
+
+
+def _merge_lines(points: list[tuple[str, str]]) -> list[tuple[str, str]]:
+    out: list[tuple[list[str], str]] = []
+    for text, tail in points:
+        words = text.rstrip(".").split()
+        for item in out:
+            first, ttail = item[0][0].rstrip(".").split(), item[1]
+            if ttail != tail:
+                continue
+            pre = 0
+            while pre < min(len(words), len(first)) and words[pre].lower() == first[pre].lower():
+                pre += 1
+            while pre and (_NUM.search(words[pre - 1]) or re.fullmatch(r"[A-Z]{2,}", words[pre - 1])):
+                pre -= 1
+            suf = 0
+            while (suf < min(len(words), len(first)) - pre and
+                   words[-1 - suf].lower() == first[-1 - suf].lower()):
+                suf += 1
+            mid_a = first[pre:len(first) - suf]
+            mid_b = words[pre:len(words) - suf]
+            if pre >= 2 and _name_like(mid_a) and _name_like(mid_b):
+                item[0].append(text)
+                break
+        else:
+            out.append(([text], tail))
+    merged = []
+    for texts, tail in out:
+        if len(texts) == 1:
+            merged.append((texts[0], tail))
+            continue
+        lists = [t.rstrip(".").split() for t in texts]
+        pre = 0
+        while all(len(w) > pre and w[pre].lower() == lists[0][pre].lower() for w in lists):
+            pre += 1
+        while pre and (_NUM.search(lists[0][pre - 1]) or re.fullmatch(r"[A-Z]{2,}", lists[0][pre - 1])):
+            pre -= 1
+        suf = 0
+        while all(len(w) - suf > pre and w[-1 - suf].lower() == lists[0][-1 - suf].lower() for w in lists):
+            suf += 1
+        middles = [" ".join(w[pre:len(w) - suf]) for w in lists]
+        line = " ".join(lists[0][:pre] + [", ".join(middles)] + (lists[0][len(lists[0]) - suf:] if suf else []))
+        merged.append((line.rstrip(".") + ".", tail))
+    return merged
+
+
+def _heading_for(f: dict, headings: list[str]) -> str:
+    def pick(*words):
+        return next((h for w in words for h in headings if w in h.lower()), headings[-1])
+    kind = f["kind"]
+    if kind in ("identification", "symptom"):
+        return pick("identify", "symptom")
+    if kind == "damage":
+        return pick("damage")
+    if kind in ("threshold", "monitoring"):
+        return pick("decision", "when to act")
+    if kind in ("biological", "mating_disruption") or agent._BIOLOGICAL.search(f["product"] + f["ingredient"]):
+        return pick("biological")
+    if kind in ("spray", "soil_application", "seed_treatment", "spray_method", "rule", "caution"):
+        return pick("chemical", "control", "management")
+    if kind == "fertilizer":
+        return pick("fertilizer", "nutrient", "dose")
+    if kind == "variety":
+        return pick("variet", "cultural", "recommend")
+    if kind in ("sowing_time", "seed_rate", "spacing"):
+        return pick("sow", "seed")
+    if kind == "irrigation":
+        return pick("irrigat", "water")
+    return pick("cultural", "management", "recommend")
+
+
+def headings_of(structure: dict) -> list[str]:
+    out = []
+    for sec in structure.get("sections", []):
+        sub = (sec.get("subheading") or "").strip()
+        name = (sec.get("section") or "").strip()
+        if sub and not sub.startswith("("):
+            out.append(sub)
+        elif not sub and name and not re.match(r"(?i)introduction|closing line|identify the crop and cropping system",
+                                               name):
+            out.append(name)
+    return out
+
+
+def place(client, question: str, crop: str, facts: list[dict], headings: list[str], model: str | None = None) -> dict:
+    lines = []
+    for f in facts:
+        bits = [f"{f['id']}.", f"[{f['kind']}]", f"({f['tier']} book)" if f["tier"] == "central" else ""]
+        if f["crop"]:
+            bits.append(f"crop: {f['crop']};")
+        if f["topic"]:
+            bits.append(f"topic: {f['topic']};")
+        if f["applies_to"]:
+            bits.append(f"for: {f['applies_to']};")
+        bits.append(f["text"])
+        lines.append(" ".join(b for b in bits if b))
+    task = f"Question: {question}\nCrop: {crop}\n\nHeadings:\n" + "\n".join(headings) + "\n\nFacts:\n" + "\n".join(lines)
+    resp = agent._call(client, model=model or agent.DRAFT_MODEL, max_tokens=16000, system=PLACE_SYSTEM,
+                       extra_body={"output_config": {"effort": agent.DRAFT_EFFORT}},
+                       messages=[{"role": "user", "content": task}])
+    text = "".join(getattr(b, "text", "") for b in resp.content)
+    start, end = text.find("{"), text.rfind("}")
+    try:
+        return json.loads(text[start:end + 1])
+    except ValueError:
+        return {}
+
+
+def _tokens(text: str) -> set[str]:
+    return {w.rstrip("s") for w in re.findall(r"[a-z0-9]+", text.lower())} - {"the", "and", "a", "an", "of", "to", "in"}
+
+
+def _same(a: dict, b: dict) -> bool:
+    if a["product"] and b["product"] and a["kind"] in DOSED and b["kind"] in DOSED:
+        return _brand(a) == _brand(b) and _NUM.findall(a["dose"])[:1] == _NUM.findall(b["dose"])[:1]
+    x, y = _tokens(a["text"]), _tokens(b["text"])
+    return bool(x and y) and (x <= y or y <= x)
+
+
+_ABOUT_DOCUMENT = re.compile(r"(?i)\b(printed|this page|the page|the source|the table|incomplete|the book|"
+                             r"contact (?:the|us|at)|director|e-?mail|phone|postal address|increased [a-z ]*yield by|trials?|"
+                             r"experiments?|was developed|were developed)\b")
+_SPRAY_VOLUME = re.compile(r"(?i)(litres? (?:of )?spray (?:material|volume|solution)|spray technology|"
+                           r"litres? of water per acre)")
+CHEMICAL_KINDS = ("spray", "soil_application", "seed_treatment", "rule", "caution", "spray_method")
+
+
+def _pesticide(f: dict, table: dict[str, str]) -> bool:
+    if f["kind"] != "spray":
+        return False
+    codes = "|".join(re.escape(k) for k in table) or "EC|SC|WG|WP|SG|SP|SL|G|GR|CS|OD|EW|FS"
+    return bool(re.search(rf"\d\s*%?\s*(?:{codes})\b", f["product"] + " " + f["ingredient"])
+                or agent._BIOLOGICAL.search(f["product"] + " " + f["ingredient"]))
+
+
+def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: dict,
+            table: dict[str, str] | None = None, written: dict[str, list[str]] | None = None
+            ) -> tuple[str, list[dict], dict]:
+    table = agent.formulations() if table is None else table
+    by_id = {f["id"]: f for f in facts}
+    names = topic_names(question, crop)
+    fill = {k: v for k, v in (plan.get("fill") or {}).items()
+            if isinstance(v, str) and v and re.fullmatch(r"\[[^\]]+\]", k)}
+    fill.setdefault("[Crop]", crop)
+
+    def filled(h: str) -> str:
+        h = re.sub(r"^(\[[^\]]+\]) is a major/minor (\w+) of (.*)$", r"How serious \1 is in \3", h)
+        for k, v in fill.items():
+            h = h.replace(k, v)
+        return re.sub(r"\[([A-Z][^\]]*)\]", lambda m: fill.get(m.group(0), m.group(1).lower()), h)
+
+    raw = headings_of(structure)
+    body = [h for h in raw if not re.search(r"(?i)stay safe|safety|conclusion", h)] or ["Recommendation"]
+    placed: dict[str, list[str]] = {h: [] for h in body}
+    lookup = {_plain(h): h for h in body} | {_plain(filled(h)): h for h in body}
+    seen = set()
+    for h, ids in (plan.get("sections") or {}).items():
+        target = lookup.get(_plain(h))
+        if not target:
+            continue
+        for i in ids or []:
+            i = str(i)
+            if i in by_id and i not in seen:
+                placed[target].append(i)
+                seen.add(i)
+    dropped = {str(k): v for k, v in (plan.get("drop") or {}).items() if str(k) in by_id and str(k) not in seen}
+    restored = []
+    for f in facts:
+        if f["id"] in seen:
+            continue
+        protected = f["kind"] in CORE and _about(f, names) and not _other_crop(f, crop, question)
+        if not protected and (f["id"] in dropped or plan):
+            dropped.setdefault(f["id"], "not placed")
+            continue
+        dropped.pop(f["id"], None)
+        placed[_heading_for(f, body)].append(f["id"])
+        seen.add(f["id"])
+        restored.append(f["id"])
+    for h in list(placed):
+        chemical = re.search(r"(?i)chemical", h)
+        for i in list(placed[h]):
+            f = by_id[i]
+            if _ABOUT_DOCUMENT.search(f["text"]):
+                placed[h].remove(i)
+                dropped[i] = "describes the document, not the crop"
+                continue
+            target = _heading_for(f, body)
+            sprayed = f["kind"] in ("spray", "soil_application", "seed_treatment", "biological") and f["product"]
+            if target == h:
+                continue
+            if (sprayed and not chemical and not re.search(r"(?i)biological", h)
+                    and re.search(r"(?i)chemical|biological", target)) or (
+                    chemical and f["kind"] not in CHEMICAL_KINDS and f["kind"] != "threshold"
+                    and not _SPRAY_VOLUME.search(f["text"])):
+                placed[h].remove(i)
+                placed[target].append(i)
+    central_dropped = []
+    for h, ids in placed.items():
+        if any(by_id[i]["tier"] != "central" for i in ids):
+            central_dropped += [i for i in ids if by_id[i]["tier"] == "central"]
+            placed[h] = [i for i in ids if by_id[i]["tier"] != "central"]
+    count: dict[str, int] = {}
+    for ids in placed.values():
+        for i in ids:
+            if by_id[i]["tier"] != "central":
+                count[by_id[i]["document_id"]] = count.get(by_id[i]["document_id"], 0) + 1
+    main = max(count, key=lambda d: (count[d], -[f["document_id"] for f in facts].index(d))) if count else ""
+    other_dropped, repeated = [], []
+    for h, ids in placed.items():
+        main_kind = lambda i: by_id[i]["kind"] not in DESCRIPTIVE
+        if any(main_kind(i) and by_id[i]["document_id"] == main for i in ids):
+            other_dropped += [i for i in ids if main_kind(i) and by_id[i]["document_id"] != main]
+            ids = [i for i in ids if not (main_kind(i) and by_id[i]["document_id"] != main)]
+        ids = sorted(ids, key=lambda i: by_id[i]["document_id"] != main)
+        kept = []
+        for i in ids:
+            if any(_same(by_id[i], by_id[k]) for k in kept):
+                repeated.append(i)
+            else:
+                kept.append(i)
+        placed[h] = kept
+    keys = []
+    for ids in placed.values():
+        for i in ids:
+            key = (by_id[i]["document_id"], by_id[i]["page"])
+            if key not in keys:
+                keys.append(key)
+    number = {k: n for n, k in enumerate(keys, 1)}
+    first = {}
+    for f in facts:
+        first.setdefault((f["document_id"], f["page"]), f)
+    sources = [{"n": number[k], "document_id": k[0], "page": k[1], "title": first[k]["title"],
+                "tier": first[k]["tier"]} for k in keys]
+    out = []
+    intro = _clean_joining(plan.get("intro", ""), facts)
+    if intro:
+        out += [intro, ""]
+    sprays = any(_pesticide(by_id[i], table) for ids in placed.values() for i in ids)
+    for h in raw:
+        shown = filled(h)
+        if re.search(r"(?i)stay safe|safety", h):
+            if sprays:
+                out += [shown] + [f"{n}. {s}" for n, s in enumerate(SAFETY, 1)] + [""]
+            continue
+        if re.search(r"(?i)conclusion", h):
+            text = _clean_joining(plan.get("conclusion", ""), facts)
+            if text:
+                out += [shown, text, ""]
+            continue
+        ids = placed.get(h, [])
+        if not ids:
+            if re.search(r"(?i)identify", h):
+                out += [shown, "{fill: identification - the book pages used do not describe it}", ""]
+            continue
+        out.append(shown)
+        if written and written.get(h):
+            ids = [i for i in ids if dosed(by_id[i])]
+        lead = "" if written and written.get(h) else _clean_joining((plan.get("leads") or {}).get(h, "") or (plan.get("leads") or {}).get(shown, ""), facts)
+        if lead:
+            out.append(lead)
+        shown_points = []
+        groups: dict[tuple, list[dict]] = {}
+        order: list = []
+        for i in ids:
+            f = by_id[i]
+            if f["kind"] == "spray" and f["product"] and f["dose"]:
+                key = ("spray", number[(f["document_id"], f["page"])], _spray_key(f))
+            else:
+                key = ("one", i)
+            if key not in groups:
+                order.append(key)
+            groups.setdefault(key, []).append(f)
+        for key in order:
+            group = groups[key]
+            f = dict(group[0])
+            if len(group) > 1:
+                f["product"] = _joined_products([g["product"] for g in group])
+            point = _point(f, table)
+            if _plain(point) in {_plain(p) for p, _ in shown_points}:
+                continue
+            notes = "".join(dict.fromkeys(_check_note(g) for g in group))
+            shown_points.append((point, f"{notes} [{number[(f['document_id'], f['page'])]}]"))
+        plain = [(p, t) for p, t in shown_points if "@" not in p]
+        sprayed = [(p, t) for p, t in shown_points if "@" in p]
+        plain = [(line, "") for line in written[h]] + plain if written and written.get(h) else _merge_lines(plain)
+        shown_points = sprayed + plain if sprayed and re.search(r"(?i)chemical", h) else plain + sprayed
+        for n, (point, tail) in enumerate(shown_points, 1):
+            out.append(f"{n}. {point}{tail}")
+        out.append("")
+    report = {"dropped": dropped, "restored": restored, "central_dropped": central_dropped,
+              "other_dropped": other_dropped, "repeated": repeated,
+              "placed": {filled(h): ids for h, ids in placed.items()},
+              "sections": [(h, filled(h), ids) for h, ids in placed.items() if ids],
+              "all_sections": [(h, filled(h), ids) for h, ids in placed.items()],
+              "number": {f"{k[0]}:{k[1]}": n for k, n in number.items()}}
+    return "\n".join(out).strip(), sources, report
+
+
