@@ -97,22 +97,23 @@ carry-over go under cultural control. In the chemical section list the products 
 
 WRITE_SYSTEM = """You write the body of an answer for a farmer from checked facts taken from agricultural \
 books. The facts are grouped under the headings of the answer. Write each heading's facts as a short \
-numbered list in plain, natural English.
+passage of plain, natural English sentences, the way an expert explains it to a farmer. No numbered or \
+bulleted lists.
 
 Format:
 ## <heading exactly as given>
-1. <point> [n]
-2. <point> [n]
+<one or two short paragraphs>
 
 Rules:
 - Use every fact. Do not add any fact, number, product, place or advice that is not in the facts.
 - Copy every number, unit, product name, formulation code and variety name exactly.
-- Join facts that say the same kind of thing into one point: a list of varieties becomes one point with the \
-names separated by commas.
+- Join facts that say the same kind of thing into one sentence: a list of varieties becomes one sentence with \
+the names separated by commas.
+- Say a shared condition once ("Under organic farming, ...") instead of repeating it in every sentence.
 - Fold a condition into the sentence naturally ("In sub-mountain districts, do not sow in October"), never as \
 "Condition: text".
-- Say each thing once. If two facts say the same thing, write one point.
-- End every point with the source numbers of the facts it uses, like [2] or [1][3].
+- Say each thing once. If two facts say the same thing, write one sentence.
+- End every sentence with the source numbers of the facts it uses, like [2] or [1][3].
 - Do not write an introduction, safety advice, conclusion or any heading that is not given."""
 
 SAFETY = ["Wear gloves, a mask, full-sleeved clothing and proper footwear while handling and spraying pesticides.",
@@ -870,9 +871,19 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
             if key not in groups:
                 order.append(key)
             groups.setdefault(key, []).append(f)
+        heads = [groups[k][0] for k in order if k[0] == "spray"]
+        common = {}
+        if len(heads) > 1:
+            for k in ("water", "timing", "condition", "applies_to"):
+                if heads[0][k].strip() and len({_plain(g[k]) for g in heads}) == 1:
+                    common[k] = heads[0][k].strip()
+        spray_lead = _spray_lead(common, h, len(heads), number[(heads[0]["document_id"], heads[0]["page"])]) \
+            if heads else ""
         for key in order:
             group = groups[key]
             f = dict(group[0])
+            if key[0] == "spray":
+                f.update({k: "" for k in common})
             if len(group) > 1:
                 f["product"] = _joined_products([g["product"] for g in group])
             point = _point(f, table)
@@ -885,6 +896,9 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
         plain = [(line, "") for line in written[h]] + plain if written and written.get(h) else _merge_lines(plain)
         shown_points = sprayed + plain if sprayed and re.search(r"(?i)chemical", h) else plain + sprayed
         for n, (point, tail) in enumerate(shown_points, 1):
+            if spray_lead and "@" in point:
+                out.append(spray_lead)
+                spray_lead = ""
             out.append(f"{n}. {point}{tail}")
         out.append("")
     report = {"dropped": dropped, "restored": restored, "central_dropped": central_dropped,
@@ -894,6 +908,210 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
               "all_sections": [(h, filled(h), ids) for h, ids in placed.items()],
               "number": {f"{k[0]}:{k[1]}": n for k, n in number.items()}}
     return "\n".join(out).strip(), sources, report
+
+
+def _spray_lead(common: dict, heading: str, count: int, cite: int) -> str:
+    verb = "Spray" if re.search(r"(?i)chemical", heading) else "Use"
+    text = f"{verb} one of the following" if count > 1 else verb
+    water = common.get("water", "")
+    if water:
+        water = re.sub(r"(?i)\b(litres?|liters?)\b(?!\s+of water)", r"\1 of water", water, count=1) \
+            if "water" not in water.lower() else water
+        text += f" in {water}"
+    if common.get("timing"):
+        text += f", {common['timing']}"
+    if common.get("condition"):
+        text += f", {common['condition']}"
+    scope = common.get("applies_to", "")
+    if re.search(r"(?i)^(?:under )?organic", scope):
+        text = f"Under {re.sub(r'(?i)^under ', '', scope)}, {text[0].lower()}{text[1:]}"
+    elif scope and not _plain(scope) in _plain(text):
+        text += f", {scope}"
+    return f"{text} [{cite}]:"
+
+
+_ITEM_NUMBER = re.compile(r"^\d+\.\s+")
+_FORM_CODE = re.compile(r"^\s*([A-Z]{1,4})\s*=\s*(.+?)\s*$")
+_PHI_PART = re.compile(r"[.,;]?\s*PHI:\s*(?:(\d+(?:\s*[-–]\s*\d+)?)\s*days?((?:\s*\[\d+\])?)|[^[{]*?label|\{fill[^}]*\})\.?")
+
+
+def _split_name(name: str, notes: list[str]) -> str:
+    def inner(m):
+        kept = []
+        for part in m.group(1).split(";"):
+            code = _FORM_CODE.match(part)
+            if code:
+                note = f"{code.group(1)} = {code.group(2)}"
+                if note not in notes:
+                    notes.append(note)
+            elif part.strip():
+                kept.append(part.strip())
+        return f" ({'; '.join(kept)})" if kept else ""
+    return re.sub(r"\s*\(([^()]*)\)", inner, name)
+
+
+def _organic(item: str) -> bool:
+    return bool(agent._BIOLOGICAL.search(item) or re.search(r"(?i)\bneem\b|organic|brahmastra|extract", item))
+
+
+def _spray_passage(lead: str, items: list[str]) -> str:
+    chem = [x for x in items if not _organic(x)]
+    bio = [x for x in items if _organic(x)]
+    if chem and bio:
+        return _one_passage(lead, chem) + "\n" + _one_passage("", bio, organic=True)
+    return _one_passage(lead, items, organic=not chem)
+
+
+def _one_passage(lead: str, items: list[str], organic: bool = False) -> str:
+    notes, rows, missing = [], [], False
+    for item in items:
+        name, _, rest = item.partition(" @ ")
+        name = _split_name(name, notes)
+        phi = _PHI_PART.search(rest)
+        days = ""
+        if phi:
+            if phi.group(1):
+                days = f", PHI {phi.group(1)} days{(' ' + phi.group(2).strip()) if phi.group(2).strip() else ''}"
+            elif not organic:
+                missing = True
+            rest = rest[:phi.start()] + rest[phi.end():]
+        elif not organic:
+            missing = True
+        cites = "".join(c for c in re.findall(r"\[\d+\]", rest) if c not in lead)
+        checks = "".join(re.findall(r"\s*\{check[^}]*\}", rest))
+        rest = re.sub(r"\s*(\[\d+\]|\{check[^}]*\})", "", rest).strip(" .,")
+        dose, *segs = [x.strip() for x in rest.split(", ")]
+        rows.append([name.strip(), dose, segs, days, checks, cites])
+    groups: dict[tuple, list] = {}
+    for r in rows:
+        groups.setdefault(tuple(sorted(_plain(x) for x in r[2])), []).append(r)
+    parts = list(groups.values())
+    if len(parts) > 1 and max(len(g) for g in parts) > 1:
+        parts.sort(key=lambda g: -len(g))
+        texts = [_spray_sentence(lead if i == 0 else "", g, organic, first=i == 0) for i, g in enumerate(parts)]
+    else:
+        texts = [_spray_sentence(lead, rows, organic)]
+    text = " ".join(texts)
+    if missing:
+        text += " Where no PHI is given here, follow the waiting period on the product label."
+    if notes:
+        text += " (" + "; ".join(notes) + ")"
+    return text
+
+
+def _spray_sentence(lead: str, rows: list, organic: bool, first: bool = True) -> str:
+    rows = [list(r[:2]) + [list(r[2])] + list(r[3:]) for r in rows]
+    shared = []
+    if len(rows) > 1:
+        shared = [x for x in rows[0][2] if all(any(_plain(x) == _plain(y) for y in r[2]) for r in rows[1:])]
+        for r in rows:
+            r[2] = [y for y in r[2] if not any(_plain(y) == _plain(x) for x in shared)]
+    if len(rows) > 1 and rows[0][5] and len({r[5] for r in rows}) == 1:
+        lead = f"{lead.rstrip(':').rstrip()} {rows[0][5]}".strip()
+        for r in rows:
+            r[5] = ""
+    per_acre = all(re.search(r"per\s+acre\b", r[1]) for r in rows)
+    if per_acre:
+        for r in rows:
+            r[1] = re.sub(r"\s+per\s+acre\b", "", r[1], count=1)
+    head = lead.rstrip(":").strip()
+    cite = ""
+    m = re.search(r"((?:\s*\[\d+\])+)$", head)
+    if m:
+        head, cite = head[:m.start()].rstrip(), m.group(1).strip()
+    if not head:
+        verb = ("Organic options: use" if organic else "Spray") if first else ("Or use" if organic else "Or spray")
+        head = verb + (" one of the following" if len(rows) > 1 else "")
+    if per_acre:
+        head = re.sub(r"(litres?[^,:]*?)\s+per\s+acre", r"\1", head, count=1)
+    if per_acre and "per acre" not in head:
+        head = re.sub(r"^((?:For [^:]*: )?(?:Under [^,]*, )?(?:Organic options: )?(?:Or )?(?:spray|use|Spray|Use)"
+                      r"(?: one of the following)?)", r"\1 per acre", head, count=1)
+    for x in shared:
+        if re.search(r"(?i)^(?:under )?organic", x):
+            head = re.sub(r"^Organic options: u", "U", head)
+            head = f"Under {re.sub(r'(?i)^under ', '', x)}, {head[0].lower()}{head[1:]}"
+        elif re.search(r"(?i)litres?", x) and " litre" not in head:
+            x = re.sub(r"(?i)\s+per\s+acre\b", "", x) if per_acre else x
+            head += " in " + (x if "water" in x.lower() else re.sub(r"(?i)(litres?)", r"\1 of water", x, count=1))
+        elif _plain(x) not in _plain(head):
+            head += ", " + x
+    parts = [", ".join([f"{r[0]} {r[1]}".strip()] + r[2]) + r[3] + r[4] + (" " + r[5] if r[5] else "") for r in rows]
+    return f"{head}{(' ' + cite) if cite else ''}: " + "; ".join(parts) + "."
+
+
+def _repeats(item: str, others: list[str]) -> bool:
+    mine = _tokens(re.sub(r"\[\d+\]", "", item))
+    return bool(mine) and any(len(mine & _tokens(o)) / len(mine) >= 0.85 and len(o) >= len(item)
+                              for o in others if o is not item)
+
+
+_SENTENCE_END = re.compile(r"(?<=[.!?])(?:\s*(?:\[\d+\])+)?\s+(?=[A-Z])")
+
+
+def _without_repeated_sentences(items: list[str]) -> list[str]:
+    split = [[x.strip() for x in re.split(r"(?<=[.!?]|\])\s+(?=[A-Z])", item) if x.strip()] for item in items]
+    seen: list[set] = []
+    out = []
+    for sentences in split:
+        kept = []
+        for sentence in sentences:
+            mine = _tokens(re.sub(r"\[\d+\]", "", sentence))
+            others = set().union(*seen) if seen else set()
+            words = re.findall(r"[A-Za-z0-9.%-]+", re.sub(r"\[\d+\]", "", sentence))
+            words = words[1:] if words and not re.search(r"\d|^[A-Z]{2,}$", words[0]) else words
+            names = {w.lower().strip(".") for w in words if re.search(r"\d", w) or w[:1].isupper()}
+            covered = all(re.search(rf"(?<![a-z0-9]){re.escape(n)}(?![a-z0-9])", _plain(" ".join(
+                s2 for s2 in out + kept))) for n in names) if names else False
+            share = len(mine & others) / len(mine) if mine else 0
+            if mine and len(mine) <= 12 and ((len(names) >= 2 and covered) or share >= 0.9):
+                continue
+            kept.append(sentence)
+            seen.append(mine)
+        if kept:
+            out.append(" ".join(kept))
+    return out
+
+
+def as_passages(text: str) -> str:
+    out = []
+    for block in text.split("\n\n"):
+        lines = block.split("\n")
+        numbered = [x for x in lines[1:] if _ITEM_NUMBER.match(x)]
+        if len(lines) < 2 or not numbered or re.search(r"(?i)stay safe|safety", lines[0]):
+            out.append(block)
+            continue
+        prose, sprays, lead = [], [], ""
+        for line in lines[1:]:
+            item = _ITEM_NUMBER.sub("", line).strip()
+            if not item:
+                continue
+            if " @ " in item:
+                sprays.append(item)
+            elif item.endswith(":") and not sprays:
+                lead = item
+            else:
+                prose.append(item)
+        prose = [x for i, x in enumerate(prose) if not _repeats(x, prose[:i] + prose[i + 1:])
+                 or any(_repeats(y, [x]) for y in prose[:i])]
+        prose = _without_repeated_sentences(list(dict.fromkeys(prose)))
+        paragraphs, current = [], ""
+        for item in prose:
+            sentence = item if re.search(r"[.!?)\]}]$", item) else item + "."
+            if current and len(current) + len(sentence) > 700:
+                paragraphs.append(current)
+                current = ""
+            current = f"{current} {sentence}".strip()
+        if current:
+            paragraphs.append(current)
+        if sprays:
+            passage = _spray_passage(lead, sprays)
+            if re.search(r"(?i)chemical", lines[0]):
+                paragraphs = [passage] + paragraphs
+            else:
+                paragraphs.append(passage)
+        out.append("\n".join([lines[0]] + paragraphs))
+    return "\n\n".join(out)
 
 
 def _fact_line(f: dict, n: int) -> str:
@@ -923,8 +1141,8 @@ def write(client, question: str, crop: str, sections: list[tuple[str, list[dict]
         if line.startswith("## "):
             current = line[3:].strip()
             out[current] = []
-        elif current and re.match(r"^\d+[.)]\s+", line):
-            out[current].append(re.sub(r"^\d+[.)]\s+", "", line))
+        elif current and line:
+            out[current].append(re.sub(r"^(?:\d+[.)]|[-*•])\s+", "", line))
     return out
 
 
@@ -1147,7 +1365,7 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
     text = agent.fixed_phi(text, [x for x in sources if "text" in x], crop)
     text = text.replace("PHI: {fill: PHI in days}", "PHI: follow the waiting period on the product label")
     report["facts"] = len(found)
-    return agent.with_fixed_lines(text, structure), sources, report
+    return agent.with_fixed_lines(as_passages(text), structure), sources, report
 
 
 def onto(text: str, sources: list[dict], given: list[tuple[str, int]]) -> tuple[str, list[dict]]:
