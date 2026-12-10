@@ -1120,10 +1120,15 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
     table = agent.formulations()
     sections = [(shown, [by_id[i] for i in ids if not dosed(by_id[i])]) for _, shown, ids in report["sections"]]
     sections = [(shown, group) for shown, group in sections if group]
-    try:
-        got = write(client, question, crop, sections, report["number"], model) if sections else {}
-    except RuntimeError:
-        got = {}
+    def one(section):
+        try:
+            return write(client, question, crop, [section], report["number"], model)
+        except RuntimeError:
+            return {}
+    got = {}
+    with ThreadPoolExecutor(4) as pool:
+        for part in pool.map(one, sections):
+            got.update(part)
     written, report["writer_missed"] = {}, []
     lookup = {_plain(shown): raw for raw, shown, _ in report["sections"]}
     for shown, lines in got.items():
