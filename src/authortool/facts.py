@@ -516,7 +516,7 @@ def _about(f: dict, names: list[list[str]]) -> bool:
 
 def _other_crop(f: dict, crop: str, question: str) -> bool:
     mine = set(agent._crop_names(crop) or agent._crop_names(question) or re.findall(r"[a-z]+", crop.lower()))
-    theirs = agent._crop_names(f["crop"])
+    theirs = agent._crop_names(f["crop"]) or agent._crop_names(f.get("applies_to", ""))
     return bool(theirs) and not set(theirs) & mine
 
 
@@ -717,7 +717,7 @@ def _same(a: dict, b: dict) -> bool:
 
 _ABOUT_DOCUMENT = re.compile(r"(?i)\b(printed|this page|the page|the source|the table|incomplete|the book|"
                              r"contact (?:the|us|at)|director|e-?mail|phone|postal address|increased [a-z ]*yield by|trials?|"
-                             r"experiments?|was developed|were developed)\b")
+                             r"experiments?|was developed|were developed|training programme|is scheduled|will be held)\b")
 _SPRAY_VOLUME = re.compile(r"(?i)(litres? (?:of )?spray (?:material|volume|solution)|spray technology|"
                            r"litres? of water per acre)")
 CHEMICAL_KINDS = ("spray", "soil_application", "seed_treatment", "rule", "caution", "spray_method")
@@ -802,7 +802,9 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
         for i in ids:
             if by_id[i]["tier"] != "central":
                 count[by_id[i]["document_id"]] = count.get(by_id[i]["document_id"], 0) + 1
-    main = max(count, key=lambda d: (count[d], -[f["document_id"] for f in facts].index(d))) if count else ""
+    titles = {f["document_id"]: f.get("title", "") for f in facts}
+    pop = lambda d: bool(re.search(r"(?i)package of practices|\bpop\b", titles.get(d, "")))
+    main = max(count, key=lambda d: (pop(d), count[d], -[f["document_id"] for f in facts].index(d))) if count else ""
     other_dropped, repeated = [], []
     for h, ids in placed.items():
         main_kind = lambda i: by_id[i]["kind"] not in DESCRIPTIVE

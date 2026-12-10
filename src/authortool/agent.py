@@ -1292,7 +1292,8 @@ def _call(client, **kwargs):
 REGISTRATION_LIST = "Pesticide registration list"
 CROP_NAMES = {"paddy": ("paddy", "rice"), "rice": ("paddy", "rice"), "basmati": ("paddy", "rice"),
               "maize": ("maize", "corn"), "corn": ("maize", "corn"), "mustard": ("mustard", "rapeseed"),
-              "rapeseed": ("mustard", "rapeseed"), "raya": ("mustard", "rapeseed"), "gram": ("gram", "chickpea"),
+              "rapeseed": ("mustard", "rapeseed"), "raya": ("mustard", "rapeseed"), "toria": ("mustard", "rapeseed"),
+              "sarson": ("mustard", "rapeseed"), "taramira": ("taramira",), "gram": ("gram", "chickpea"),
               "chickpea": ("gram", "chickpea"), "moong": ("moong", "green gram", "mungbean"),
               "sugarcane": ("sugarcane",), "cotton": ("cotton",), "wheat": ("wheat",), "barley": ("barley",)}
 _ROW = re.compile(r"Product (?P<product>.*?); crop (?P<crop>.*?); pest or disease (?P<pest>.*?);.*?"
