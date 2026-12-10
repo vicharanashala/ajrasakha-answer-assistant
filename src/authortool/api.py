@@ -175,7 +175,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
 
     @app.post("/api/draft")
     def make_draft(request: DraftRequest):
-        from . import agent
+        from . import agent, facts
         if not request.sources:
             raise HTTPException(422, "Approve at least one source first")
         conn = db()
@@ -187,7 +187,8 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
                 if row is None:
                     continue
                 text = agent.page_text(conn, s.document_id, s.page, files)
-                pages.append({"n": i, "title": row["title"], "page": s.page, "tier": row["tier"], "text": text})
+                pages.append({"n": i, "title": row["title"], "page": s.page, "tier": row["tier"], "text": text,
+                              "document_id": s.document_id})
         finally:
             conn.close()
         if not pages:
@@ -198,10 +199,23 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
             chosen = next((s for s in structures if s["id"] == request.structure_id), None)
             if chosen is None:
                 chosen = agent.pick_structure(client, request.question, request.crop, structures)
-            answer = agent.draft(client, request.question, request.crop, pages, state=request.state, structure=chosen)
+            from_facts = os.getenv("AUTHORTOOL_WRITER", "facts") == "facts"
+            added = []
+            if from_facts:
+                cited = [{k: p[k] for k in ("document_id", "page", "title", "tier")} for p in pages]
+                conn = db()
+                try:
+                    answer, used, _ = facts.draft(client, request.question, request.crop, cited, chosen, conn)
+                finally:
+                    conn.close()
+                answer, added = facts.onto(answer, used, [(s.document_id, s.page) for s in request.sources])
+            else:
+                answer = agent.draft(client, request.question, request.crop, pages, state=request.state,
+                                     structure=chosen)
         except RuntimeError as error:
             raise HTTPException(503, str(error)) from None
-        return {"answer": answer, "structure": {k: chosen[k] for k in ("id", "domain", "sub_category")}}
+        return {"answer": answer, "structure": {k: chosen[k] for k in ("id", "domain", "sub_category")},
+                "added_sources": added, "from_facts": from_facts}
 
     @app.get("/api/structures")
     def structures():

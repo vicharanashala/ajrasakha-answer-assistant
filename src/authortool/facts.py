@@ -994,3 +994,109 @@ def report_name(raw: str, report: dict) -> str:
     return next((shown for r, shown, _ in report.get("all_sections", []) if r == raw), raw)
 
 
+def draft(client, question: str, crop: str, cited: list[dict], structure: dict, db,
+          model: str | None = None) -> tuple[str, list[dict], dict]:
+    found = load(client, db, cited, model)
+    extra = [c for c in linked_tables(db, crop, question, cited, structure, found) + spray_note_pages(db, found)
+             if (c["document_id"], c["page"]) not in {(x["document_id"], x["page"]) for x in cited}]
+    if extra:
+        cited = cited + extra
+        found = load(client, db, cited, model)
+    mine = [f for f in found if not _other_crop(f, crop, question)]
+    mine = [f for f in mine if f["id"] not in _ruled_out(mine, question, crop)]
+    plan = place(client, question, crop, mine, headings_of(structure), model) if mine else {}
+    text, sources, report = compose(question, crop, mine, structure, plan)
+    try:
+        added, gap_sections = _fill_gaps(client, db, question, crop, structure, cited, mine, plan, report, model)
+    except RuntimeError:
+        added, gap_sections = [], {}
+    if added:
+        mine = mine + added
+        plan = dict(plan, sections={**(plan.get("sections") or {}), **gap_sections})
+        text, sources, report = compose(question, crop, mine, structure, plan)
+    report["gap_filled"] = gap_sections
+    chem = next((shown for raw, shown, _ in report.get("all_sections", []) if re.search(r"(?i)chemical", raw)), None)
+    notes = [f for f in _volume_notes(mine) if not any(f["id"] in ids for _, _, ids in report["sections"])]
+    if chem and notes:
+        secs = dict(plan.get("sections") or {})
+        secs[chem] = list(secs.get(chem, [])) + [f["id"] for f in notes[:2]]
+        plan = dict(plan, sections=secs)
+        text, sources, report = compose(question, crop, mine, structure, plan)
+        report["gap_filled"] = gap_sections
+    by_id = {f["id"]: f for f in mine}
+    table = agent.formulations()
+    sections = [(shown, [by_id[i] for i in ids if not dosed(by_id[i])]) for _, shown, ids in report["sections"]]
+    sections = [(shown, group) for shown, group in sections if group]
+    try:
+        got = write(client, question, crop, sections, report["number"], model) if sections else {}
+    except RuntimeError:
+        got = {}
+    written, report["writer_missed"] = {}, []
+    lookup = {_plain(shown): raw for raw, shown, _ in report["sections"]}
+    for shown, lines in got.items():
+        raw = lookup.get(_plain(shown))
+        if raw and lines:
+            group = [by_id[i] for r, _, ids in report["sections"] if r == raw for i in ids if not dosed(by_id[i])]
+            written[raw], missed = checked(lines, group, report["number"], table)
+            report["writer_missed"] += missed
+    if written:
+        text, sources, _ = compose(question, crop, mine, structure, plan, table, written)
+    report["written"] = sorted(written)
+    for c in agent.phi_citations(db, crop, [text], question):
+        c["n"] = len(sources) + 1
+        c["text"] = c["quote"]
+        sources.append(c)
+    text = agent.fixed_phi(text, [x for x in sources if "text" in x], crop)
+    text = text.replace("PHI: {fill: PHI in days}", "PHI: follow the waiting period on the product label")
+    report["facts"] = len(found)
+    return agent.with_fixed_lines(text, structure), sources, report
+
+
+def onto(text: str, sources: list[dict], given: list[tuple[str, int]]) -> tuple[str, list[dict]]:
+    where = {key: n for n, key in enumerate(given, 1)}
+    added, number = [], {}
+    for s in sources:
+        key = (s.get("document_id", ""), s["page"])
+        if key not in where:
+            where[key] = len(given) + len(added) + 1
+            added.append({k: s.get(k, "") for k in ("document_id", "title", "tier", "page", "quote")})
+        number[s["n"]] = where[key]
+    return re.sub(r"\[(\d+)\]", lambda m: f"[{number.get(int(m.group(1)), m.group(1))}]", text), added
+
+
+def sheet(doc_id: str, pages: list[int]) -> str:
+    out = ["| Page | # | Type | Topic | Product | Dose | Fact | Flags | Keep/Fix/Drop |", "|---|---|---|---|---|---|---|---|---|"]
+    for page in pages:
+        path = _page_path(doc_id, page)
+        if not path.is_file():
+            continue
+        for i, f in enumerate(json.loads(path.read_text(encoding="utf-8"))["facts"], 1):
+            cells = [str(page), str(i), f["kind"], f["topic"], f["product"], f"{f['dose']} {f['basis']}".strip(),
+                     f["text"], "; ".join(f.get("flags", [])), f.get("review", "")]
+            out.append("| " + " | ".join(c.replace("|", "/").replace("\n", " ") for c in cells) + " |")
+    return "\n".join(out) + "\n"
+
+
+def _pages_arg(spec: str) -> list[int]:
+    out = []
+    for part in spec.split(","):
+        a, _, b = part.partition("-")
+        out += list(range(int(a), int(b or a) + 1))
+    return out
+
+
+def main(argv: list[str]) -> None:
+    command, doc_id, spec = argv[:3]
+    db = sqlite3.connect(config.DB_PATH)
+    db.row_factory = sqlite3.Row
+    pages = _pages_arg(spec)
+    if command == "sheet":
+        print(sheet(doc_id, pages))
+        return
+    title = (db.execute("SELECT title FROM documents WHERE id=?", (doc_id,)).fetchone() or [""])[0]
+    found = load(agent._client(), db, [{"document_id": doc_id, "page": p, "title": title} for p in pages])
+    print(len(found), "facts,", sum(bool(f.get("flags")) for f in found), "flagged")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

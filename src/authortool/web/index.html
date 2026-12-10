@@ -468,6 +468,7 @@ async function makeDraft(turn, structureId) {
                             sources: turn.sources.map(s => ({document_id: s.document_id, page: s.page}))})});
     const d = await r.json();
     if (!r.ok) throw new Error(d.detail || r.statusText);
+    for (const s of d.added_sources || []) turn.sources.push(s);
     const all = await loadStructures();
     const opts = all.map(s => `<option value="${s.id}" ${s.id === d.structure.id ? "selected" : ""}>${esc(s.domain + " › " + s.sub_category)}${s.detailed ? "" : " (outline only)"}</option>`).join("");
     const used = [...new Set([...d.answer.matchAll(/\[(\d+)\]/g)].map(m => +m[1]))].filter(n => turn.sources[n - 1]).sort((a, b) => a - b);
