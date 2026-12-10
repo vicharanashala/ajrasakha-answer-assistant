@@ -176,6 +176,14 @@ def _words(text: str) -> set[str]:
     return {w.rstrip("s") for w in re.findall(r"[a-z]{3,}", text.lower())} - {"the", "and", "for", "with", "per"}
 
 
+def _label_matches(label: str, fact: dict) -> bool:
+    text = _plain(" ".join(fact[k] for k in ("crop", "topic", "applies_to", "product", "ingredient", "text")))
+    tokens = re.findall(r"[a-z0-9]+(?:\.[0-9]+)?", _plain(label))
+    if tokens and all(re.search(rf"(?<![a-z0-9]){re.escape(t)}(?![a-z0-9])", text) for t in tokens):
+        return True
+    return bool(_words(label) & _words(text))
+
+
 def _table_cell(fact: dict, page: str) -> str:
     numbers = _NUM.findall(fact["dose"]) or _NUM.findall(fact["text"])
     empty = not numbers and re.search(r"(?i)\bnone\b|\bno\b", fact["dose"] + " " + fact["text"])
@@ -188,8 +196,7 @@ def _table_cell(fact: dict, page: str) -> str:
         m = re.match(r"table row \((.*?)\):(.*)", line)
         if not m:
             continue
-        label = _words(m.group(1))
-        if label and not label & about:
+        if m.group(1).strip() and not _label_matches(m.group(1), fact):
             continue
         for cell in m.group(2).split(";"):
             head, _, value = cell.partition("=")
@@ -213,7 +220,7 @@ def _best_cells(fact: dict, page: str) -> set[str] | None:
     best, found, seen = 0.0, set(), False
     for raw in page.splitlines():
         m = re.match(r"table row \((.*?)\):(.*)", _plain(raw))
-        if not m or not (_words(m.group(1)) & about):
+        if not m or not _label_matches(m.group(1), fact):
             continue
         for cell in m.group(2).split(";"):
             head, _, value = cell.partition("=")
@@ -256,11 +263,23 @@ def _nearest_amount(quote: str, brand: str) -> str | None:
     return best[1]
 
 
+def _numbers_together(fact: dict, reading: str, span: int = 3) -> bool:
+    need = _numbers(fact)
+    if not need:
+        return False
+    lines = [_plain(x) for x in reading.splitlines()]
+    for i in range(len(lines)):
+        window = " ".join(lines[i:i + span])
+        if all(agent._number_on(window, n) for n in need):
+            return True
+    return False
+
+
 def flags(fact: dict, reading: str, stored: str = "") -> list[str]:
     out = []
     if fact["kind"] not in KINDS:
         out.append(f"unknown kind {fact['kind']}")
-    if not (_quoted(fact, reading) or (stored and _quoted(fact, stored))):
+    if not (_quoted(fact, reading) or (stored and _quoted(fact, stored)) or _numbers_together(fact, reading)):
         out.append("quote is not on the page")
     quote = _plain(fact["quote"])
     near = _around(fact["quote"], reading) or _around(fact["quote"], stored)
@@ -277,7 +296,7 @@ def flags(fact: dict, reading: str, stored: str = "") -> list[str]:
             if in_reading != in_stored:
                 out.append(f"the two readings of the page disagree on {n}")
     cells = _best_cells(fact, reading) if dose_numbers and _from_table(fact, reading) else None
-    if cells is not None and not (set(_NUM.findall(fact["dose"])) & cells):
+    if cells is not None and len(cells) == 1 and not (set(_NUM.findall(fact["dose"])) & cells):
         out.append(f"table: the matching column gives {', '.join(sorted(cells))}, not {fact['dose']}")
     bare = re.search(r"(?:^|[,;:]\s*|\s(?:and|or)\s+)(ml|mL|g|gm|kg|litres?)\s+[A-Z]", fact["text"] + " " + fact["dose"])
     if bare:
@@ -307,6 +326,38 @@ def flags(fact: dict, reading: str, stored: str = "") -> list[str]:
             if word not in where and not (word == "acre" and re.search(r"dose\s*/\s*acre|per acre", where)):
                 out.append(f"unit '{fact['basis']}' is not near the dose on the page")
     return out
+
+
+def _table_fix(fact: dict, problems: list[str]) -> dict | None:
+    m = next((re.match(r"table: the matching column gives ([\d.]+), not ", x) for x in problems
+              if x.startswith("table:")), None)
+    old = _NUM.findall(fact["dose"])
+    if not m or len(old) != 1:
+        return None
+    swap = lambda t: re.sub(rf"(?<![\d.]){re.escape(old[0])}(?![\d.])", m.group(1), t)
+    return {"dose": swap(fact["dose"]), "text": swap(fact["text"])}
+
+
+def _page_number_fix(fact: dict, reading: str, before: str) -> dict | None:
+    top = re.match(r"\s*(\d{1,4})\s*\n", reading)
+    dose = _NUM.findall(fact["dose"])
+    if not top or dose[:1] != [top.group(1)] or not re.match(rf"\s*{top.group(1)}\b", fact["quote"]):
+        return None
+    ends = [m for line in (before or "").splitlines()
+            if (m := re.search(r"(?i)\b(?:or|with|spray|use|apply)\s+(\d+(?:\.\d+)?)\s*$", line.strip()))]
+    tail = ends[-1] if ends else None
+    if not tail:
+        return {"flag": f"dose {top.group(1)} may be the printed page number"}
+    swap = lambda t: re.sub(rf"(?<![\d.]){re.escape(top.group(1))}(?![\d.])", tail.group(1), t, count=1)
+    return {"dose": swap(fact["dose"]), "text": swap(fact["text"])}
+
+
+def _apply_page_number(f: dict, reading: str, before: str) -> None:
+    got = _page_number_fix(f, reading, before or "")
+    if got and "flag" in got:
+        f["flags"].append(got["flag"])
+    elif got:
+        f["fixed"] = got
 
 
 def _page_path(doc_id: str, page: int) -> Path:
@@ -351,9 +402,14 @@ def _pages(client, db, keys: list[tuple[str, int]], model: str | None = None, wo
         saved = _cached(_page_path(doc_id, page), digest)
         if saved:
             stored = _stored_text(db, doc_id, page)
+            before = None
             for f in saved["facts"]:
                 f["flags"] = flags(f, reading, stored)
+                if f["dose"] and re.match(r"\s*\d{1,4}\s*\n", reading):
+                    before = agent.page_text(db, doc_id, page - 1) if before is None and page > 1 else (before or "")
+                    _apply_page_number(f, reading, before)
                 f["status"] = "needs_check" if f["flags"] else "ok"
+                f["fixed"] = f.get("fixed") or _table_fix(f, f["flags"])
             out[(doc_id, page)] = saved
             continue
         before = agent.page_text(db, doc_id, page - 1) if page > 1 else ""
@@ -366,8 +422,11 @@ def _pages(client, db, keys: list[tuple[str, int]], model: str | None = None, wo
         except Exception as err:
             return job, None, str(err)
         for f in found:
-            problems = flags(f, reading, stored)
-            f["flags"], f["status"] = problems, ("needs_check" if problems else "ok")
+            f["flags"] = flags(f, reading, stored)
+            _apply_page_number(f, reading, before)
+            problems = f["flags"]
+            f["status"] = "needs_check" if problems else "ok"
+            f["fixed"] = f.get("fixed") or _table_fix(f, problems)
         return job, found, ""
 
     with ThreadPoolExecutor(workers) as pool:
@@ -383,6 +442,37 @@ def _pages(client, db, keys: list[tuple[str, int]], model: str | None = None, wo
                 path.write_text(json.dumps(saved, indent=1, ensure_ascii=False), encoding="utf-8")
             out[(doc_id, page)] = saved
     return out
+
+
+def ingredients(extra: list[dict] = ()) -> dict[str, str]:
+    seen: dict[str, dict[str, int]] = {}
+    files = list((config.DATA / "facts" / "pages").glob("*.json"))
+    rows = []
+    for path in files:
+        try:
+            rows += json.loads(path.read_text(encoding="utf-8")).get("facts", [])
+        except (OSError, ValueError):
+            continue
+    for f in rows + list(extra):
+        if f.get("product") and f.get("ingredient"):
+            for name in re.split(r"[/,]", f["product"]):
+                key = _brand({"product": name.strip()})
+                if key:
+                    got = seen.setdefault(key, {})
+                    got[f["ingredient"]] = got.get(f["ingredient"], 0) + 1
+    return {k: max(v, key=v.get) for k, v in seen.items() if len(v) == 1 or max(v.values()) > 1}
+
+
+def _with_ingredients(found: list[dict]) -> None:
+    if not any(f.get("product") and not f.get("ingredient") for f in found):
+        return
+    known = ingredients(found)
+    for f in found:
+        if f.get("product") and not f.get("ingredient") and f["kind"] in DOSED:
+            names = [known.get(_brand({"product": n.strip()})) for n in re.split(r"[/,]", f["product"])]
+            names = [n for n in names if n]
+            if names:
+                f["ingredient"] = names[0]
 
 
 def load(client, db, cited: list[dict], model: str | None = None, workers: int = 4) -> list[dict]:
@@ -402,6 +492,7 @@ def load(client, db, cited: list[dict], model: str | None = None, workers: int =
             out.append(fact)
     for n, f in enumerate(out, 1):
         f["id"] = str(n)
+    _with_ingredients(out)
     return out
 
 
