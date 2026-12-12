@@ -117,7 +117,8 @@ def _norm(t: str) -> str:
 
 @functools.lru_cache(maxsize=512)
 def _reading_text(path: str, mtime: float, page: int) -> str | None:
-    return parse.reading_text(Path(path), page)
+    with parse.PDF_LOCK:
+        return parse.reading_text(Path(path), page)
 
 
 def page_text(db, doc_id: str, page: int, files_dir: Path | None = None) -> str:
@@ -485,16 +486,24 @@ never a disease or an insect. A disease's type decides the structure: viral or \
 bacterial diseases are not fungal.
 - If the farmer names the disease or pest and asks how to control it, use the control structure, not the \
 identification one.
+- Use a weather or climate structure only when the farmer asks about weather, frost, heat, rain, flood or drought. A \
+question about when to sow or the seed rate uses the sowing or seed structure.
 Reply with "ID <number>" only."""
 FALLBACK_STRUCTURE = {"id": 0, "domain": "General", "category": "", "sub_category": "General answer", "rules": [],
                       "detailed": False, "sections": [{"section": s} for s in (
                           "Introduction", "Recommendation from the sources", "Precautions", "Conclusion")]}
 
 
+_WEATHER = re.compile(r"(?i)weather|climat|frost|cold|heat|temperature|rain|flood|drought|water ?log|stress|hail|storm|wind|"
+                      r"monsoon|forecast|advisor|fog|\b(?:pala|lu|sokha|gadde|loo)\b")
+
+
 def pick_structure(client, question: str, crop: str, structures: list[dict], model: str | None = None) -> dict:
     if not structures:
         return FALLBACK_STRUCTURE
     names = "; ".join(local_names.mentioned(question, local_names.load()))
+    if not _WEATHER.search(question):
+        structures = [s for s in structures if not re.search(r"(?i)climate|weather", s["domain"])] or structures
     resp = _call(client, model=model or DRAFT_MODEL, max_tokens=2000, system=PICK_SYSTEM,
                  messages=[{"role": "user", "content": f"Structures:\n{answer_sop.menu(structures)}\n\n"
                                                        f"Question: {question}\nCrop: {crop or 'not stated'}"

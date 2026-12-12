@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -43,6 +44,8 @@ class Parsed:
     passages: list[Passage]
     boilerplate_blocks: int = 0
     notes: list[str] = field(default_factory=list)
+
+PDF_LOCK = threading.RLock()
 
 
 def norm(text: str) -> str:

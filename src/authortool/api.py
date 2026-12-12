@@ -12,7 +12,7 @@ from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
 from pydantic import BaseModel
 
-from . import answer_sop, catalog, citations, config, highlight, retrieve, store
+from . import answer_sop, catalog, citations, config, highlight, parse, retrieve, store
 
 
 class AskRequest(BaseModel):
@@ -338,7 +338,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
         path = files / f"{doc_id}.pdf"
         if row is None or path.resolve().parent != files.resolve() or not path.is_file():
             raise HTTPException(404, "Unknown edition")
-        with pymupdf.open(path) as pdf_:
+        with parse.PDF_LOCK, pymupdf.open(path) as pdf_:
             if not 1 <= number <= pdf_.page_count:
                 raise HTTPException(404, "Page out of range")
             page = pdf_[number - 1]
