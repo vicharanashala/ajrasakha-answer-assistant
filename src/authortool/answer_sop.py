@@ -20,16 +20,20 @@ def build(xlsx: Path) -> dict:
     wb = load_workbook(xlsx, read_only=True)
 
     structures, dom, cat = [], "", ""
-    for r in list(wb["Domains"].iter_rows(values_only=True))[1:]:
+    domains = list(wb["Domains"].iter_rows(values_only=True))
+    model_at = next((i for i, c in enumerate(domains[0]) if "model answer" in _cell(c).lower()), None)
+    frame_at = next((i for i, c in enumerate(domains[0]) if "framework" in _cell(c).lower()), 5)
+    for r in domains[1:]:
         dom, cat = _cell(r[1]) or dom, _cell(r[2]) or cat
         sub = _cell(r[4])
         if not sub:
             continue
-        outline = _cell(r[6]) or _cell(r[5])
+        outline = _cell(r[frame_at]) if model_at is not None else _cell(r[6]) or _cell(r[5])
         structures.append({"domain": dom, "category": cat, "sub_category": sub,
                            "sections": [{"section": re.sub(r"^\d+\.?\s*", "", line).strip()}
                                         for line in outline.splitlines() if line.strip()],
-                           "rules": [], "detailed": False})
+                           "rules": [], "detailed": False,
+                           "model": _cell(r[model_at]) if model_at is not None else ""})
 
     for name in wb.sheetnames:
         if not name.startswith("AS"):
@@ -73,6 +77,19 @@ def save(data: dict, path: Path | None = None) -> Path:
 def load(path: Path | None = None) -> list[dict]:
     path = Path(path or config.ANSWER_SOP)
     return json.loads(path.read_text(encoding="utf-8"))["structures"] if path.is_file() else []
+
+
+def save_models(data: dict, path: Path | None = None) -> Path:
+    path = Path(path or config.MODEL_ANSWERS)
+    models = {str(s["id"]): s.pop("model") for s in data["structures"] if "model" in s}
+    path.write_text(json.dumps({k: v for k, v in models.items() if len(v.split()) > 100}, ensure_ascii=False,
+                               indent=1), encoding="utf-8")
+    return path
+
+
+def model_answer(structure_id: int, path: Path | None = None) -> str:
+    path = Path(path or config.MODEL_ANSWERS)
+    return json.loads(path.read_text(encoding="utf-8")).get(str(structure_id), "") if path.is_file() else ""
 
 
 def menu(structures: list[dict]) -> str:

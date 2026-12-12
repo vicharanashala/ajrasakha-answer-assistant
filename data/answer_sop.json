@@ -1,5 +1,5 @@
 {
- "source": "PB Questions (For Benchmarking SOP) (1).xlsx",
+ "source": "PB Questions (For Benchmarking SOP) (2).xlsx",
  "structures": [
   {
    "domain": "Soil Health and Nutrient Management",
@@ -10,40 +10,40 @@
      "section": "Introduction"
     },
     {
-     "section": "Understand the reported symptoms"
+     "section": "Brief Description of the Reported Symptoms"
     },
     {
-     "section": "Identify the affected plant parts (if mentioned)"
+     "section": "Identification of Affected Plant Parts (if specified)"
     },
     {
-     "section": "Nutrient deficiency identification (if applicable, as per symptom)"
+     "section": "Identification of Nutrient Deficiencies Based on Reported Symptoms (where applicable)"
     },
     {
-     "section": "Nutrient toxicity identification (if applicable, as per symptom)"
+     "section": "Identification of Nutrient Toxicities Based on Reported Symptoms (where applicable)"
     },
     {
-     "section": "Differential diagnosis (insect/pests, diseases, herbicide injury, environmental stress, etc)"
+     "section": "Differential Diagnosis (insect and pest infestation, diseases, herbicide injury, environmental stress, etc.)"
     },
     {
-     "section": "Crop growth stage and symptom progression"
+     "section": "Crop Growth Stage and Progression of Symptoms"
     },
     {
-     "section": "Soil factors responsible"
+     "section": "Identification of Soil-Related Factors Responsible for the Symptoms"
     },
     {
-     "section": "Field-level diagnosis and confirmation"
+     "section": "Field-Level Diagnosis and Confirmation"
     },
     {
-     "section": "Nutrient requirement and deficiency assessment, soil test"
+     "section": "Assessment of Nutrient Requirements and Deficiency Status, Including Soil Testing"
     },
     {
-     "section": "Corrective nutrient management recommendations"
+     "section": "Corrective Nutrient Management Recommendations"
     },
     {
-     "section": "Preventive nutrient management"
+     "section": "Preventive Nutrient Management Practices"
     },
     {
-     "section": "Monitoring and expected recovery"
+     "section": "Monitoring and Expected Recovery"
     },
     {
      "section": "Safety Precautions"
@@ -65,34 +65,34 @@
      "section": "Introduction"
     },
     {
-     "section": "Confirm the deficiency, mention for soil test"
+     "section": "Confirmation of Nutrient Deficiency and Recommendation for Soil Testing"
     },
     {
-     "section": "Establish local relevance, if available"
+     "section": "Establishment of Local Relevance (where location-specific information is available)"
     },
     {
-     "section": "Explain the cause"
+     "section": "Explanation of the Causes of Nutrient Deficiency"
     },
     {
-     "section": "Select nutrient source"
+     "section": "Selection of Appropriate Nutrient Sources"
     },
     {
-     "section": "Specify the dose"
+     "section": "Specification of Recommended Nutrient Dosage"
     },
     {
-     "section": "State the application method"
+     "section": "Specification of Nutrient Application Methods"
     },
     {
-     "section": "Give timing and split schedule"
+     "section": "Application Timing and Split Application Schedule"
     },
     {
-     "section": "Add supporting practices"
+     "section": "Supporting Agronomic Practices"
     },
     {
-     "section": "Include precautions"
+     "section": "Safety Precautions"
     },
     {
-     "section": "Explain follow-up"
+     "section": "Follow-up Monitoring and Assessment of Nutrient Recovery"
     },
     {
      "section": "Conclusion"
@@ -160,25 +160,25 @@
      "section": "Introduction"
     },
     {
-     "section": "Confirm the starting point - soil test"
+     "section": "Recommendation for Soil Testing to Establish Baseline Soil Fertility Status"
     },
     {
-     "section": "Nursery-stage fertiliser"
+     "section": "Fertilizer Recommendations for the Nursery Stage"
     },
     {
-     "section": "Main-field NPK dose - zone and season specific"
+     "section": "Main-Field NPK Fertilizer Dosage (Agro-Climatic Zone- and Season-Specific)"
     },
     {
-     "section": "Method and timing of application"
+     "section": "Fertilizer Application Methods and Timing"
     },
     {
-     "section": "Micronutrient correction (only if confirmed)"
+     "section": "Micronutrient Deficiency Correction (only when deficiency is confirmed)"
     },
     {
-     "section": "Alternative sustainable methods"
+     "section": "Alternative Sustainable Nutrient Management Practices"
     },
     {
-     "section": "Safety precautions"
+     "section": "Safety Precautions"
     },
     {
      "section": "Conclusion"
@@ -197,28 +197,28 @@
      "section": "Introduction"
     },
     {
-     "section": "Prescribe for soil test"
+     "section": "Recommendation for Soil Testing to Establish Baseline Soil Fertility Status"
     },
     {
-     "section": "Crop stage-wise nutrient requirement"
+     "section": "Crop Growth Stage-wise Nutrient Requirements"
     },
     {
-     "section": "Recommended nutrient and fertilizer requirement"
+     "section": "Recommended Nutrient and Fertilizer Requirements"
     },
     {
-     "section": "Recommended fertilizer application schedule"
+     "section": "Recommended Fertilizer Application Schedule"
     },
     {
-     "section": "Timing of fertilizer application"
+     "section": "Timing of Fertilizer Application"
     },
     {
-     "section": "Method of fertilizer application"
+     "section": "Methods of Fertilizer Application"
     },
     {
-     "section": "Integrated nutrient management (INM)"
+     "section": "Integrated Nutrient Management (INM) Practices"
     },
     {
-     "section": "Safety precautions"
+     "section": "Safety Precautions"
     },
     {
      "section": "Conclusion"
@@ -237,28 +237,28 @@
      "section": "Introduction"
     },
     {
-     "section": "Fertilizer identification and classification"
+     "section": "Fertilizer Identification and Classification"
     },
     {
-     "section": "Nutrient composition and fertilizer grade"
+     "section": "Nutrient Composition and Fertilizer Grades"
     },
     {
-     "section": "Role and importance of the fertilizer"
+     "section": "Role and Importance of the Fertilizer"
     },
     {
-     "section": "Suitable crops and crop-specific applicability"
+     "section": "Suitable Crops and Crop-Specific Applicability"
     },
     {
-     "section": "Fertilizer application and recommended usage"
+     "section": "Fertilizer Application Methods and Recommended Usage"
     },
     {
-     "section": "Fertilizer alternatives and substitutes"
+     "section": "Fertilizer Alternatives and Substitutes"
     },
     {
-     "section": "Fertilizer compatibility and mixing considerations"
+     "section": "Fertilizer Compatibility and Mixing Considerations"
     },
     {
-     "section": "Prescribe for soil test"
+     "section": "Recommendation for Soil Testing to Establish Baseline Soil Fertility Status"
     },
     {
      "section": "Safety Precautions"
@@ -280,37 +280,37 @@
      "section": "Introduction"
     },
     {
-     "section": "Product identification and classification, mention alternate if private product mentioned"
+     "section": "Product Identification and Classification, Including Identification of Suitable Alternatives for Privately Marketed Products"
     },
     {
-     "section": "Product composition and nutrient content"
+     "section": "Product Composition and Nutrient Content"
     },
     {
-     "section": "Purpose and role of the product"
+     "section": "Purpose and Role of the Product"
     },
     {
-     "section": "Crop suitability and applicability"
+     "section": "Crop Suitability and Crop-Specific Applicability"
     },
     {
-     "section": "Recommended dosage and application schedule"
+     "section": "Recommended Dosage and Application Schedule"
     },
     {
-     "section": "Application method"
+     "section": "Methods of Application"
     },
     {
-     "section": "Application time"
+     "section": "Timing of Application"
     },
     {
-     "section": "Compatibility with other fertilizers and agrochemicals"
+     "section": "Compatibility with Other Fertilizers and Agrochemicals"
     },
     {
-     "section": "Integrated Nutrient Management (INM)"
+     "section": "Integrated Nutrient Management (INM) Practices"
     },
     {
-     "section": "Soil-test-based fertilizer recommendation"
+     "section": "Recommendation for Soil Testing and Soil-Test-Based Fertilizer"
     },
     {
-     "section": "Safety precautions"
+     "section": "Safety Precautions"
     },
     {
      "section": "Conclusion"
@@ -329,13 +329,13 @@
      "section": "Introduction"
     },
     {
-     "section": "Identification of Fertilizers and Products"
+     "section": "Identification of Fertilizers and Other Products"
     },
     {
-     "section": "Purpose and Method of Mixing/Application"
+     "section": "Purpose of Mixing/Application and Intended Application Method"
     },
     {
-     "section": "Jar Test or Preliminary Compatibility Check"
+     "section": "Jar Test or Preliminary Compatibility Assessment"
     },
     {
      "section": "Fertilizer-Specific Compatibility Considerations"
@@ -344,19 +344,19 @@
      "section": "Recommended Mixing Sequence and Procedure"
     },
     {
-     "section": "Application Sequencing and Time Gap"
+     "section": "Application Sequencing and Required Time Interval Between Applications"
     },
     {
-     "section": "Crop-Specific and Stage-Specific Recommendations"
+     "section": "Crop-Specific and Crop Growth Stage-Specific Recommendations"
     },
     {
-     "section": "Potential Problems and Their Effects"
+     "section": "Identification of Potential Problems Arising from Incompatibility and Their Effects"
     },
     {
-     "section": "Alternatives, if available"
+     "section": "Suitable Alternatives (where available)"
     },
     {
-     "section": "Safety precautions"
+     "section": "Safety Precautions"
     },
     {
      "section": "Conclusion"
@@ -375,28 +375,34 @@
      "section": "Introduction"
     },
     {
-     "section": "Purpose and importance of soil testing"
+     "section": "Identification of Fertilizers and Other Products"
     },
     {
-     "section": "Parameters assessed through soil testing"
+     "section": "Purpose of Mixing/Application and Intended Application Method"
     },
     {
-     "section": "When and how frequently to conduct soil testing"
+     "section": "Jar Test or Preliminary Compatibility Assessment"
     },
     {
-     "section": "Soil sampling requirements"
+     "section": "Fertilizer-Specific Compatibility Considerations"
     },
     {
-     "section": "Step-by-step soil sample collection procedure"
+     "section": "Recommended Mixing Sequence and Procedure"
     },
     {
-     "section": "Soil testing facilities and services"
+     "section": "Application Sequencing and Required Time Interval Between Applications"
     },
     {
-     "section": "Soil test report interpretation"
+     "section": "Crop-Specific and Crop Growth Stage-Specific Recommendations"
     },
     {
-     "section": "Precautions"
+     "section": "Identification of Potential Problems Arising from Incompatibility and Their Effects"
+    },
+    {
+     "section": "Suitable Alternatives (where available)"
+    },
+    {
+     "section": "Safety Precautions"
     },
     {
      "section": "Conclusion"
@@ -415,34 +421,34 @@
      "section": "Introduction"
     },
     {
-     "section": "Understand the Soil Test Report"
+     "section": "Understanding the Soil Test Report"
     },
     {
      "section": "Interpretation of Soil Fertility Parameters"
     },
     {
-     "section": "Identify Nutrient Deficiencies, Sufficiency and Excesses"
+     "section": "Identification of Nutrient Deficiencies, Sufficiency and Excesses"
     },
     {
      "section": "Overall Soil Fertility Assessment"
     },
     {
-     "section": "Crop-Specific Fertilizer Requirement Assessment"
+     "section": "Assessment of Crop-Specific Fertilizer Requirements"
     },
     {
-     "section": "Soil Test-Based Fertilizer Recommendations"
+     "section": "Soil-Test-Based Fertilizer Recommendations"
     },
     {
      "section": "Soil Amendment Recommendations"
     },
     {
-     "section": "Fertilizer Source Selection"
+     "section": "Selection of Appropriate Fertilizer Sources"
     },
     {
-     "section": "Integrated Nutrient Management (INM)"
+     "section": "Integrated Nutrient Management (INM) Practices"
     },
     {
-     "section": "Special Soil Conditions and Further Recommendations"
+     "section": "Special Soil Conditions and Additional Recommendations"
     },
     {
      "section": "Precautions and Limitations"
@@ -5512,7 +5518,7 @@
      "section": "Biological managements of the weeds, if applicable"
     },
     {
-     "section": "Chemical management of the weed on reaching ETL"
+     "section": "Chemical management of the weed"
     },
     {
      "section": "Monitoring of weed control effectiveness and regrowth after treatment"
@@ -6777,31 +6783,37 @@
      "section": "Introduction"
     },
     {
-     "section": "Essential Farm Infrastructure (Farm Roads, Storage Sheds, Threshing Floors, Farm Ponds)"
+     "section": "2. Identify the need (infrastructure, fencing or protection structure) and the farm situation"
     },
     {
-     "section": "Types and Selection of Farm Fencing (Live Fence, Barbed Wire, Chain Link, Solar Fence)"
+     "section": "3. Essential farm infrastructure (farm roads, storage sheds, threshing floors, farm ponds)"
     },
     {
-     "section": "Protection from Wild Animals and Birds"
+     "section": "4. Types and selection of farm fencing (live fence, barbed wire, chain link, solar fence)"
     },
     {
-     "section": "Crop Protection Structures (Shade Nets, Insect-Proof Nets, Bird Nets, Polyhouses)"
+     "section": "5. Protection from wild animals and birds"
     },
     {
-     "section": "Weather Protection Measures (Windbreaks, Hail Nets, Frost Protection)"
+     "section": "6. Crop protection structures (shade nets, insect-proof nets, bird nets)"
     },
     {
-     "section": "Installation, Maintenance and Durability of Structures"
+     "section": "7. Weather protection measures (windbreaks, hail nets, frost protection)"
     },
     {
-     "section": "Government Schemes and Subsidies"
+     "section": "8. Installation, maintenance and durability"
     },
     {
-     "section": "Safety Precautions"
+     "section": "9. Cost and government schemes / subsidies"
     },
     {
-     "section": "Conclusion"
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Safety precautions"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -6817,37 +6829,43 @@
      "section": "Introduction"
     },
     {
-     "section": "Types of Protected Structures (Polyhouse, Shade Net House, Insect-Proof Net House, Low Tunnels, Walk-in Tunnels)"
+     "section": "2. Identify the farmer's purpose, crop and location (site suitability)"
     },
     {
-     "section": "Site Selection, Design and Construction of Structures"
+     "section": "3. Types of protected structures (polyhouse, shade-net house, insect-proof net house, low and walk-in tunnels)"
     },
     {
-     "section": "Covering Materials and Their Selection"
+     "section": "4. Site selection, design and construction"
     },
     {
-     "section": "Microclimate Monitoring & Regulation Systems Inside Protected Structures(Ventilation, Fogging, Cooling Pads, Heating)"
+     "section": "5. Covering materials and their selection"
     },
     {
-     "section": "Crops Suitable for Protected Cultivation"
+     "section": "6. Microclimate management inside the structure (ventilation, fogging, cooling pads, heating)"
     },
     {
-     "section": "Irrigation, Fertigation and Growing Media Management"
+     "section": "7. Crops suitable for protected cultivation"
     },
     {
-     "section": "Pest, Disease and Hygiene Management Inside Structures"
+     "section": "8. Irrigation, fertigation and growing media"
     },
     {
-     "section": "Harvesting and Post-Harvest Handling of Protected Crops"
+     "section": "9. Pest, disease and hygiene management inside the structure (cultural → biological → chemical at threshold)"
     },
     {
-     "section": "Government Schemes and Subsidies"
+     "section": "10. Harvesting and post-harvest handling"
     },
     {
-     "section": "Safety Precautions"
+     "section": "11. Cost, government schemes and subsidies"
     },
     {
-     "section": "Conclusion"
+     "section": "12. Confirm current details locally"
+    },
+    {
+     "section": "13. Safety precautions"
+    },
+    {
+     "section": "14. Conclusion"
     }
    ],
    "rules": [],
@@ -6860,37 +6878,37 @@
    "sub_category": "10. Machinery Rental, Hiring and Local Availability",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer: where to hire the machine)"
     },
     {
-     "section": "Understand the farmer's machinery and equipment requirements."
+     "section": "2. Understand the operation, crop, farm size and timing needed"
     },
     {
-     "section": "Identify suitable machinery based on crop, farm size, and operation."
+     "section": "3. Suitable machine for the operation"
     },
     {
-     "section": "Identify available rental sources (Custom Hiring Centres, FPOs, cooperatives, PACS, and private providers)."
+     "section": "4. Rental sources (Custom Hiring Centres, FPOs, cooperatives, PACS, private providers)"
     },
     {
-     "section": "Check local machinery availability and service coverage."
+     "section": "5. Local availability and booking in time for peak season"
     },
     {
-     "section": "Provide rental charges, booking procedures, and operating conditions."
+     "section": "6. Rental charges and terms (per hour / per acre, operator, fuel, transport) - as source gives"
     },
     {
-     "section": "Explain eligibility for subsidized machinery hiring, wherever applicable."
+     "section": "7. Subsidised hiring, wherever applicable"
     },
     {
-     "section": "Provide booking details, operator availability, and transportation arrangements."
+     "section": "8. Verified contact details (only from source)"
     },
     {
-     "section": "Share verified contact details and precautions while hiring machinery."
+     "section": "9. Precautions while hiring (machine condition, written rate, operator skill)"
     },
     {
-     "section": "Provide official sources and conclude with practical hiring guidance."
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -6903,34 +6921,37 @@
    "sub_category": "11. Custom Hiring Centres, Cooperatives and Community Machinery Services",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Understand the farmer's machinery and equipment requirements."
+     "section": "2. Understand the machinery need and location"
     },
     {
-     "section": "Identify relevant Custom Hiring Centres (CHCs), cooperatives, FPOs, and community machinery services."
+     "section": "3. Relevant Custom Hiring Centres, cooperatives, FPOs and community machinery services"
     },
     {
-     "section": "Check local availability and machinery types offered."
+     "section": "4. Machinery available and service coverage"
     },
     {
-     "section": "Explain eligibility and membership requirements, wherever applicable."
+     "section": "5. Eligibility or membership requirements, wherever applicable"
     },
     {
-     "section": "Provide rental charges, service fees, and applicable subsidies."
+     "section": "6. Rental charges, service fees and subsidy on hiring"
     },
     {
-     "section": "Explain booking procedures, operating hours, and equipment delivery arrangements."
+     "section": "7. Booking procedure, operating hours and delivery"
     },
     {
-     "section": "Provide verified contact details, location, and responsible authorities."
+     "section": "8. Verified contact details and responsible authority (only from source)"
     },
     {
-     "section": "Explain precautions, service conditions, and procedures for addressing complaints."
+     "section": "9. Service conditions and how to complain"
     },
     {
-     "section": "Conclusion"
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -6943,40 +6964,37 @@
    "sub_category": "12. Machinery Affordability and Smallholder Access",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: lowest-cost way to get the machine)"
     },
     {
-     "section": "Challenges in Machinery Affordability and Smallholder Access (High initial investment, small landholdings, low purchasing capacity, seasonal machinery demand, maintenance costs and limited access to credit.)"
+     "section": "2. Challenges for small farmers (high cost, small holdings, seasonal use, maintenance, credit)"
     },
     {
-     "section": "Major Government Schemes and Financial Assistance (Sub-Mission on Agricultural Mechanization (SMAM), state farm mechanisation schemes and other applicable subsidy programmes.)"
+     "section": "3. Low-cost access first: Custom Hiring Centres and farm machinery banks"
     },
     {
-     "section": "Subsidies and Financial Support for Machinery Purchase (Individual machinery subsidies, category-wise assistance, support for small and marginal farmers, women farmers and SC/ST beneficiaries, wherever applicable.)"
+     "section": "4. Group access through FPOs, SHGs and cooperatives"
     },
     {
-     "section": "Custom Hiring Centres (CHCs) and Farm Machinery Banks"
+     "section": "5. Rental and pay-per-use models (hourly, daily, per acre)"
     },
     {
-     "section": "FPOs, SHGs and Cooperative-based Machinery Access (Collective machinery ownership, group hiring, shared equipment facilities and community-based mechanisation.)"
+     "section": "6. Small-scale and appropriate machinery (power weeders, mini tillers, seed drills, portable sprayers)"
     },
     {
-     "section": "Rental Services and Pay-per-use Mechanisation Models (Hourly, daily and acre-based rental services; tractor hiring, equipment rental and service-provider models.)"
+     "section": "7. Government schemes and subsidies (SMAM, state schemes; category-wise support for small/marginal, women, SC/ST)"
     },
     {
-     "section": "Credit Facilities and Financial Linkages"
+     "section": "8. Credit facilities (KCC, term loans) - route details to Credit domain"
     },
     {
-     "section": "Access to Small-scale and Appropriate Farm Machinery (Power weeders, mini tillers, small tractors, seed drills, portable sprayers and crop-specific lightweight implements.)"
+     "section": "9. Application and registration procedure"
     },
     {
-     "section": "Application, Registration and Machinery-hiring Procedure"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Implementing Agencies and Institutional Support"
-    },
-    {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -6989,25 +7007,28 @@
    "sub_category": "13. Labour Availability, Labour Costs and Mechanization Response",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer: which operations to mechanise first)"
     },
     {
-     "section": "Assess local agricultural labour availability and seasonal demand."
+     "section": "2. Local labour availability and seasonal shortage"
     },
     {
-     "section": "Identify prevailing labour wages and operation-wise labour costs."
+     "section": "3. Prevailing wages and operation-wise labour cost (as source gives)"
     },
     {
-     "section": "Analyse labour shortages and their impact on farming operations."
+     "section": "4. Impact of labour shortage on timely operations"
     },
     {
-     "section": "Identify suitable mechanization options to reduce labour dependency."
+     "section": "5. Suitable machines to reduce labour for each operation"
     },
     {
-     "section": "Compare labour costs with machinery rental and operational costs."
+     "section": "6. Cost comparison: labour vs machine hire vs ownership"
     },
     {
-     "section": "Conclusion:"
+     "section": "7. Access route (custom hiring, group purchase, subsidy)"
+    },
+    {
+     "section": "8. Conclusion"
     }
    ],
    "rules": [],
@@ -7020,31 +7041,37 @@
    "sub_category": "D14.  Machinery Subsidies, Government Schemes and Entitlements",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: scheme and subsidy available)"
     },
     {
-     "section": "Central and state government schemes for agricultural machinery"
+     "section": "2. Central and state schemes for farm machinery"
     },
     {
-     "section": "Eligibility criteria and beneficiary categories for machinery subsidies"
+     "section": "3. Eligibility and beneficiary categories"
     },
     {
-     "section": "Subsidy rates, financial assistance and subsidies for individual farmers"
+     "section": "4. Subsidy rates and financial assistance (as source gives, with year)"
     },
     {
-     "section": "Machinery covered under the scheme- Crop-specific machinery subsidies (if available)"
+     "section": "5. Machinery covered, including crop-specific machinery"
     },
     {
-     "section": "Subsidies for crop residue management, stubble-handling machinery, post-harvesting machinery"
+     "section": "6. Subsidy for crop residue management and post-harvest machinery"
     },
     {
-     "section": "Application procedures, online registration and required documents"
+     "section": "7. Application procedure, online registration and documents"
     },
     {
-     "section": "Concerned department office: Agriculture department, Horticulture department and Agricultural engineering department"
+     "section": "8. Approval before purchase (buy only after sanction, from approved dealer)"
     },
     {
-     "section": "Conclusion"
+     "section": "9. Office to contact (Agriculture / Horticulture / Agricultural Engineering department)"
+    },
+    {
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -7057,34 +7084,40 @@
    "sub_category": "15. Subsidy Application, Portals and Documentation",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: how and where to apply)"
     },
     {
-     "section": "Major Farm Machinery Subsidy Schemes (SMAM, State Mechanisation Schemes)"
+     "section": "2. Scheme applicable (SMAM, state mechanisation schemes)"
     },
     {
-     "section": "Eligible Farm Tools, Machinery and Subsidy Rates"
+     "section": "3. Eligible machinery and subsidy rate (as source gives)"
     },
     {
-     "section": "Online Portals and Mobile Apps for Subsidy Application"
+     "section": "4. Official portal / app for application"
     },
     {
-     "section": "Required Documents for Application"
+     "section": "5. Documents required"
     },
     {
-     "section": "Step-wise Application Procedure"
+     "section": "6. Step-by-step application procedure"
     },
     {
-     "section": "Selection of Approved Machinery and Authorised Dealers"
+     "section": "7. Approved machinery and authorised dealers"
     },
     {
-     "section": "Verification, Approval and Payment of Subsidy"
+     "section": "8. Verification, approval and subsidy payment (approval before purchase)"
     },
     {
-     "section": "Offices to Contact for Queries and Information (Agricultural Engineering Department, Block Agriculture Office, KVK)"
+     "section": "9. Tracking the application status"
     },
     {
-     "section": "Conclusion"
+     "section": "10. Offices to contact (Agricultural Engineering department, Block Agriculture Office, KVK)"
+    },
+    {
+     "section": "11. Confirm current details locally"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -7097,34 +7130,37 @@
    "sub_category": "16. Mechanization Economics, Innovation and Technology Adoption",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Understand the farmer's mechanization needs and farming practices."
+     "section": "2. Understand the mechanisation need and farming practice"
     },
     {
-     "section": "Identify suitable machinery and modern technologies for the farming operation."
+     "section": "3. Suitable machinery and technology for the operation"
     },
     {
-     "section": "Assess machinery costs, affordability, and investment requirements."
+     "section": "4. Cost and investment needed"
     },
     {
-     "section": "Compare ownership, rental, and Custom Hiring Centre (CHC) options."
+     "section": "5. Ownership vs rental vs Custom Hiring Centre"
     },
     {
-     "section": "Explain cost savings, labour requirements, and expected economic benefits."
+     "section": "6. Expected savings and returns (labour, time, yield)"
     },
     {
-     "section": "Identify government subsidies and financial assistance, wherever applicable."
+     "section": "7. Government subsidy and finance, wherever applicable"
     },
     {
-     "section": "Explain new technologies, innovative equipment, and precision farming solutions."
+     "section": "8. New technologies and precision farming options"
     },
     {
-     "section": "Assess suitability, accessibility, operational challenges, and adoption requirements."
+     "section": "9. Suitability and adoption requirements (farm size, skills, service, spares)"
     },
     {
-     "section": "Conclusion"
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -7137,28 +7173,28 @@
    "sub_category": "17. Cross-domain, Multi-intent and Ambiguous Questions",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (acknowledge; a few details are needed)"
     },
     {
-     "section": "Details needed (crop, landholding size, power source/HP available, soil type, budget, location/state)"
+     "section": "2. Details needed (crop, land size, power source/HP, soil type, budget, location)"
     },
     {
-     "section": "Identifying the core need (machinery selection, subsidy/finance, custom hiring, or overlapping agronomic/repair domain)"
+     "section": "3. Identify each intent and its domain (machinery, subsidy/finance, hiring, agronomy, repair)"
     },
     {
-     "section": "Separating the issues (technical suitability vs. financial/subsidy vs. non-mechanisation crop/soil constraints)"
+     "section": "4. Answer each intent with the matching domain structure"
     },
     {
-     "section": "General guidance and machinery recommendations based on available context"
+     "section": "5. General guidance based on available details"
     },
     {
-     "section": "Subsidy, custom hiring (CHC), and adoption pathways (SMAM, state schemes)"
+     "section": "6. What to do meanwhile"
     },
     {
-     "section": "Action priority and what to do meanwhile"
+     "section": "7. Confirm current details locally"
     },
     {
-     "section": "Confirm current details locally                                 9.Conclusion"
+     "section": "8. Conclusion"
     }
    ],
    "rules": [],
@@ -7906,34 +7942,37 @@
    "sub_category": "3. Market Intelligence for Crop Planning and Demand",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer: crops with good market demand for the farmer's situation)"
     },
     {
-     "section": "Understand the farmer's location, landholding, and crop planning requirements."
+     "section": "2. Farmer's location, land, water and season"
     },
     {
-     "section": "Identify market demand for different crops and agricultural commodities."
+     "section": "3. Market demand for suitable crops"
     },
     {
-     "section": "Analyse current and historical market prices and trends."
+     "section": "4. Current and past price trends (official sources, with dates)"
     },
     {
-     "section": "Assess seasonal demand, supply, and market arrivals."
+     "section": "5. Seasonal arrivals, supply and demand"
     },
     {
-     "section": "Identify high-demand crops and potential market opportunities."
+     "section": "6. Promising crops and market opportunities"
     },
     {
-     "section": "Evaluate consumer preferences, processing requirements, and quality standards."
+     "section": "7. Quality standards and buyer/processor requirements"
     },
     {
-     "section": "Assess production costs, expected returns, and market risks."
+     "section": "8. Production cost, expected returns and market risk"
     },
     {
-     "section": "Provide reliable market intelligence sources and suitable crop planning recommendations."
+     "section": "9. Reliable market information sources"
     },
     {
-     "section": "Conclusion."
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -8162,40 +8201,43 @@
    "sub_category": "10. Commodity-specific Selling Options and Buyer Linkages",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: best selling options for the produce)"
     },
     {
-     "section": "Identify the Crop and Marketable Produce (Crop name, commodity type, variety, quantity, quality, grade and harvesting season.)"
+     "section": "2. Identify the produce (crop, variety, quantity, grade, harvest season)"
     },
     {
-     "section": "Identify Government-recognised Marketing Channels (APMCs, regulated markets, government agricultural markets, Uzhavar Sandhai, cooperative marketing societies and other state-approved marketing channels.)"
+     "section": "3. Government-recognised channels (APMC/regulated mandis, cooperative societies, state-approved markets)"
     },
     {
-     "section": "Explain Commodity-specific Selling Options (Farm-gate sales, mandi sales, direct consumer sales, FPO-based marketing, contract farming, processors and institutional buyers.)"
+     "section": "4. Commodity-specific selling options (mandi, farm-gate, direct, FPO, contract, processors, institutional buyers)"
     },
     {
-     "section": "Explain Farmer Producer Organisation (FPO) and Collective Marketing Support"
+     "section": "5. FPO and collective marketing"
     },
     {
-     "section": "Provide Government-supported Digital Marketing Platforms (e-NAM, Agmarknet and state agricultural marketing portals; farmer registration, commodity listing, online price information and trading procedures.)"
+     "section": "6. Digital platforms (e-NAM, Agmarknet, state portals) - registration and use"
     },
     {
-     "section": "Explain Government-prescribed Quality Standards, Grading and Packaging Requirements"
+     "section": "7. Quality standards, grading and packaging"
     },
     {
-     "section": "Mention Market Price Discovery and Negotiation Mechanisms (Prevailing mandi prices, market arrivals, price comparison, buyer quotations, quality-based pricing and transportation costs.)"
+     "section": "8. Price discovery and comparing offers (prices, arrivals, transport cost)"
     },
     {
-     "section": "Explain Government Market Registration and Selling Procedures (Farmer registration, market entry, produce arrival, weighing, quality assessment, auction or e-trading, sale confirmation and payment procedures.)"
+     "section": "9. Registration and selling procedure (entry, weighment, quality check, auction/e-trade, payment)"
     },
     {
-     "section": "Identify Government Marketing Support Schemes and Institutional Agencies (Agricultural Marketing Infrastructure (AMI), e-NAM, SFAC, NAFED, State Agricultural Marketing Boards, APMCs, cooperative marketing institutions and APEDA, wherever applicable.)"
+     "section": "10. Support schemes and agencies, wherever applicable"
     },
     {
-     "section": "Provide Official Market Information, Procurement and Contact Sources (Official e-NAM portal, Agmarknet, state APMC directories, government procurement centre details, FPO directories and designated department contact information.)"
+     "section": "11. Official market information and verified contacts"
     },
     {
-     "section": "Conclusion"
+     "section": "12. Confirm current details locally"
+    },
+    {
+     "section": "13. Conclusion"
     }
    ],
    "rules": [],
@@ -8208,19 +8250,28 @@
    "sub_category": "11. Direct Marketing, Digital Platforms and Price Discovery",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Information related to the direct marketing platforms and Digital platforms"
+     "section": "2. Direct marketing options (farmers' markets, roadside, consumers, institutional buyers)"
     },
     {
-     "section": "Information related to the price on different direct marketing platforms and digital platforms."
+     "section": "3. Digital platforms (e-NAM and others) - registration and use"
     },
     {
-     "section": "Recommendation related to the best suitable option for the marketing of produce"
+     "section": "4. Price discovery and comparison across options (official sources, with dates)"
     },
     {
-     "section": "Conclusion"
+     "section": "5. Costs, payment security and precautions"
+    },
+    {
+     "section": "6. Best option for the farmer's produce and quantity"
+    },
+    {
+     "section": "7. Confirm current details locally"
+    },
+    {
+     "section": "8. Conclusion"
     }
    ],
    "rules": [],
@@ -8233,28 +8284,31 @@
    "sub_category": "12. Alternative, Diversified and Organic Produce Markets",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Identify alternative markets for diversified and organic agricultural produce."
+     "section": "2. Alternative markets for diversified and organic produce"
     },
     {
-     "section": "Assess market demand and consumer preferences."
+     "section": "3. Market demand and consumer preference"
     },
     {
-     "section": "Identify suitable crops and value-added product opportunities."
+     "section": "4. Suitable crops and value-added products"
     },
     {
-     "section": "Explain organic certification and quality requirements, wherever applicable."
+     "section": "5. Organic certification and quality requirements, wherever applicable"
     },
     {
-     "section": "Identify marketing channels, including FPOs, direct sales, retail outlets, and online platforms."
+     "section": "6. Marketing channels (FPOs, direct sales, retail, online)"
     },
     {
-     "section": "Assess market prices, profitability, and potential marketing challenges."
+     "section": "7. Prices, profitability and risks"
     },
     {
-     "section": "Conclusion"
+     "section": "8. Confirm current details locally"
+    },
+    {
+     "section": "9. Conclusion"
     }
    ],
    "rules": [],
@@ -8267,46 +8321,46 @@
    "sub_category": "13. FPOs, Cooperatives and Collective Marketing",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Role and Benefits of Farmer Groups in Marketing"
+     "section": "2. Role and benefits of farmer groups in marketing"
     },
     {
-     "section": "Formation and Registration of FPOs and Cooperatives"
+     "section": "3. Forming and registering an FPO or cooperative"
     },
     {
-     "section": "Membership, Share Capital and Management of Farmer Groups"
+     "section": "4. Membership, share capital and management"
     },
     {
-     "section": "Pooling, Grading and Value Addition of Produce"
+     "section": "5. Pooling, grading and value addition"
     },
     {
-     "section": "Collective Marketing Models"
+     "section": "6. Collective marketing models and buyer linkages (processors, exporters, e-NAM)"
     },
     {
-     "section": "Shared Storage, Transport and Logistics for Group Marketing"
+     "section": "7. Shared storage, transport and logistics"
     },
     {
-     "section": "Bulk Selling and Better Price Negotiation Through Farmer Groups"
+     "section": "8. Bulk selling and price negotiation"
     },
     {
-     "section": "Linking Farmer Groups with Buyers, Processors, Exporters and e-NAM"
+     "section": "9. Transparent payment sharing and record keeping"
     },
     {
-     "section": "Transparent Payment Sharing and Record Keeping for Members"
+     "section": "10. Government schemes and support for FPOs"
     },
     {
-     "section": "Government Schemes and Financial Support for FPOs and Cooperatives"
+     "section": "11. Confirm current details locally"
     },
     {
-     "section": "Offices to Contact for Queries and Information"
+     "section": "12. Offices to contact (verified only)"
     },
     {
-     "section": "Precautions and Common Challenges in Group Marketing"
+     "section": "13. Precautions and common challenges"
     },
     {
-     "section": "Conclusion"
+     "section": "14. Conclusion"
     }
    ],
    "rules": [],
@@ -8408,34 +8462,37 @@
    "sub_category": "E16. Mandi Charges, Weighment and Marketing Transaction Costs",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Identify the relevant mandi and applicable market regulations."
+     "section": "2. Identify the mandi and applicable market rules"
     },
     {
-     "section": "Explain mandi fees, market charges, and applicable taxes."
+     "section": "3. Mandi fees, charges and taxes (as source gives)"
     },
     {
-     "section": "Identify permissible deductions and service charges."
+     "section": "4. Permissible deductions and service charges"
     },
     {
-     "section": "Explain weighing procedures and standard weighment practices."
+     "section": "5. Weighing procedure and standard practices"
     },
     {
-     "section": "Describe grading, handling, loading, unloading, and transportation costs."
+     "section": "6. Handling, loading, unloading and transport costs"
     },
     {
-     "section": "Identify common cases of overcharging, incorrect weighing, and unauthorized deductions."
+     "section": "7. Overcharging, wrong weighing and unauthorised deductions - how to spot them"
     },
     {
-     "section": "Explain payment procedures and transaction documentation."
+     "section": "8. Payment procedure and documents (sale slip, J-form, receipt)"
     },
     {
-     "section": "Provide complaint mechanisms and official authorities for resolving disputes."
+     "section": "9. Where to complain (market committee / official authority)"
     },
     {
-     "section": "Conclusion."
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -8448,37 +8505,40 @@
    "sub_category": "E17. Produce Quality, Grading, Certification and Traceability",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Importance of Produce Quality for Better Market Price"
+     "section": "2. Why quality matters for price"
     },
     {
-     "section": "Quality Parameters of Farm Produce (Size, Colour, Moisture, Damage, Freshness)"
+     "section": "3. Quality parameters (size, colour, moisture, damage, freshness)"
     },
     {
-     "section": "Grading and Sorting of Produce at Farm and Market Level"
+     "section": "4. Grading and sorting at farm and market"
     },
     {
-     "section": "AGMARK Grading and Quality Standards"
+     "section": "5. AGMARK grading and standards"
     },
     {
-     "section": "Quality Certifications (Organic, FSSAI, Export Certification)"
+     "section": "6. Certifications (organic, FSSAI, export) - wherever applicable"
     },
     {
-     "section": "Assaying and Quality Testing Facilities in Markets and e-NAM"
+     "section": "7. Assaying and quality testing in markets and e-NAM"
     },
     {
-     "section": "Traceability Systems (Batch Labelling, QR Codes, Farm Records)"
+     "section": "8. Traceability (batch labels, QR codes, farm records)"
     },
     {
-     "section": "Government Support and Schemes for Grading and Certification"
+     "section": "9. Government support for grading and certification"
     },
     {
-     "section": "Officers to Contact for Queries and Information"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Offices to contact (verified only)"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -8491,37 +8551,31 @@
    "sub_category": "18. Agricultural Input Prices, Affordability and Price Transparency",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Identification of Produce Quality Parameters (Size, Color, Moisture, Purity and Damage Limits)"
+     "section": "2. Current input prices (MRP, subsidised rates) - official sources, with dates"
     },
     {
-     "section": "Post-Harvest Cleaning, Sorting and Standard Grading Practices"
+     "section": "3. Price transparency: MRP, printed price, bill and PoS receipt"
     },
     {
-     "section": "AGMARK, FSSAI and National Quality Standards for Agricultural Produce"
+     "section": "4. Why prices vary or rise (supply, season, dealer margins)"
     },
     {
-     "section": "Organic, Good Agricultural Practices (GAP) and Geographical Indication (GI) Certifications"
+     "section": "5. Affordable buying options (cooperatives, PACS, FPOs, government outlets, bulk buying)"
     },
     {
-     "section": "Step-by-Step Certification Application, Inspection and Audit Process"
+     "section": "6. Subsidies on inputs, wherever applicable"
     },
     {
-     "section": "Packaging, Labeling and Shelf-Life Management Standards"
+     "section": "7. Overcharging or forced tagging - how to complain"
     },
     {
-     "section": "Farm-to-Market Traceability Systems (Batch Coding, QR Codes and Digital Records)"
+     "section": "8. Confirm current details locally"
     },
     {
-     "section": "Role of FPOs, Custom Hiring Centres and Testing Laboratories in Quality Assurance"
-    },
-    {
-     "section": "Precautions Against Adulteration, Rejection and Common Compliance Mistakes"
-    },
-    {
-     "section": "Conclusion"
+     "section": "9. Conclusion"
     }
    ],
    "rules": [],
@@ -8534,37 +8588,37 @@
    "sub_category": "19. Genuine Input Sourcing and Quality Verification",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Risks and Losses Caused by Spurious, Substandard and Expired Agricultural Inputs"
+     "section": "2. Risks of spurious, substandard and expired inputs"
     },
     {
-     "section": "Authorized Input Sourcing Channels (Government Outlets, Cooperatives, FPOs and Licensed Dealers)"
+     "section": "3. Authorised sources (government outlets, cooperatives, FPOs, licensed dealers)"
     },
     {
-     "section": "Identifying Genuine Seeds (Certification Tags, Lot Numbers, Germination and Purity Standards)"
+     "section": "4. Genuine seed (certification tag, lot number, germination and purity)"
     },
     {
-     "section": "Verifying Genuine Fertilizers (Bag Markings, Nutrient Grades, Batch Details and PoS Billing)"
+     "section": "5. Genuine fertilizer (bag markings, grade, batch, PoS bill)"
     },
     {
-     "section": "Checking Authentic Pesticides and Bio-Inputs (CIB&RC Registration, Holograms, Batch Codes and Expiry Dates)"
+     "section": "6. Genuine pesticides and bio-inputs (registration number, batch, expiry, holograms)"
     },
     {
-     "section": "Mandatory Purchase Documentation and GST Invoice Verification"
+     "section": "7. Bill and purchase documents to keep"
     },
     {
-     "section": "On-Farm Rapid Quality Checks and Sample Testing at Authorized Laboratories"
+     "section": "8. Simple checks and sample testing at authorised labs"
     },
     {
-     "section": "Reporting Spurious Inputs, Sample Seizure Procedure and Legal Remedies for Farmers"
+     "section": "9. Reporting spurious inputs and legal remedy"
     },
     {
-     "section": "Precautions Against Loose Sales, Unlicensed Sellers and Misleading Claims"
+     "section": "10. Precautions (no loose sales, unlicensed sellers, misleading claims)"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -8577,37 +8631,37 @@
    "sub_category": "20. Input Supply Chains, Market Dependence and Regulatory Grievances",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Structure of Agricultural Input Supply Chains (Manufacturers, Distributors, Wholesalers and Retailers)"
+     "section": "2. How the input supply chain works (manufacturer → distributor → retailer)"
     },
     {
-     "section": "Causes and Risks of Market Dependence, Artificial Shortages and Overpricing"
+     "section": "3. Causes of shortage, overpricing and dependence"
     },
     {
-     "section": "Collective Input Procurement Through FPOs, PACS and Farmer Cooperatives"
+     "section": "4. Collective buying through FPOs, PACS and cooperatives"
     },
     {
-     "section": "Government Price Control, MRP Regulations and Essential Commodities Rules for Seeds, Fertilizers and Pesticides"
+     "section": "5. Price control and MRP rules for seed, fertilizer and pesticides"
     },
     {
-     "section": "Digital Supply Tracking and Transparent Distribution Systems (iFMS, PoS Machines and Seed Traceability Portals)"
+     "section": "6. Transparent distribution systems (PoS machines, digital tracking) - as source gives"
     },
     {
-     "section": "Identifying Regulatory Violations (Black Marketing, Forced Tagging of Unwanted Products and Hoarding)"
+     "section": "7. Identifying violations (black marketing, forced tagging, hoarding)"
     },
     {
-     "section": "Step-by-Step Procedure for Filing Regulatory Complaints and Submitting Input Samples"
+     "section": "8. How to file a complaint and submit samples"
     },
     {
-     "section": "Official Enforcement Authorities, Helplines and Compensation Mechanisms (Agriculture Inspectors, District Collectors and Consumer Forums)"
+     "section": "9. Enforcement authorities and helplines (verified only)"
     },
     {
-     "section": "Precautions Against Hoarding Panic, Unverified Credit Linkage and Informal Dealers"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -8620,37 +8674,31 @@
    "sub_category": "21. Cross-domain, Non-marketing and Ambiguous Questions",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (acknowledge; a few details are needed)"
     },
     {
-     "section": "Identifying Multi-Domain Queries Spanning Production, Finance, Policy and Post-Harvest Management"
+     "section": "2. Details needed (crop, location, quantity, what the farmer wants)"
     },
     {
-     "section": "Separating Non-Marketing Advisory Needs from Commercial Sales and Market Channels"
+     "section": "3. Identify each intent and its domain (production, finance, policy, post-harvest, marketing)"
     },
     {
-     "section": "Clarifying Ambiguous Farmer Queries, Regional Terminology and Local Measurement Units"
+     "section": "4. Answer each intent with the matching domain structure"
     },
     {
-     "section": "Resolving Overlapping Guidelines Across Agronomic, Credit, Insurance and Welfare Domains"
+     "section": "5. Clarify local terms and units"
     },
     {
-     "section": "Addressing Farm Challenges Outside Standard Marketing or Scheme Frameworks"
+     "section": "6. General guidance based on available details"
     },
     {
-     "section": "Step-by-Step Decision Framework for Structuring Unclear or Complex Farm Problems"
+     "section": "7. Where to get integrated advice (KVK, agriculture office, bank, cooperative)"
     },
     {
-     "section": "Where to Seek Integrated Multi-Disciplinary Guidance (KVKs, Agriculture Offices, Banks and Cooperatives)"
+     "section": "8. What to do meanwhile"
     },
     {
-     "section": "Verifying Technical and Institutional Information Before Implementation"
-    },
-    {
-     "section": "Precautions Against Misinformation, Unverified Advice and Conflicting Recommendations"
-    },
-    {
-     "section": "Conclusion"
+     "section": "9. Conclusion"
     }
    ],
    "rules": [],
@@ -8980,37 +9028,40 @@
    "sub_category": "C9. Agricultural Infrastructure, Protected Cultivation and Storage Support",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: scheme and support available)"
     },
     {
-     "section": "Major Agricultural Infrastructure Components (Farm roads, pack houses, collection centres, grading units, warehouses, cold storage and primary processing facilities.)"
+     "section": "2. Infrastructure components (farm roads, pack houses, collection centres, grading units, warehouses, cold storage, processing)"
     },
     {
-     "section": "Protected Cultivation Infrastructure (Naturally ventilated greenhouses, polyhouses, shade-net houses, walk-in tunnels, insect-proof nets and hydroponic systems.)"
+     "section": "3. Protected cultivation infrastructure (polyhouses, shade-net houses, tunnels, insect-proof nets)"
     },
     {
-     "section": "Government Schemes and Financial Assistance"
+     "section": "4. Storage and post-harvest infrastructure (cold storage, ripening chambers, pre-cooling, reefer transport)"
     },
     {
-     "section": "Storage and Post-harvest Infrastructure Support (Cold storage, ripening chambers, pack houses, pre-cooling units, refrigerated transport and scientific warehouses.)"
+     "section": "5. Government schemes and financial assistance"
     },
     {
-     "section": "Eligible Beneficiaries and Project Categories"
+     "section": "6. Eligible beneficiaries and project categories"
     },
     {
-     "section": "Subsidy Pattern, Credit Support and Financial Assistance"
+     "section": "7. Subsidy pattern and credit support (as source gives, with year)"
     },
     {
-     "section": "Project Preparation and Technical Requirements"
+     "section": "8. Project preparation and technical requirements"
     },
     {
-     "section": "Application, Approval and Fund-disbursement Procedure"
+     "section": "9. Application, approval and fund release (approval before construction)"
     },
     {
-     "section": "Implementing Agencies and Institutional Support"
+     "section": "10. Implementing agencies (verified contacts only)"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Confirm current details locally"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -9063,37 +9114,37 @@
    "sub_category": "C11. Crop-specific Incentives and Production-system Schemes",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Major Crop-specific Promotion Programmes (Assistance targeting particular crops, such as millets, pulses, oilseeds, spices or horticultural crops.)"
+     "section": "2. Crop-specific promotion programmes (millets, pulses, oilseeds, spices, horticulture)"
     },
     {
-     "section": "Government Schemes and Departmental Programmes"
+     "section": "3. Production-system support (IFS, intercropping, high-density planting, protected cultivation)"
     },
     {
-     "section": "Production-system-based Support (IFS, intercropping, high-density planting, protected cultivation…)"
+     "section": "4. Input and production incentives (seed, planting material, fertilizer)"
     },
     {
-     "section": "Input and Production Incentives (Quality seeds, planting materials, fertilizers…)"
+     "section": "5. Crop-specific infrastructure and technology support"
     },
     {
-     "section": "Crop-specific Infrastructure and Technology Support"
+     "section": "6. Eligible beneficiaries and selection criteria"
     },
     {
-     "section": "Eligible Beneficiaries and Selection Criteria"
+     "section": "7. Subsidy pattern and financial assistance (as source gives, with year)"
     },
     {
-     "section": "Subsidy Pattern and Financial Assistance"
+     "section": "8. Application and implementation procedure"
     },
     {
-     "section": "Application and Implementation Procedure"
+     "section": "9. Technical guidance and institutional support"
     },
     {
-     "section": "Technical Guidance and Institutional Support"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -9106,37 +9157,40 @@
    "sub_category": "C12. Direct Income Support, Farmer Cards and Related Entitlements",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Major Direct Income-support Schemes (PM-KISAN, state-specific farmer income-support programmes…)"
+     "section": "2. Direct income-support schemes (PM-KISAN, state schemes)"
     },
     {
-     "section": "Farmer Identification and Registration Systems (Farmer ID, AgriStack, state farmer databases, land-record integration and digital farmer registration.)"
+     "section": "3. Eligibility and beneficiary categories"
     },
     {
-     "section": "Farmer Cards and Institutional Entitlements (Kisan Credit Card (KCC), Farmer ID, soil health cards and other relevant farmer identification or service-access cards.)"
+     "section": "4. Financial benefit and instalments (as source gives)"
     },
     {
-     "section": "Eligibility Conditions and Beneficiary Categories"
+     "section": "5. Farmer registration and identification (Farmer ID, AgriStack, land-record linkage)"
     },
     {
-     "section": "Financial Benefits and Assistance Components"
+     "section": "6. Farmer cards and entitlements (KCC, Soil Health Card)"
     },
     {
-     "section": "Required Documents and Registration Procedure"
+     "section": "7. Documents and registration procedure"
     },
     {
-     "section": "Application, Verification and Benefit-transfer Process (Online/offline registration, field verification, beneficiary approval, DBT and payment tracking.)"
+     "section": "8. Verification, approval and DBT payment; status tracking (e-KYC, Aadhaar-bank seeding)"
     },
     {
-     "section": "Grievance Redressal and Correction Mechanism"
+     "section": "9. Grievance and correction"
     },
     {
-     "section": "Implementing Agencies and Institutional Support"
+     "section": "10. Implementing agencies (verified contacts only)"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Confirm current details locally"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -9229,34 +9283,37 @@
    "sub_category": "D15. Required Documents, Verification and Application Prerequisites",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: documents needed for the scheme)"
     },
     {
-     "section": "Essential farmer identification documents"
+     "section": "2. Identity documents (Aadhaar, photo)"
     },
     {
-     "section": "Land ownership records"
+     "section": "3. Land ownership / tenancy records"
     },
     {
-     "section": "Bank account details"
+     "section": "4. Bank account details (Aadhaar-seeded)"
     },
     {
-     "section": "Crop-specific documents, sowing records"
+     "section": "5. Crop and sowing records, wherever required"
     },
     {
-     "section": "Category-specific certificates (SC/ ST, small and marginal farmer etc.)"
+     "section": "6. Category certificates (SC/ST, small and marginal farmer)"
     },
     {
-     "section": "Any other relevant documents for the scheme"
+     "section": "7. Farmer registration ID"
     },
     {
-     "section": "Farmer registration ID"
+     "section": "8. Other scheme-specific documents"
     },
     {
-     "section": "Application procedure"
+     "section": "9. Verification and application procedure"
     },
     {
-     "section": "Conclusion"
+     "section": "10. Confirm current details locally"
+    },
+    {
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -9309,37 +9366,40 @@
    "sub_category": "17. Benefit Release, Non-receipt and Payment Delays",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: most likely reason and first step)"
     },
     {
-     "section": "Stages of Benefit Approval and Payment Release Workflow"
+     "section": "2. How benefit approval and payment release work"
     },
     {
-     "section": "Direct Benefit Transfer and Aadhaar-Seeded Bank Account Verification"
+     "section": "3. DBT and Aadhaar-seeded bank account check"
     },
     {
-     "section": "Standard Payment Timelines Across Schemes and Insurance Claims"
+     "section": "4. Payment timelines (as source gives)"
     },
     {
-     "section": "Common Causes of Benefit Non-Receipt and Payment Delays"
+     "section": "5. Common reasons for non-receipt or delay"
     },
     {
-     "section": "How to Check Payment Status and Transaction Failure Reasons"
+     "section": "6. How to check payment status and failure reason"
     },
     {
-     "section": "Step-by-Step Resolution for Bank, Aadhaar, IFSC and Land Record Mismatches"
+     "section": "7. Fixing bank, Aadhaar, IFSC and land-record mismatches"
     },
     {
-     "section": "Re-Initiation of Failed Transactions and Pending Installment Claims"
+     "section": "8. Re-initiating failed or pending instalments"
     },
     {
-     "section": "Official Helplines, Portals and Grievance Redressal Channels"
+     "section": "9. Helplines, portals and grievance channels (verified only)"
     },
     {
-     "section": "Precautions and Best Practices to Prevent Future Payment Delays"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Precautions to avoid future delays"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -9352,37 +9412,37 @@
    "sub_category": "18. Scheme Implementation, Administrative Barriers and Last-mile Access",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Institutional Structure of Agricultural Scheme Implementation"
+     "section": "2. How scheme implementation works (state → district → block → village)"
     },
     {
-     "section": "Common Administrative and Technical Barriers Faced by Farmers"
+     "section": "3. Common administrative and technical barriers"
     },
     {
-     "section": "Land Record, Tenancy and Sharecropper Documentation Challenges"
+     "section": "4. Land record, tenancy and sharecropper issues"
     },
     {
-     "section": "Digital Divide, Connectivity Issues and Portal Navigation Hurdles"
+     "section": "5. Digital access and portal problems"
     },
     {
-     "section": "Last-Mile Delivery Channels at Village and Panchayat Levels"
+     "section": "6. Last-mile help (CSCs, Bank Mitras, KVKs, FPOs, panchayat)"
     },
     {
-     "section": "Role of Common Service Centres, Bank Mitras, KVKs and FPOs in Bridging Access Gaps"
+     "section": "7. Offline options and assisted enrolment camps"
     },
     {
-     "section": "Step-by-Step Escalation Process for Administrative Delays and Local Bottlenecks"
+     "section": "8. Escalation for delays"
     },
     {
-     "section": "Simplification Measures, Offline Alternatives and Assisted Enrollment Camps"
+     "section": "9. Farmer rights and precautions"
     },
     {
-     "section": "Farmer Rights, Precautions and Best Practices for Smooth Scheme Access"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -9395,37 +9455,37 @@
    "sub_category": "19. Complaints, Grievance Redressal and Accountability",
    "sections": [
     {
-     "section": "Introduction."
+     "section": "Introduction (acknowledge the concern; direct next step)"
     },
     {
-     "section": "Understand the farmer's complaint or grievance and identify the nature of the issue."
+     "section": "2. Understand and categorise the grievance (delay, rejection, payment, selection, corruption, service)"
     },
     {
-     "section": "Categorize the grievance (subsidy delay, application rejection, payment issues, beneficiary selection, corruption, service deficiency, etc.)."
+     "section": "3. Identify the scheme and the implementing department"
     },
     {
-     "section": "Identify the concerned government scheme, department, or implementing agency."
+     "section": "4. Check application status and beneficiary details"
     },
     {
-     "section": "Verify the application status, beneficiary details, and supporting documents, wherever applicable."
+     "section": "5. Responsible authority / grievance officer"
     },
     {
-     "section": "Identify the responsible authority, grievance redressal officer, or nodal agency."
+     "section": "6. How to register the complaint (portal, helpline, office) - verified contacts only"
     },
     {
-     "section": "Explain the official grievance registration mechanism and provide the relevant portal, helpline, email, or office contact details."
+     "section": "7. Documents and evidence needed"
     },
     {
-     "section": "Specify the documents and evidence required and explain the online/offline complaint submission procedure."
+     "section": "8. Acknowledgement, tracking, timeline and escalation / appeal"
     },
     {
-     "section": "Explain the complaint acknowledgement, reference number, tracking process, resolution timeline, and escalation or appeal mechanism, wherever applicable."
+     "section": "9. Precautions (no unofficial payments or agents)"
     },
     {
-     "section": "Mention relevant government guidelines, accountability provisions, precautions against fraudulent agents or unofficial payments, follow-up procedures, and verified official sources. Conclude with appropriate guidance for grievance resolution."
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Conclusion"
     }
    ],
    "rules": [],
@@ -9524,28 +9584,31 @@
    "sub_category": "22. Cross-domain, Non-scheme and Ambiguous Questions",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (acknowledge; a few details are needed)"
     },
     {
-     "section": "Identification of query, including government schemes, subsidies, agricultural procurement, crop production, input availability, institutional services, financial assistance and general agricultural information"
+     "section": "2. Details needed (scheme or service, crop, location, farmer category)"
     },
     {
-     "section": "Assessment of farmer eligibility, geographical applicability, crop-specific requirements and other conditions relevant to the requested agricultural service or support"
+     "section": "3. Identify each intent and its domain"
     },
     {
-     "section": "Identification of relevant government departments, agricultural institutions, research centres and other stakeholders responsible for addressing the query"
+     "section": "4. Answer each intent with the matching domain structure"
     },
     {
-     "section": "Detailed procedures for accessing agricultural services: application processes, required documents, registration, contact details and relevant authorities"
+     "section": "5. Eligibility and location-specific applicability"
     },
     {
-     "section": "Crop-specific, location-specific and season-specific agricultural recommendations"
+     "section": "6. Responsible department or institution (verified contacts only)"
     },
     {
-     "section": "Precaution"
+     "section": "7. General guidance based on available details"
     },
     {
-     "section": "Conclusion"
+     "section": "8. Confirm current details locally"
+    },
+    {
+     "section": "9. Conclusion"
     }
    ],
    "rules": [],
@@ -9711,9 +9774,6 @@
      "section": "KCC Renewal, Annual Review and Limit Enhancement"
     },
     {
-     "section": "Offices to Contact for Queries and Information"
-    },
-    {
      "section": "Precautions"
     },
     {
@@ -9730,31 +9790,34 @@
    "sub_category": "A 05. Loan Amount, Credit Limits, Interest and Repayment Terms",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Overview of available agricultural loan schemes and other government-supported credit facilities"
+     "section": "2. Loan options (KCC, crop loan, term loan) and lenders"
     },
     {
-     "section": "Loan amounts, credit limits and scale of finance"
+     "section": "3. Loan amount, credit limit and scale of finance"
     },
     {
-     "section": "Interest rates, government interest subvention, prompt repayment incentives"
+     "section": "4. Interest rate, interest subvention and prompt-repayment benefit (as source gives, with year)"
     },
     {
-     "section": "Loan repayment periods, repayment schedules, instalment structures, renewal facilities"
+     "section": "5. Repayment period, schedule and renewal"
     },
     {
-     "section": "Eligibility criteria for accessing agricultural loans"
+     "section": "6. Eligibility"
     },
     {
-     "section": "Application procedures, required documents"
+     "section": "7. Application procedure and documents"
     },
     {
-     "section": "Precautions"
+     "section": "8. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "9. Precautions"
+    },
+    {
+     "section": "10. Conclusion"
     }
    ],
    "rules": [],
@@ -9767,31 +9830,28 @@
    "sub_category": "A 06. Creditworthiness, Farm Records and Loan-access Barriers",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Concept and Importance of Creditworthiness"
+     "section": "2. What creditworthiness means"
     },
     {
-     "section": "Factors Determining Creditworthiness (Land Ownership, Income, Repayment History, CIBIL Score)"
+     "section": "3. Factors that decide it (land ownership, income, repayment history, credit score)"
     },
     {
-     "section": "Importance of Farm Records for Loan Access"
+     "section": "4. Farm records that help get a loan"
     },
     {
-     "section": "Essential Farm Records to Maintain"
+     "section": "5. Common barriers (no land title, tenant status, poor history, documents)"
     },
     {
-     "section": "Common Barriers to Loan Access (Lack of Land Title, Tenant Status, Poor Credit History, Documentation Problems)"
+     "section": "6. How to improve eligibility (records, repayment, JLG/group loans, tenancy proof)"
     },
     {
-     "section": "Ways to Improve Creditworthiness and Loan Eligibility"
+     "section": "7. Where to get help (bank, Lead Bank office, KVK) - verified contacts only"
     },
     {
-     "section": "Contact for Queries and Information"
-    },
-    {
-     "section": "Conclusion"
+     "section": "8. Conclusion"
     }
    ],
    "rules": [],
@@ -10004,37 +10064,31 @@
    "sub_category": "12. Crop-loss Intimation, Reporting and Damage Documentation",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer: report the loss now, within the time limit)"
     },
     {
-     "section": "Types of Claim Payouts and Partial vs. Full Compensation"
+     "section": "2. Confirm the crop is insured (policy / enrolment record)"
     },
     {
-     "section": "Direct Benefit Transfer (DBT) Payment Process and Verification"
+     "section": "3. Which losses must be reported individually (localised and post-harvest losses)"
     },
     {
-     "section": "Standard Settlement Timelines and Interest Penalty on Delayed Claims"
+     "section": "4. Time limit for reporting (as source gives)"
     },
     {
-     "section": "Common Reasons for Claim Rejection, Short-Payment or Hold"
+     "section": "5. How to report (helpline, app, bank, insurance office, agriculture office)"
     },
     {
-     "section": "How to Check Claim Rejection Reasons and Payment Status Online"
+     "section": "6. Damage documentation (photos, date, area, survey number, sowing record)"
     },
     {
-     "section": "Step-by-Step Procedure for Re-Submission and Document Rectification"
+     "section": "7. What happens next (survey and assessment - route to D13)"
     },
     {
-     "section": "Multi-Tier Grievance Redressal Mechanism (Insurer, District, State and National Committees)"
+     "section": "8. Confirm current details locally"
     },
     {
-     "section": "Official Helplines, Portals and Escalation Contacts (Krishi Rakshak 14447, NCIP and Insurance Ombudsman)"
-    },
-    {
-     "section": "Farmer Rights, Precautions and Best Practices for Smooth Settlement"
-    },
-    {
-     "section": "Conclusion"
+     "section": "9. Conclusion"
     }
    ],
    "rules": [],
@@ -10047,37 +10101,40 @@
    "sub_category": "13. Crop-loss Assessment, Survey and Claim Processing",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Types of Crop-Loss Assessment Methods"
+     "section": "2. Assessment methods (area-based yield vs individual farm survey)"
     },
     {
-     "section": "Crop Cutting Experiments and Technology-Driven Yield Estimation"
+     "section": "3. Crop cutting experiments and technology-based yield estimates"
     },
     {
-     "section": "On-Farm Joint Survey and Inspection Process"
+     "section": "4. Joint field survey and inspection"
     },
     {
-     "section": "Calculation of Indemnity and Claim Amount"
+     "section": "5. How the claim amount is calculated"
     },
     {
-     "section": "Step-by-Step Claim Processing Workflow"
+     "section": "6. Claim processing steps"
     },
     {
-     "section": "Statutory Timelines for Survey and Claim Settlement"
+     "section": "7. Timelines for survey and settlement (as source gives)"
     },
     {
-     "section": "Direct Benefit Transfer and Claim Status Tracking"
+     "section": "8. DBT payment and status tracking"
     },
     {
-     "section": "Common Reasons for Claim Delays, Reductions or Rejections"
+     "section": "9. Common reasons for delay, reduction or rejection"
     },
     {
-     "section": "Farmer Rights and Precautions During Survey"
+     "section": "10. Farmer rights during the survey"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Confirm current details locally"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
@@ -10090,37 +10147,40 @@
    "sub_category": "14. Claim Settlement, Compensation, Rejection and Grievance Resolution",
    "sections": [
     {
-     "section": "Introduction"
+     "section": "Introduction (direct answer)"
     },
     {
-     "section": "Types of Claim Payouts and Partial vs. Full Compensation"
+     "section": "2. Types of payout (partial vs full)"
     },
     {
-     "section": "Direct Benefit Transfer Payment Process and Bank Account Verification"
+     "section": "3. DBT payment and bank account check"
     },
     {
-     "section": "Standard Settlement Timelines and Interest Penalty on Delayed Claims"
+     "section": "4. Settlement timelines and interest on delay (as source gives)"
     },
     {
-     "section": "Common Reasons for Claim Rejection, Short-Payment or Hold"
+     "section": "5. Common reasons for rejection, short payment or hold"
     },
     {
-     "section": "How to Check Claim Rejection Reasons and Payment Status"
+     "section": "6. How to check rejection reason and payment status"
     },
     {
-     "section": "Step-by-Step Procedure for Re-Submission and Document Rectification"
+     "section": "7. Re-submission and document correction"
     },
     {
-     "section": "Multi-Tier Grievance Redressal Mechanism"
+     "section": "8. Grievance levels (insurer, district, state, national)"
     },
     {
-     "section": "Official Helplines, Portals and Escalation Contacts"
+     "section": "9. Helplines and portals (verified only)"
     },
     {
-     "section": "Farmer Rights, Precautions and Best Practices for Smooth Settlement"
+     "section": "10. Confirm current details locally"
     },
     {
-     "section": "Conclusion"
+     "section": "11. Precautions and farmer rights"
+    },
+    {
+     "section": "12. Conclusion"
     }
    ],
    "rules": [],
