@@ -9,7 +9,7 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from . import agent, config, local_names
+from . import agent, answer_sop, config, highlight, local_names, writing
 
 KINDS = ("identification", "damage", "symptom", "cultural", "monitoring", "threshold", "spray", "soil_application",
          "seed_treatment", "biological", "mating_disruption", "rule", "caution", "spray_method", "variety",
@@ -67,11 +67,7 @@ farmer. You do not rewrite the facts; you only choose which ones answer the ques
 
 Return only JSON:
 {"fill": {"<placeholder in the headings, e.g. [Pest]>": "what it stands for in this question"},
- "intro": "1-2 plain sentences that name what is asked and say how the answer is organised; no numbers and no \
-product names",
  "sections": {"<heading exactly as given>": [fact ids in the order a farmer should read them]},
- "leads": {"<heading exactly as given>": "one short sentence saying what the list under it contains, or empty"},
- "conclusion": "2-3 plain sentences restating the answer; no numbers and no product names",
  "drop": {"<fact id>": "why it does not answer this question"}}
 
 Rules:
@@ -93,28 +89,12 @@ recommends it for that pest or disease.
 thuringiensis, Trichogramma, neem) and pheromone mating disruption or traps, which go under biological control. \
 Thresholds and sampling go under the decision point. Field sanitation, crop residue and seed treatment against \
 carry-over go under cultural control. In the chemical section list the products first, then rules.
-- Each lead sentence only says what the list under it contains; it adds no advice of its own."""
-
-WRITE_SYSTEM = """You write the body of an answer for a farmer from checked facts taken from agricultural \
-books. The facts are grouped under the headings of the answer. Write each heading's facts as a short \
-passage of plain, natural English sentences, the way an expert explains it to a farmer. No numbered or \
-bulleted lists.
-
-Format:
-## <heading exactly as given>
-<one or two short paragraphs>
-
-Rules:
-- Use every fact. Do not add any fact, number, product, place or advice that is not in the facts.
-- Copy every number, unit, product name, formulation code and variety name exactly.
-- Join facts that say the same kind of thing into one sentence: a list of varieties becomes one sentence with \
-the names separated by commas.
-- Say a shared condition once ("Under organic farming, ...") instead of repeating it in every sentence.
-- Fold a condition into the sentence naturally ("In sub-mountain districts, do not sow in October"), never as \
-"Condition: text".
-- Say each thing once. If two facts say the same thing, write one sentence.
-- End every sentence with the source numbers of the facts it uses, like [2] or [1][3].
-- Do not write an introduction, safety advice, conclusion or any heading that is not given."""
+- If the question names one pest or disease but the book treats several kinds of it, keep each kind's facts; drop a \
+different pest (for example tobacco caterpillar in a bollworm question).
+- Practices that work against all weeds, all pests or all diseases of the asked crop (hoeing, mulch, weed-free \
+period, scouting, clean cultivation, precautions) also help against the named one: place them. Drop a product only \
+when the book gives it for a different weed, pest or disease.
+- Drop a fact that only points to another table, page or section of a book, or only says that a programme exists."""
 
 SAFETY = ["Wear gloves, a mask, full-sleeved clothing and proper footwear while handling and spraying pesticides.",
           "Do not eat, drink or smoke while spraying.",
@@ -125,7 +105,7 @@ SAFETY = ["Wear gloves, a mask, full-sleeved clothing and proper footwear while 
           "Avoid spraying near water sources and in areas where bees are active."]
 
 _NUM = re.compile(r"\d+(?:\.\d+)?")
-_LEADING_ZERO = re.compile(r"(?<![\d.])0\d+(?![\d.])")
+_LEADING_ZERO = re.compile(r"(?<![\d.,])0\d+(?![\d.])")
 _AMOUNT = re.compile(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:[-–]\s*\d+(?:\.\d+)?\s*)?"
                      r"(ml|g|gm|kg|litres?|liters?|l|tablets?|q|quintals?)\b")
 _UNIT = re.compile(r"(?i)\b(acre|hectare|ha|litres?|liters?|kg|plants?|trees?|metre|cubic|tonnes?|quintals?)\b")
@@ -580,16 +560,6 @@ def _formulated(name: str, table: dict[str, str]) -> str:
     return name
 
 
-def _clean_joining(text: str, facts: list[dict]) -> str:
-    names = {w for f in facts for w in re.findall(r"[a-z]{4,}", (f["product"] + " " + f["ingredient"]).lower())}
-    keep = []
-    for sentence in _SENTENCE.split((text or "").strip()):
-        words = set(re.findall(r"[a-z]{4,}", sentence.lower()))
-        if sentence and not re.search(r"\d", sentence) and not words & names:
-            keep.append(sentence)
-    return " ".join(keep)
-
-
 def _check_note(f: dict) -> str:
     numeric = bool(_NUM.search(" ".join(f[k] for k in ("dose", "water", "timing", "condition", "text"))))
     worry = [x for x in f.get("flags", []) if x.startswith(NUMBER_FLAGS) and numeric]
@@ -697,7 +667,7 @@ def _heading_for(f: dict, headings: list[str]) -> str:
         return pick("damage")
     if kind in ("threshold", "monitoring"):
         return pick("decision", "when to act")
-    if kind in ("biological", "mating_disruption") or agent._BIOLOGICAL.search(f["product"] + f["ingredient"]):
+    if kind in ("biological", "mating_disruption") or writing.ORGANIC.search(f["product"] + " " + f["ingredient"]):
         return pick("biological")
     if kind in ("spray", "soil_application", "seed_treatment", "spray_method", "rule", "caution"):
         return pick("chemical", "control", "management")
@@ -755,7 +725,10 @@ def _tokens(text: str) -> set[str]:
 
 def _same(a: dict, b: dict) -> bool:
     if a["product"] and b["product"] and a["kind"] in DOSED and b["kind"] in DOSED:
-        return _brand(a) == _brand(b) and _NUM.findall(a["dose"])[:1] == _NUM.findall(b["dose"])[:1]
+        same_dose = [float(x) for x in _NUM.findall(a["dose"])[:1]] == [float(x) for x in _NUM.findall(b["dose"])[:1]]
+        names = [_plain(writing.product_name(x)) for x in (a, b)]
+        return same_dose and (_brand(a) == _brand(b) or names[0] == names[1] or
+                              bool(_words(a["product"])) and _words(a["product"]) == _words(b["product"]))
     x, y = _tokens(a["text"]), _tokens(b["text"])
     return bool(x and y) and (x <= y or y <= x)
 
@@ -777,17 +750,32 @@ def _pesticide(f: dict, table: dict[str, str]) -> bool:
 
 
 def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: dict,
-            table: dict[str, str] | None = None, written: dict[str, list[str]] | None = None
-            ) -> tuple[str, list[dict], dict]:
+            table: dict[str, str] | None = None) -> tuple[str, list[dict], dict]:
     table = agent.formulations() if table is None else table
     by_id = {f["id"]: f for f in facts}
     names = topic_names(question, crop)
     fill = {k: v for k, v in (plan.get("fill") or {}).items()
             if isinstance(v, str) and v and re.fullmatch(r"\[[^\]]+\]", k)}
+    absent = re.compile(r"(?i)^(?:not applicable|n/?a|none|not stated|unknown)\b")
+    fill = {k: "" if absent.match(v) else re.sub(r"\s*\(.*$", "", v).strip() or v for k, v in fill.items()}
+    for k, v in fill.items():
+        if re.search(r"(?i)pest|insect|disease|weed|pathogen", k):
+            name = [w.rstrip("s") for w in re.findall(r"[a-z]{3,}", re.sub(r"\([^)]*\)", " ", v).lower())]
+            if name and name not in names:
+                names.append(name)
     fill.setdefault("[Crop]", crop)
 
     def filled(h: str) -> str:
         h = re.sub(r"^(\[[^\]]+\]) is a major/minor (\w+) of (.*)$", r"How serious \1 is in \3", h)
+        h = re.sub(r"(?i)\s*\((?:only|if|agro|based|as per)\b.*\)\s*$", "", h)
+        if "(bacterial)" in h and "(viral)" in h:
+            viral = re.search(r"(?i)\bvir|mosaic|curl|dwarf|tungro|bunchy", question + " " + " ".join(fill.values()))
+            h = re.sub(r"\s*\((?:bacterial|viral)\)", "", h.split(" / ")[1 if viral else 0])
+        elif " / " in h:
+            parts = [x for x in h.split(" / ") if not any(k in x and not v for k, v in fill.items())]
+            h = " / ".join(parts or [h])
+            if len(parts) == 1:
+                h = re.sub(r"(?i)\s*\((?:bacterial|viral|fungal)\)\s*$", "", h)
         for k, v in fill.items():
             h = h.replace(k, v)
         return re.sub(r"\[([A-Z][^\]]*)\]", lambda m: fill.get(m.group(0), m.group(1).lower()), h)
@@ -831,17 +819,31 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
             sprayed = f["kind"] in ("spray", "soil_application", "seed_treatment", "biological") and f["product"]
             if target == h:
                 continue
+            if sprayed and chemical and re.search(r"(?i)biological", target):
+                placed[h].remove(i)
+                placed[target].append(i)
+                continue
             if (sprayed and not chemical and not re.search(r"(?i)biological", h)
                     and re.search(r"(?i)chemical|biological", target)) or (
                     chemical and f["kind"] not in CHEMICAL_KINDS and f["kind"] != "threshold"
                     and not _SPRAY_VOLUME.search(f["text"])):
                 placed[h].remove(i)
                 placed[target].append(i)
+    if names and re.search(r"(?i)pest|disease", structure.get("domain", "")):
+        for h, ids in placed.items():
+            off = [i for i in ids if by_id[i]["topic"] and not _about(by_id[i], names) and not re.search(
+                r"(?i)\b(?:pests|insects|diseases|weeds|insect[- ]pests?|general)\b", by_id[i]["topic"]) and (
+                by_id[i]["kind"] in DESCRIPTIVE[:3] or (by_id[i]["kind"] in ("spray", "fertilizer")
+                                                       and not writing.FORM.search(by_id[i]["product"])))]
+            if off and len(off) < len(ids):
+                placed[h] = [i for i in ids if i not in off]
+                dropped.update({i: "about something else" for i in off})
     central_dropped = []
     for h, ids in placed.items():
         if any(by_id[i]["tier"] != "central" for i in ids):
-            central_dropped += [i for i in ids if by_id[i]["tier"] == "central"]
-            placed[h] = [i for i in ids if by_id[i]["tier"] != "central"]
+            extra = {i for i in ids if by_id[i]["tier"] == "central" and by_id[i]["kind"] not in DESCRIPTIVE[:3]}
+            central_dropped += [i for i in ids if i in extra]
+            placed[h] = [i for i in ids if i not in extra]
     count: dict[str, int] = {}
     for ids in placed.values():
         for i in ids:
@@ -877,9 +879,6 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
     sources = [{"n": number[k], "document_id": k[0], "page": k[1], "title": first[k]["title"],
                 "tier": first[k]["tier"]} for k in keys]
     out = []
-    intro = _clean_joining(plan.get("intro", ""), facts)
-    if intro:
-        out += [intro, ""]
     sprays = any(_pesticide(by_id[i], table) for ids in placed.values() for i in ids)
     for h in raw:
         shown = filled(h)
@@ -888,9 +887,6 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
                 out += [shown] + [f"{n}. {s}" for n, s in enumerate(SAFETY, 1)] + [""]
             continue
         if re.search(r"(?i)conclusion", h):
-            text = _clean_joining(plan.get("conclusion", ""), facts)
-            if text:
-                out += [shown, text, ""]
             continue
         ids = placed.get(h, [])
         if not ids:
@@ -898,11 +894,6 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
                 out += [shown, "{fill: identification - the book pages used do not describe it}", ""]
             continue
         out.append(shown)
-        if written and written.get(h):
-            ids = [i for i in ids if dosed(by_id[i])]
-        lead = "" if written and written.get(h) else _clean_joining((plan.get("leads") or {}).get(h, "") or (plan.get("leads") or {}).get(shown, ""), facts)
-        if lead:
-            out.append(lead)
         shown_points = []
         groups: dict[tuple, list[dict]] = {}
         order: list = []
@@ -937,7 +928,7 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
             shown_points.append((point, f"{notes} [{number[(f['document_id'], f['page'])]}]"))
         plain = [(p, t) for p, t in shown_points if "@" not in p]
         sprayed = [(p, t) for p, t in shown_points if "@" in p]
-        plain = [(line, "") for line in written[h]] + plain if written and written.get(h) else _merge_lines(plain)
+        plain = _merge_lines(plain)
         shown_points = sprayed + plain if sprayed and re.search(r"(?i)chemical", h) else plain + sprayed
         for n, (point, tail) in enumerate(shown_points, 1):
             if spray_lead and "@" in point:
@@ -950,6 +941,7 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
               "placed": {filled(h): ids for h, ids in placed.items()},
               "sections": [(h, filled(h), ids) for h, ids in placed.items() if ids],
               "all_sections": [(h, filled(h), ids) for h, ids in placed.items()],
+              "order": [(h, filled(h), placed.get(h, [])) for h in raw],
               "number": {f"{k[0]}:{k[1]}": n for k, n in number.items()}}
     return "\n".join(out).strip(), sources, report
 
@@ -1090,7 +1082,6 @@ def _repeats(item: str, others: list[str]) -> bool:
                               for o in others if o is not item)
 
 
-_SENTENCE_END = re.compile(r"(?<=[.!?])(?:\s*(?:\[\d+\])+)?\s+(?=[A-Z])")
 
 
 def _without_repeated_sentences(items: list[str]) -> list[str]:
@@ -1158,84 +1149,6 @@ def as_passages(text: str) -> str:
     return "\n\n".join(out)
 
 
-def _fact_line(f: dict, n: int) -> str:
-    bits = [f"{f['id']}. [{f['kind']}]"]
-    for key in ("product", "ingredient", "dose", "basis", "water", "timing", "condition", "applies_to"):
-        if f[key]:
-            bits.append(f"{key}: {f[key]};")
-    bits.append(f"says: {f['text']} [source {n}]")
-    return " ".join(bits)
-
-
-def write(client, question: str, crop: str, sections: list[tuple[str, list[dict]]], number: dict,
-          model: str | None = None) -> dict[str, list[str]]:
-    task = [f"Question: {question}", f"Crop: {crop}", ""]
-    for shown, group in sections:
-        task.append(f"## {shown}")
-        task += [_fact_line(f, number[f"{f['document_id']}:{f['page']}"]) for f in group]
-        task.append("")
-    resp = agent._call(client, model=model or agent.DRAFT_MODEL, max_tokens=16000, system=WRITE_SYSTEM,
-                       extra_body={"output_config": {"effort": agent.DRAFT_EFFORT}},
-                       messages=[{"role": "user", "content": "\n".join(task)}])
-    text = "".join(getattr(b, "text", "") for b in resp.content)
-    out: dict[str, list[str]] = {}
-    current = None
-    for line in text.splitlines():
-        line = line.strip()
-        if line.startswith("## "):
-            current = line[3:].strip()
-            out[current] = []
-        elif current and line:
-            out[current].append(re.sub(r"^(?:\d+[.)]|[-*•])\s+", "", line))
-    return out
-
-
-def dosed(f: dict) -> bool:
-    return (f["kind"] in DOSED and bool(_NUM.search(f["dose"]))) or (f["kind"] == "spray" and bool(f["product"]))
-
-
-def _key(f: dict) -> str:
-    return f"{f['document_id']}:{f['page']}"
-
-
-def _needed(f: dict) -> list[str]:
-    need = [n for n in sorted(_numbers(f)) if n in _NUM.findall(" ".join(f[k] for k in ("dose", "water", "timing", "condition", "text")))]
-    if f["product"]:
-        need.append(_brand(f))
-    return need
-
-
-def checked(written: list[str], group: list[dict], number: dict, table: dict[str, str]) -> tuple[list[str], list[str]]:
-    lines = [ln for ln in written if ln.strip()]
-    text = _plain(" ".join(lines))
-    missing = []
-    for f in group:
-        lacks = [x for x in _needed(f) if not (agent._number_on(text, x) if _NUM.fullmatch(x) else x in text)]
-        if lacks:
-            missing.append(f["id"])
-            lines.append(f"{_point(f, table)}{_check_note(f)} [{number[_key(f)]}]")
-    known = _plain(" ".join(" ".join(f[k] for k in FIELDS if isinstance(f.get(k), str)) for f in group))
-    allowed = {str(v) for v in number.values()}
-    fixed = []
-    for line in lines:
-        body = re.sub(r"\[\d+\]", "", line)
-        body = body.replace("{fill: PHI in days}", "")
-        extra = [n for n in dict.fromkeys(_NUM.findall(body)) if not agent._number_on(known, n)]
-        cites = [c for c in re.findall(r"\[(\d+)\]", line) if c not in allowed]
-        for c in cites:
-            line = line.replace(f"[{c}]", "")
-        if extra:
-            line = line.rstrip() + f" {{check: {', '.join(extra)} not in the book facts}}"
-        if not re.search(r"\[\d+\]", line):
-            words = _tokens(line)
-            near = [f for f in group if _tokens(f["text"]) and
-                    len(_tokens(f["text"]) & words) / len(_tokens(f["text"])) >= 0.5]
-            cites = dict.fromkeys(number[_key(f)] for f in (near or group[:1]))
-            line = line.rstrip() + " " + "".join(f"[{c}]" for c in cites)
-        line = re.sub(r"(\[\d+\])(?:\s*\1)+", r"\1", line)
-        fixed.append(line.strip())
-    return fixed, missing
-
 
 _DOES_NOT = re.compile(r"(?i)^(.{3,40}?)\s+(?:does not|do not|is not|are not|provides?\b.*\bexcept|gives? no|has no)\b")
 
@@ -1298,6 +1211,13 @@ def _volume_notes(found: list[dict]) -> list[dict]:
             and _SPRAY_VOLUME.search(f["text"]) and re.search(r"\d", f["text"])]
 
 
+def _table_notes(found: list[dict], placed: set[str], names: list[list[str]]) -> list[dict]:
+    pages = {(f["document_id"], f["page"]) for f in found if f["id"] in placed and writing.is_product(f)}
+    return [f for f in found if f["kind"] in ("caution", "rule") and f["id"] not in placed
+            and (f["document_id"], f["page"]) in pages and (not f["topic"] or _about(f, names))
+            and re.search(r"(?i)\b(?:do not|never|avoid|repeat)\b", f["text"])][:5]
+
+
 def gap_pages(db, empty: list[str], cited: list[dict], state: str = "Punjab", per: int = 2) -> dict[str, list[dict]]:
     from . import retrieve
     lib = agent.Library(db, state, retrieve.Retriever(db))
@@ -1316,12 +1236,14 @@ def gap_pages(db, empty: list[str], cited: list[dict], state: str = "Punjab", pe
     return out
 
 
+THIN = 3
 GAP_HEADINGS = re.compile(r"(?i)identify|symptom|damage|biological|about ")
 
 
 def _fill_gaps(client, db, question, crop, structure, cited, mine, plan, report, model):
     body = [h for h in headings_of(structure) if not re.search(r"(?i)stay safe|safety|conclusion", h)]
-    used = {raw for raw, _, ids in report["sections"] if ids}
+    used = {raw for raw, _, ids in report["sections"]
+            if len(ids) >= (THIN if re.search(r"(?i)identify|symptom|damage", raw) else 1)}
     empty = {raw: shown for raw, shown in ((h, report_name(h, report)) for h in body)
              if raw not in used and GAP_HEADINGS.search(raw)}
     if not empty:
@@ -1349,6 +1271,49 @@ def report_name(raw: str, report: dict) -> str:
     return next((shown for r, shown, _ in report.get("all_sections", []) if r == raw), raw)
 
 
+_POINTS_BACK = re.compile(r"(?i)(?:these|those|this) (?:insecticide|fungicide|herbicide|product|chemical)s?\b")
+
+
+def _add(plan: dict, more: dict[str, list[str]]) -> dict:
+    secs = dict(plan.get("sections") or {})
+    for shown, ids in more.items():
+        key = next((k for k in secs if _plain(k) == _plain(shown)), shown)
+        secs[key] = list(secs.get(key) or []) + [i for i in ids if i not in (secs.get(key) or [])]
+    return dict(plan, sections=secs)
+
+
+def _waiting(db, question: str, crop: str, placed: list[dict], sources: list[dict]):
+    lines = {f["id"]: f"{writing.product_name(f)} ({f['product']}) @ {f['dose']}. PHI: {{fill: PHI in days}}"
+             for f in placed if writing.is_product(f)}
+    cites = agent.phi_citations(db, crop, list(lines.values()), question)
+    rows = []
+    for c in cites:
+        rows.append({**c, "n": len(sources) + len(rows) + 1, "text": c["quote"]})
+    found = {}
+    for i, line in lines.items():
+        m = re.search(r"PHI: ([\d–-]+) days \[(\d+)\]", agent.fixed_phi(line, rows, crop))
+        if m:
+            found[i] = (m.group(1), int(m.group(2)))
+    used = {n for _, n in found.values()}
+    kept = [r for r in rows if r["n"] in used]
+    renumber = {r["n"]: len(sources) + i for i, r in enumerate(kept, 1)}
+    for r in kept:
+        r["n"] = renumber[r["n"]]
+    sources += kept
+    return {i: (days, renumber[n]) for i, (days, n) in found.items()}
+
+
+def _notes(ready: list[dict], table: dict[str, str]) -> str:
+    names = " ".join(n for r in ready for n in r["names"])
+    codes = list(dict.fromkeys(m for m in (_meaning(n, table) for r in ready for n in r["names"]) if m))
+    out = []
+    if any(r["kind"] == "spray" and not r["organic"] for r in ready):
+        out.append("Where no waiting period before harvest (PHI) is given here, follow the product label.")
+    if codes:
+        out.append("(" + "; ".join(codes) + ")")
+    return " ".join(out)
+
+
 def draft(client, question: str, crop: str, cited: list[dict], structure: dict, db,
           model: str | None = None) -> tuple[str, list[dict], dict]:
     found = load(client, db, cited, model)
@@ -1365,51 +1330,111 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
         added, gap_sections = _fill_gaps(client, db, question, crop, structure, cited, mine, plan, report, model)
     except RuntimeError:
         added, gap_sections = [], {}
-    if added:
+    chem = next((shown for raw, shown, _ in report.get("all_sections", []) if re.search(r"(?i)chemical", raw)), None)
+    weeds = re.compile(r"(?i)weed|herbicid|emergence")
+    notes = [f for f in _volume_notes(mine) if (weeds.search(question) or not weeds.search(" ".join(
+        (f["topic"], f["applies_to"], f["text"], f["quote"])))) and not any(f["id"] in ids for _, _, ids in report["sections"])]
+    notes = notes[:2] + _table_notes(mine, {i for _, _, ids in report["sections"] for i in ids},
+                                     topic_names(question, crop))
+    if added or (chem and notes):
         mine = mine + added
-        plan = dict(plan, sections={**(plan.get("sections") or {}), **gap_sections})
+        plan = _add(plan, gap_sections)
+        if chem and notes:
+            plan = _add(plan, {chem: [f["id"] for f in notes]})
         text, sources, report = compose(question, crop, mine, structure, plan)
     report["gap_filled"] = gap_sections
-    chem = next((shown for raw, shown, _ in report.get("all_sections", []) if re.search(r"(?i)chemical", raw)), None)
-    notes = [f for f in _volume_notes(mine) if not any(f["id"] in ids for _, _, ids in report["sections"])]
-    if chem and notes:
-        secs = dict(plan.get("sections") or {})
-        secs[chem] = list(secs.get(chem, [])) + [f["id"] for f in notes[:2]]
-        plan = dict(plan, sections=secs)
-        text, sources, report = compose(question, crop, mine, structure, plan)
-        report["gap_filled"] = gap_sections
+    report["facts"] = len(found)
     by_id = {f["id"]: f for f in mine}
     table = agent.formulations()
-    sections = [(shown, [by_id[i] for i in ids if not dosed(by_id[i])]) for _, shown, ids in report["sections"]]
-    sections = [(shown, group) for shown, group in sections if group]
-    def one(section):
-        try:
-            return write(client, question, crop, [section], report["number"], model)
-        except RuntimeError:
-            return {}
-    got = {}
-    with ThreadPoolExecutor(4) as pool:
-        for part in pool.map(one, sections):
-            got.update(part)
-    written, report["writer_missed"] = {}, []
-    lookup = {_plain(shown): raw for raw, shown, _ in report["sections"]}
-    for shown, lines in got.items():
-        raw = lookup.get(_plain(shown))
-        if raw and lines:
-            group = [by_id[i] for r, _, ids in report["sections"] if r == raw for i in ids if not dosed(by_id[i])]
-            written[raw], missed = checked(lines, group, report["number"], table)
-            report["writer_missed"] += missed
-    if written:
-        text, sources, _ = compose(question, crop, mine, structure, plan, table, written)
-    report["written"] = sorted(written)
-    for c in agent.phi_citations(db, crop, [text], question):
-        c["n"] = len(sources) + 1
-        c["text"] = c["quote"]
-        sources.append(c)
-    text = agent.fixed_phi(text, [x for x in sources if "text" in x], crop)
-    text = text.replace("PHI: {fill: PHI in days}", "PHI: follow the waiting period on the product label")
-    report["facts"] = len(found)
-    return agent.with_fixed_lines(as_passages(text), structure), sources, report
+    placed = [by_id[i] for _, _, ids in report["sections"] for i in ids]
+    waiting = _waiting(db, question, crop, placed, sources)
+    write_notes = {(s.get("subheading") or s.get("section") or "").strip(): s.get("write", "")
+                   for s in structure.get("sections", [])}
+    asked = " ".join([question, crop, *(agent._crop_names(crop) or agent._crop_names(question))])
+    sections, n = [], 0
+    for raw, shown, ids in report["sections"]:
+        group = [by_id[i] for i in ids]
+        ready = writing.ready_sentences(group, report["number"], lambda f: waiting.get(f["id"]), asked, _check_note)
+        for r in ready:
+            n += 1
+            r["n"] = n
+        done = {i for r in ready for i in r["ids"]}
+        sections.append({"raw": raw, "shown": shown, "write": write_notes.get(raw, ""), "ready": ready,
+                         "facts": [f for f in group if f["id"] not in done and not _POINTS_BACK.match(f["text"]) and not (
+                             ready and f["kind"] == "spray" and f["product"] and not f["dose"])],
+                         "ready_facts": [f for f in group if f["id"] in done]})
+    written, issues = {}, []
+    if sections:
+        written, issues = writing.write(client, question, crop, sections, report["number"], structure.get("rules", []),
+                                        answer_sop.model_answer(structure.get("id", 0)), model, asked=asked)
+    report["issues"] = [{k: v for k, v in i.items() if k != "fact"} for i in issues]
+    report["marks"] = [{k: f[k] for k in ("document_id", "page", "quote", "text", "product", "ingredient", "dose")}
+                       for f in placed] + [
+        {"document_id": s["document_id"], "page": s["page"], "quote": line, "text": line, "product": "",
+         "ingredient": "", "dose": ""} for s in sources if s.get("text") for line in s["text"].splitlines()]
+    if not written:
+        return agent.with_fixed_lines(as_passages(text), structure), sources, report
+    final = writing.finish(written, issues, sections, report["number"], _check_note)
+    body = {_plain(h): lines for h, lines in final.items()}
+    out = [*body.get("introduction", []), ""]
+    sprays = any(_pesticide(f, table) for f in placed)
+    made = [r for s in sections for r in s["ready"]]
+    for raw, shown, ids in [(r, s, i) for r, s, i in report["order"]]:
+        if re.search(r"(?i)stay safe|safety", raw):
+            if sprays:
+                out += [shown] + [f"{k}. {x}" for k, x in enumerate(SAFETY, 1)] + [""]
+            continue
+        lines = list(body.get(_plain("conclusion" if re.search(r"(?i)conclusion", raw) else shown), []))
+        if not lines:
+            if re.search(r"(?i)how to identify", raw) and not ids:
+                out += [shown, "{fill: identification - the book pages used do not describe it}", ""]
+            continue
+        note = _notes([r for r in made if r["text"] in lines], table)
+        out += [shown] + lines + ([note] if note else []) + [""]
+    return agent.with_fixed_lines("\n".join(out).strip(), structure), sources, report
+
+
+_REF = re.compile(r"\[(\d+)\]")
+
+
+def marks(answer: str, places: dict[int, tuple[str, int]], facts: list[dict]) -> list[str]:
+    out = []
+    for m in _REF.finditer(answer):
+        where = places.get(int(m.group(1)))
+        here = [f for f in facts if (f["document_id"], f["page"]) == where]
+        line_at = answer.rfind("\n", 0, m.start()) + 1
+        line_end = answer.find("\n", m.end())
+        line = answer[line_at:line_end if line_end >= 0 else len(answer)]
+        at = m.start() - line_at
+        registered = [f for f in here if highlight.REGISTERED.match(f["quote"])]
+        if registered:
+            start = max(line.rfind(";", 0, line.rfind("(", 0, at)), line.rfind("]:", 0, at) + 1, 0)
+            part = line[start:at]
+            days = re.search(r"PHI ([\d–-]+) days\s*$", part)
+            rows = [f for f in registered if agent._named_on(highlight.REGISTERED.match(f["quote"])["product"], part)]
+            exact = [f for f in rows if days and _NUM.findall(f["quote"].rpartition("=")[2])
+                     and [str(int(x)) for x in re.findall(r"\d+", f["quote"].rpartition("=")[2])]
+                     == [str(int(x)) for x in re.findall(r"\d+", days.group(1))]]
+            out.append("\n".join(f["quote"] for f in (exact or rows or registered)))
+            continue
+        run = re.search(r"(?:\[\d+\])*$", line[:at]).start()
+        start = max((e.end() for e in _REF.finditer(line[:run])), default=0)
+        end = len(line) if re.match(r"(?:\[\d+\])*:", line[at + len(m.group(0)):]) else at
+        sentence = line[start:end]
+        words, numbers = _tokens(_REF.sub("", sentence)), set(_NUM.findall(_REF.sub("", sentence)))
+        scored = []
+        for f in here:
+            mine = _tokens(f["text"])
+            share = len(mine & words) / len(mine) if mine else 0
+            name = f["ingredient"] or f["product"]
+            if name and f["dose"] and _plain(re.sub(r"\*|\d[\d.]*\s*%.*$", "", name)).strip() in _plain(sentence) \
+                    and set(_NUM.findall(f["dose"])) <= numbers:
+                share = max(share, 0.9)
+            scored.append((share, f["quote"]))
+        top = max((x for x, _ in scored), default=0)
+        picked = [q for x, q in scored if x >= 0.6 or (x == top and x > 0.15) or (x >= 0.45 and x >= top - 0.1)]
+        out.append("\n".join(dict.fromkeys(picked or [q for _, q in scored[:3]])))
+    return out
 
 
 def onto(text: str, sources: list[dict], given: list[tuple[str, int]]) -> tuple[str, list[dict]]:
