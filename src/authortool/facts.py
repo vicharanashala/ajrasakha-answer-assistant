@@ -501,10 +501,9 @@ def topic_names(question: str, crop: str) -> list[list[str]]:
     crops = agent._crop_names(crop) or agent._crop_names(question) or tuple(re.findall(r"[a-z]+", crop.lower()))
     words = [w.rstrip("s") for w in agent._pest_words(question, crops)]
     names = [words] if words else []
-    glossary = local_names.load()
-    for w in agent._pest_words(question, crops):
-        for e in local_names.lookup(w, glossary, limit=3):
-            name = [x.rstrip("s") for x in re.findall(r"[a-z]{3,}", e["standard_name"].lower())]
+    for meanings in local_names.matches(question, local_names.load()).values():
+        for standard, _ in meanings[:4]:
+            name = [x.rstrip("s") for x in re.findall(r"[a-z]{3,}", re.sub(r"\([^)]*\)", " ", standard).lower())]
             if name and name not in names:
                 names.append(name)
     return names
