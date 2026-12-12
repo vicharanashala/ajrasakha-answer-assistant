@@ -21,8 +21,14 @@ crop and when, then how it is managed, in order. If the farmer used a local name
 For a direct question (a dose, a date, a variety) give the answer in the first sentence.
 - Never write about the answer, the facts or the books: no "this answer explains", "the listed", "the stated", \
 "the given", "Table 2", "recommended doses are provided".
-- Every heading is one or two short paragraphs of connected sentences, each paragraph about one thing. No bullets, \
-no numbered lists, no bold.
+- The introduction, what the problem is, identification, damage, causes and the conclusion are short paragraphs of \
+connected sentences, no bullets.
+- Where the farmer has steps to follow or a list to choose from, write bullets, each on its own line starting "- ": \
+scouting and decision steps, cultural practices, how to place traps, pastes or bio-agents, water volume for each kind \
+of sprayer, spray rules. One bullet is one complete instruction of one or two sentences that starts with the action and \
+ends with its source numbers. Join small related facts in one bullet and keep to 3-7 bullets under a heading. No bold.
+- Under chemical control: one opening sentence on when to spray, then the product markers, then bullets for water \
+volume, rotation, repeat and "do not" rules.
 - Follow the order a farmer works in: first what to look for, then what to do, how much, when, how often.
 - When facts under a heading are about different pests, varieties, soils or crop stages, name the one each \
 sentence is about. Never mix them.
@@ -53,17 +59,18 @@ new facts and nothing about the answer itself.
 
 FORM = re.compile(r"\d[\d.]*\s*%?\s*(?:EC|SC|SL|SP|SG|SE|WP|WG|WDG|WS|WSC|GR|G|FS|DS|CS|EW|ME|OD|ZC|DF|AS|SS|ES|LS|"
                   r"DC|DP|CG|RB|UL|OS|AF|FF|TC|TB|GEL)\b")
-PRODUCT_KINDS = ("spray", "soil_application", "seed_treatment", "biological", "mating_disruption", "weed_control",
+PRODUCT_KINDS = ("spray", "soil_application", "seed_treatment", "biological", "weed_control",
                  "herbicide")
 ORGANIC = re.compile(r"(?i)\bneem\b|azadirachtin|buttermilk|brahmastra|cow urine|" + agent._BIOLOGICAL.pattern[4:])
 _NUM = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![A-Za-z]*\d)(?=$|[^\w]|[A-Za-z%°])")
 _CITE = re.compile(r"\[(\d+)\]")
 _MARKER = re.compile(r"\[\[S(\d+)\]\]")
 SENTENCE = re.compile(r"(?<=[.!?\]}])(?<!T\.)(?<!sp\.)(?<!f\.)\s+(?=[A-Z])")
-META = re.compile(r"(?i)\b(this answer|(?:instructions?|described|given|listed) below|source.recommended|specified chemical|the answer|these facts|the facts|the listed|the stated|listed (?:above|below)|"
+META = re.compile(r"(?i)\b(this answer|(?:instructions?|described|given|listed) below|source.recommended|specified chemical|the answer|these facts|the facts|the listed|the stated|(?:the|a) specified|listed (?:above|below)|"
                   r"(?:in|see) table|table \d|the following sections?|this section|the books? (?:used|pages?))\b")
-FILLER = re.compile(r"(?i)\b(?:spray|apply|use|treat)\b[^.]*?\b(?:any one of|the following|(?:the|a) recommended "
-                    r"(?:product|insecticide|fungicide|herbicide|chemical|treatment)s?)\b")
+FILLER = re.compile(r"(?i)\b(?:spray|apply|use|treat|select|choose)\b[^.]*?\b(?:any one of|the following|"
+                    r"(?:the|an?|any) (?:recommended|suitable|appropriate)(?: [a-z]+){0,2} "
+                    r"(?:product|insecticide|fungicide|herbicide|chemical|treatment|pyrethroid|carbamate|organophosphate)s?)\b")
 PRACTICE = re.compile(r"(?i)\b(mulch|intercrop|solari[sz]|fumigat|pheromone|light trap|sticky trap|rogu|delint|trichoderma|"
                       r"pseudomonas|beauveria|gypsum|compost|vermicompost|biochar|hydrogel|neem|deep plough|summer plough|"
                       r"crop rotation|resistant variet|tolerant variet|certified seed|drip|sprinkler|natural enem|"
@@ -202,7 +209,8 @@ def ready_sentences(facts: list[dict], number: dict, phi, asked: str = "", doubt
             lead += f" {basis}" if basis else ""
             lead += f" in {water}" if water else ""
             lead += "".join(f", {_lower(t)}" for t in tail)
-            text = f"{lead} [{n}]: {'; '.join(items)}."
+            text = f"{lead} [{n}]:\n" + "\n".join(
+                "• " + (x[0].upper() if re.match(r"[a-z]", x) else x[0]) + x[1:] for x in items)
         else:
             text = f"{lead} {items[0]}" + (f" {basis}" if basis else "") + (f" in {water}" if water else "") + \
                 "".join(f", {_lower(t)}" for t in tail) + f" [{n}]."
@@ -220,8 +228,9 @@ def _fact(f: dict, n: int) -> str:
     return " ".join(bits) + f" FACT: {f['text']} [{n}]"
 
 
-def task(question: str, crop: str, sections: list[dict], number: dict, rules: list[str], example: str) -> str:
-    out = [f"Question: {question}", f"Crop: {crop}", ""]
+def task(question: str, crop: str, sections: list[dict], number: dict, rules: list[str], example: str,
+         local: str = "") -> str:
+    out = [f"Question: {question}", f"Crop: {crop}", *([f"Local name to give once in brackets: {local}"] if local else []), ""]
     if rules:
         out += ["Rules of the answer format for this kind of question:"] + [f"- {r}" for r in rules] + [""]
     if example:
@@ -245,7 +254,9 @@ def parse(text: str) -> dict[str, list[str]]:
             current = line.lstrip("#").strip()
             out[current] = []
         elif current and line:
-            out[current].append(re.sub(r"^(?:\d+[.)]|[-*•])\s+", "", re.sub(r"\*+", "", line)))
+            bullet = re.match(r"(?:\d+[.)]|[-*•])\s+", line)
+            line = re.sub(r"\*+", "", line[bullet.end():] if bullet else line).strip()
+            out[current].append(("• " if bullet and not _MARKER.match(line) else "") + line)
     return out
 
 
@@ -370,7 +381,7 @@ def review(written: dict[str, list[str]], sections: list[dict], number: dict, ex
                     issues.append({"heading": heading, "sentence": sentence, "why": "blank", "what": [BLANK.search(body).group(0)]})
                 if LABEL.search(body):
                     issues.append({"heading": heading, "sentence": sentence, "why": "label", "what": []})
-                if copied and _runs(body) & copied and not _backed(body, all_facts):
+                if copied and _runs(body) & copied and (wrong or not _numbers(body)) and not _backed(body, all_facts):
                     issues.append({"heading": heading, "sentence": sentence, "why": "example", "what": []})
             if _plain(heading) != "conclusion" and not _CITE.search(_MARKER.sub("[0]", line)):
                 issues.append({"heading": heading, "sentence": "", "why": "source", "what": [line[:80]]})
@@ -397,13 +408,19 @@ def required(f: dict) -> bool:
         return bool(_NUM.search(f["text"]))
     if f["kind"] in ("caution", "rule"):
         return bool(re.search(r"(?i)\bdo not\b|\bnever\b|\bavoid\b|\brepeat\b", f["text"]))
-    return f["kind"] in ("fertilizer", "seed_rate", "sowing_time", "spray", "weed_control") and bool(_NUM.search(f["dose"] or f["timing"]))
+    return f["kind"] in ("mating_disruption", "fertilizer", "seed_rate", "sowing_time", "spray", "weed_control") and bool(_NUM.search(f["dose"] or f["timing"]))
+
+
+MONTH = re.compile(r"\b(January|February|March|April|May|June|July|August|September|October|November|December)\b")
 
 
 def _told(f: dict, text: str) -> bool:
     need = _numbers(f["dose"] + " " + f["timing"] if f["dose"] or f["timing"] else f["text"])
     words, plain = _words(f["text"]), _numbers(f["text"])
+    months = {m.lower() for m in MONTH.findall(f["text"])}
     for sentence in SENTENCE.split(text):
+        if not months <= {m.lower() for m in MONTH.findall(sentence)}:
+            continue
         if plain and plain <= _numbers(sentence) and len(words & _words(sentence)) / max(1, len(words)) >= 0.6:
             return True
         if need <= _numbers(sentence) and len(words & _words(sentence)) >= min(len(words), 2 if need else 3) and (
@@ -447,8 +464,9 @@ def _ask(client, messages: list[dict], model: str | None) -> str:
 
 
 def write(client, question: str, crop: str, sections: list[dict], number: dict, rules: list[str] = (),
-          example: str = "", model: str | None = None, rounds: int = 2, asked: str = "") -> tuple[dict[str, list[str]], list[dict]]:
-    messages = [{"role": "user", "content": task(question, crop, sections, number, list(rules), example)}]
+          example: str = "", model: str | None = None, rounds: int = 2, asked: str = "",
+          local: str = "") -> tuple[dict[str, list[str]], list[dict]]:
+    messages = [{"role": "user", "content": task(question, crop, sections, number, list(rules), example, local)}]
     best, left = {}, None
     for _ in range(rounds + 1):
         text = _ask(client, messages, model)
@@ -476,7 +494,7 @@ def _one_source(line: str) -> str:
 
 
 def _paragraphs(line: str, most: int = 90) -> list[str]:
-    if len(line.split()) <= most or re.search(r"\]:", line):
+    if len(line.split()) <= most or line.startswith("•") or re.search(r"\]:", line):
         return [line]
     parts = SENTENCE.split(re.sub(r"([.!?])\s*((?:\[\d+\])+)", r" \2\1", line))
     total = len(line.split())
@@ -491,6 +509,10 @@ def _paragraphs(line: str, most: int = 90) -> list[str]:
         out[-1] += " " + " ".join(now)
         now = []
     return out + ([" ".join(now)] if now else [])
+
+
+_BARE = re.compile(r"(?:• )?[A-Z][^.@]*(?:\([^)]*\)[^.@]*)?@ ?\d")
+_VERB = re.compile(r"(?i)\b(?:spray|apply|treat|use|mix|dip|drench|broadcast|dust|soak|release|seed treatment|inoculate)\w*\b")
 
 
 def finish(written: dict[str, list[str]], issues: list[dict], sections: list[dict], number: dict,
@@ -516,11 +538,24 @@ def finish(written: dict[str, list[str]], issues: list[dict], sections: list[dic
             for sentence in SENTENCE.split(line):
                 if _echo(sentence, made):
                     continue
+                sentence_was = sentence
                 whys = {i["why"] for i in bad.get(sentence, [])}
-                if whys & {"meta", "example", "blank"}:
+                if "blank" in whys or (whys & {"meta", "example"} and not _numbers(_CITE.sub("", sentence))):
                     continue
+                if "meta" in whys:
+                    sentence = re.sub(r"(?i)\b(the|a) (?:listed|stated|specified) ", r"\1 ", sentence)
+                if "scope" in whys:
+                    what = next(i["what"] for i in bad[sentence_was] if i["why"] == "scope")
+                    dot = re.match(r"(?:• )?", sentence).end()
+                    sentence = f"{sentence[:dot]}For {', '.join(_lower(w) for w in what if w)}, {_lower(sentence[dot:])}"
+                bare = _BARE.match(sentence)
+                if bare and not _VERB.search(sentence):
+                    same = max(all_facts, key=lambda f: (_numbers(f["dose"]) <= _numbers(sentence) and bool(f["dose"]),
+                                                         _share(sentence, f)), default=None)
+                    if same and _numbers(same["dose"]) and _numbers(same["dose"]) <= _numbers(sentence):
+                        sentence = f"• {same['text'].rstrip('. ')} {' '.join(_CITE.findall(sentence) and ['[' + ']['.join(_CITE.findall(sentence)) + ']'])}."
                 if whys & {"number", "pair", "practice"}:
-                    what = [w for i in bad[sentence] if i["why"] in ("number", "pair", "practice") for w in i["what"]]
+                    what = [w for i in bad[sentence_was] if i["why"] in ("number", "pair", "practice") for w in i["what"]]
                     sentence = f"{sentence} {{check: {', '.join(dict.fromkeys(what))} not in the book facts}}"
                 for f, note in doubted:
                     if "{check" not in sentence and _numbers(_CITE.sub("", sentence)) and _told(f, sentence):
@@ -531,14 +566,13 @@ def finish(written: dict[str, list[str]], issues: list[dict], sections: list[dic
                     sentence += "".join(f" [{n}]" if k == 0 else f"[{n}]" for k, n in enumerate(found))
                 sentences.append(_CITE.sub(lambda m: m.group(0) if m.group(1) in allowed else "", sentence))
             line = " ".join(sentences).strip()
-
-            def put(m):
-                if m.group(1) in placed or m.group(1) not in ready:
-                    return ""
-                placed.add(m.group(1))
-                return f"\n{ready[m.group(1)]}\n"
-            kept += [_one_source(y) for x in _MARKER.sub(put, line).split("\n") if x.strip(" .,;:")
-                     for y in _paragraphs(x.strip(" ,;:"))]
+            for k, piece in enumerate(_MARKER.split(line)):
+                if k % 2 == 0:
+                    if piece.strip(" .,;:•"):
+                        kept += [_one_source(y) for y in _paragraphs(piece.strip(" ,;:"))]
+                elif piece in ready and piece not in placed:
+                    placed.add(piece)
+                    kept += ready[piece].split("\n")
         if kept:
             if _plain(shown) == "conclusion":
                 kept = [re.sub(r"\s+([.,;])", r"\1", _CITE.sub("", x)).strip() for x in kept]
@@ -546,7 +580,7 @@ def finish(written: dict[str, list[str]], issues: list[dict], sections: list[dic
     for s in sections:
         for r in s["ready"]:
             if str(r["n"]) not in placed:
-                out.setdefault(s["shown"], []).append(r["text"])
+                out.setdefault(s["shown"], []).extend(r["text"].split("\n"))
     for i in issues:
         if i["why"] == "missing":
             f = i["fact"]
@@ -554,4 +588,11 @@ def finish(written: dict[str, list[str]], issues: list[dict], sections: list[dic
             if f["applies_to"] and not _words(f["applies_to"]) & _words(text):
                 text = f"For {_lower(f['applies_to'])}, {_lower(text)}"
             out.setdefault(i["heading"], []).append(f"{text} [{number[f'{f['document_id']}:{f['page']}']}].")
+    told = " ".join(x for lines in out.values() for x in lines)
+    for s in sections:
+        for f in s["facts"]:
+            if required(f) and not _told(f, told) and not _told(f, " ".join(i["fact"]["text"] for i in issues if i.get("fact"))):
+                line = f"• {f['text'].rstrip('. ')} [{number[f'{f['document_id']}:{f['page']}']}]."
+                out.setdefault(s["shown"], []).append(line)
+                told += " " + line
     return out

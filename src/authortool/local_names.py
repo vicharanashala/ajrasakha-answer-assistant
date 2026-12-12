@@ -59,6 +59,15 @@ def lookup(term: str, entries: list[dict], limit: int = 12) -> list[dict]:
     return [e for _, e in scored[:limit]]
 
 
+def local_for(standard: str, entries: list[dict], state: str = "Punjab") -> str:
+    want = _norm(standard).rstrip("s")
+    for e in entries:
+        if want and _norm(e["standard_name"]).rstrip("s") == want and state.lower() in e["region"].lower() \
+                and e["local_name"]:
+            return re.split(r"[,/;]", e["local_name"])[0].strip()
+    return ""
+
+
 _JOINING = re.compile(r"\b(?:di|da|de|ki|ka|ke|wali|wala|wale)\b")
 
 

@@ -76,8 +76,8 @@ Rules:
 - Keep every fact that answers the question for the asked crop, crop type and situation. More complete is \
 better: never drop a dose, threshold, timing or condition the book gives for the asked crop and topic.
 - Drop facts about another crop, crop type, pest, disease or topic, and facts that do not help this farmer \
-(sprayer machinery settings, herbicide drift precautions, seed rate or spacing in a pest question, fertilizer \
-doses in a pest question). Drop general background that gives the farmer no action or number for this \
+(nozzle, boom and tractor speed settings, herbicide drift precautions, seed rate or fertilizer doses in a pest \
+question). Drop general background that gives the farmer no action or number for this \
 question, such as how to take a soil sample, soil classification definitions or lab services, unless the \
 question asks for it.
 - Facts from a central document are only for what the state book does not cover.
@@ -89,6 +89,9 @@ recommends it for that pest or disease.
 thuringiensis, Trichogramma, neem) and pheromone mating disruption or traps, which go under biological control. \
 Thresholds and sampling go under the decision point. Field sanitation, crop residue and seed treatment against \
 carry-over go under cultural control. In the chemical section list the products first, then rules.
+- In a pest, disease or weed question the cultural section also takes the crop's own sowing time limit, row and plant \
+spacing, the advice to grow only recommended or resistant varieties, avoiding excess nitrogen and last irrigation, and \
+conserving natural enemies goes under biological control. Water volume for each kind of sprayer goes under chemical control.
 - If the question names one pest or disease but the book treats several kinds of it, keep each kind's facts; drop a \
 different pest (for example tobacco caterpillar in a bollworm question).
 - Practices that work against all weeds, all pests or all diseases of the asked crop (hoeing, mulch, weed-free \
@@ -838,6 +841,12 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
             if off and len(off) < len(ids):
                 placed[h] = [i for i in ids if i not in off]
                 dropped.update({i: "about something else" for i in off})
+        sprays = [i for ids in placed.values() for i in ids if by_id[i]["kind"] in ("spray", "soil_application")]
+        near = {i for i in sprays if not _about(by_id[i], names) and _relative(by_id[i]["topic"], names)}
+        if near and any(_about({**by_id[i], "text": "", "applies_to": ""}, names) for i in sprays if i not in near):
+            for h in placed:
+                placed[h] = [i for i in placed[h] if i not in near]
+            dropped.update({i: "for a related pest" for i in near})
     central_dropped = []
     for h, ids in placed.items():
         if any(by_id[i]["tier"] != "central" for i in ids):
@@ -1205,16 +1214,59 @@ def spray_note_pages(db, found: list[dict]) -> list[dict]:
     return out
 
 
+PRACTICE_KINDS = ("sowing_time", "spacing", "cultural", "caution", "rule", "biological")
+_PRACTICE_PAGE = re.compile(r"(?i)sowing and spacing|time of sowing|sowing time|complete the sowing|"
+                            r"excessive use of nitrogen|natural enem")
+
+
+def practice_pages(db, found: list[dict], structure: dict) -> list[dict]:
+    if not re.search(r"(?i)pest|disease|weed", structure.get("domain", "")):
+        return []
+    sprays = [f for f in found if f["kind"] == "spray" and f["product"] and f.get("tier", "state") != "central"]
+    if not sprays:
+        return []
+    counts: dict[str, int] = {}
+    for f in sprays:
+        counts[f["document_id"]] = counts.get(f["document_id"], 0) + 1
+    doc_id = max(counts, key=counts.get)
+    mine = [f for f in sprays if f["document_id"] == doc_id]
+    first, last = min(f["page"] for f in mine), max(f["page"] for f in mine)
+    out = []
+    for r in db.execute("SELECT page_number, text FROM pages WHERE document_id=? AND page_number BETWEEN ? AND ? "
+                        "ORDER BY page_number DESC", (doc_id, max(first - 10, last - 16, 1), last + 3)):
+        if _PRACTICE_PAGE.search(r["text"] or ""):
+            out.append({"document_id": doc_id, "page": r["page_number"], "title": mine[0].get("title", ""),
+                        "tier": "state"})
+    return out[:4]
+
+
 def _volume_notes(found: list[dict]) -> list[dict]:
     sprayed = {f["document_id"] for f in found if f["kind"] == "spray" and f.get("product") and not f.get("water")}
     return [f for f in found if f["document_id"] in sprayed and not f.get("product")
             and _SPRAY_VOLUME.search(f["text"]) and re.search(r"\d", f["text"])]
 
 
+_GENERAL = {"insecticide", "fungicide", "herbicide", "pesticide", "chemical", "spray", "spraying", "subsequent", "control",
+            "management", "complex", "pest", "insect", "disease", "weed", "general", "application", "use", "repeat", "all",
+            "for", "in", "crop", "precaution", "resistance"}
+
+
+def _general_topic(topic: str, names: list[list[str]]) -> bool:
+    words = _tokens(topic) - _GENERAL
+    return any(words <= {w.rstrip("s") for w in name} for name in names or [[]])
+
+
+def _relative(topic: str, names: list[list[str]]) -> bool:
+    words = _tokens(topic) - _GENERAL
+    return any(len(name) > 1 and name[-1].rstrip("s") in words and not words <= {w.rstrip("s") for w in name}
+               and not {w.rstrip("s") for w in name} <= words for name in names)
+
+
 def _table_notes(found: list[dict], placed: set[str], names: list[list[str]]) -> list[dict]:
     pages = {(f["document_id"], f["page"]) for f in found if f["id"] in placed and writing.is_product(f)}
     return [f for f in found if f["kind"] in ("caution", "rule") and f["id"] not in placed
-            and (f["document_id"], f["page"]) in pages and (not f["topic"] or _about(f, names))
+            and (f["document_id"], f["page"]) in pages and (
+                not f["topic"] or _about(f, names) or _general_topic(f["topic"], names))
             and re.search(r"(?i)\b(?:do not|never|avoid|repeat)\b", f["text"])][:5]
 
 
@@ -1319,9 +1371,13 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
     found = load(client, db, cited, model)
     extra = [c for c in linked_tables(db, crop, question, cited, structure, found) + spray_note_pages(db, found)
              if (c["document_id"], c["page"]) not in {(x["document_id"], x["page"]) for x in cited}]
-    if extra:
-        cited = cited + extra
-        found = load(client, db, cited, model)
+    have = {(c["document_id"], c["page"]) for c in cited + extra}
+    practice = [c for c in practice_pages(db, found, structure) if (c["document_id"], c["page"]) not in have]
+    if extra or practice:
+        only = {(c["document_id"], c["page"]) for c in practice}
+        cited = cited + extra + practice
+        found = [f for f in load(client, db, cited, model)
+                 if (f["document_id"], f["page"]) not in only or f["kind"] in PRACTICE_KINDS]
     mine = [f for f in found if not _other_crop(f, crop, question)]
     mine = [f for f in mine if f["id"] not in _ruled_out(mine, question, crop)]
     plan = place(client, question, crop, mine, headings_of(structure), model) if mine else {}
@@ -1334,7 +1390,7 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
     weeds = re.compile(r"(?i)weed|herbicid|emergence")
     notes = [f for f in _volume_notes(mine) if (weeds.search(question) or not weeds.search(" ".join(
         (f["topic"], f["applies_to"], f["text"], f["quote"])))) and not any(f["id"] in ids for _, _, ids in report["sections"])]
-    notes = notes[:2] + _table_notes(mine, {i for _, _, ids in report["sections"] for i in ids},
+    notes = notes[:6] + _table_notes(mine, {i for _, _, ids in report["sections"] for i in ids},
                                      topic_names(question, crop))
     if added or (chem and notes):
         mine = mine + added
@@ -1364,9 +1420,12 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
                              ready and f["kind"] == "spray" and f["product"] and not f["dose"])],
                          "ready_facts": [f for f in group if f["id"] in done]})
     written, issues = {}, []
+    pest = next((v for k, v in (plan.get("fill") or {}).items() if isinstance(v, str)
+                 and re.search(r"(?i)pest|insect|disease|weed", k)), "")
+    local = local_names.local_for(re.sub(r"\s*\(.*$", "", pest), local_names.load())
     if sections:
         written, issues = writing.write(client, question, crop, sections, report["number"], structure.get("rules", []),
-                                        answer_sop.model_answer(structure.get("id", 0)), model, asked=asked)
+                                        answer_sop.model_answer(structure.get("id", 0)), model, asked=asked, local=local)
     report["issues"] = [{k: v for k, v in i.items() if k != "fact"} for i in issues]
     report["marks"] = [{k: f[k] for k in ("document_id", "page", "quote", "text", "product", "ingredient", "dose")}
                        for f in placed] + [
@@ -1389,11 +1448,16 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
             if re.search(r"(?i)how to identify", raw) and not ids:
                 out += [shown, "{fill: identification - the book pages used do not describe it}", ""]
             continue
-        note = _notes([r for r in made if r["text"] in lines], table)
+        if re.search(r"(?i)how to identify", raw) and re.search(r"(?i)insect|pest", structure.get("domain", "")) \
+                and not _LOOKS.search(" ".join(lines)):
+            lines.append("{fill: what the eggs, larvae and adults look like - the book pages used do not describe them}")
+        note = _notes([r for r in made if r["text"].split("\n")[0] in lines], table)
         out += [shown] + lines + ([note] if note else []) + [""]
     return agent.with_fixed_lines("\n".join(out).strip(), structure), sources, report
 
 
+_LOOKS = re.compile(r"(?i)\b(?:white|brown|green\w*|black\w*|yellow\w*|pink(?! boll)|red\w*|gr[ea]y\w*|orange|colou?r\w*|"
+                    r"hair\w*|stripe\w*|mm|cm)\b")
 _REF = re.compile(r"\[(\d+)\]")
 
 
@@ -1405,6 +1469,9 @@ def marks(answer: str, places: dict[int, tuple[str, int]], facts: list[dict]) ->
         line_at = answer.rfind("\n", 0, m.start()) + 1
         line_end = answer.find("\n", m.end())
         line = answer[line_at:line_end if line_end >= 0 else len(answer)]
+        if line.endswith(":"):
+            items = re.match(r"(?:\n• [^\n]*)+", answer[line_end:]) if line_end >= 0 else None
+            line += items.group(0) if items else ""
         at = m.start() - line_at
         registered = [f for f in here if highlight.REGISTERED.match(f["quote"])]
         if registered:
