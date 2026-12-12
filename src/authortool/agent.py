@@ -480,7 +480,8 @@ PICK_SYSTEM = """Classify a farmer's question into the one answer structure that
 - Decide what the farmer mainly wants (identify a problem, its cause, control it, a dose, a variety, a price, \
 a scheme...), then the domain, then the sub-category. "(use when: ...)" notes tell similar ones apart.
 - Translate local names first (e.g. peeli kungi = yellow rust, a fungal disease; bona rog = dwarf disease, \
-a viral disease; gobh di sundi = stem borer, an insect). A disease's type decides the structure: viral or \
+a viral disease; gobh di sundi = stem borer, an insect). "Names" gives what a local name means: a weed is \
+never a disease or an insect. A disease's type decides the structure: viral or \
 bacterial diseases are not fungal.
 - If the farmer names the disease or pest and asks how to control it, use the control structure, not the \
 identification one.
@@ -493,9 +494,11 @@ FALLBACK_STRUCTURE = {"id": 0, "domain": "General", "category": "", "sub_categor
 def pick_structure(client, question: str, crop: str, structures: list[dict], model: str | None = None) -> dict:
     if not structures:
         return FALLBACK_STRUCTURE
+    names = "; ".join(local_names.mentioned(question, local_names.load()))
     resp = _call(client, model=model or DRAFT_MODEL, max_tokens=2000, system=PICK_SYSTEM,
                  messages=[{"role": "user", "content": f"Structures:\n{answer_sop.menu(structures)}\n\n"
-                                                       f"Question: {question}\nCrop: {crop or 'not stated'}"}],
+                                                       f"Question: {question}\nCrop: {crop or 'not stated'}"
+                                                       + (f"\nNames: {names}" if names else "")}],
                  extra_body={"output_config": {"effort": DRAFT_EFFORT}})
     text = "".join(b.text for b in resp.content if b.type == "text")
     by_id = {s["id"]: s for s in structures}

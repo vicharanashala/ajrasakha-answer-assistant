@@ -57,3 +57,33 @@ def lookup(term: str, entries: list[dict], limit: int = 12) -> list[dict]:
             scored.append((best, e))
     scored.sort(key=lambda x: -x[0])
     return [e for _, e in scored[:limit]]
+
+
+_JOINING = re.compile(r"\b(?:di|da|de|ki|ka|ke|wali|wala|wale)\b")
+
+
+def _bare(text: str) -> str:
+    return " ".join(_JOINING.sub(" ", text).split())
+
+
+def matches(question: str, entries: list[dict]) -> dict[str, list[tuple[str, str]]]:
+    said, bare = f" {_norm(question)} ", f" {_bare(_norm(question))} "
+    found: dict[str, list[tuple[str, str]]] = {}
+    for e in entries:
+        if e["type"] in ("", "crop"):
+            continue
+        for form in re.split(r"[,/;()]", e["local_name"]) + [e["native_script"]]:
+            name = _bare(_norm(form))
+            if len(name) < 4 or f" {name} " not in bare:
+                continue
+            if " " not in name and re.search(rf" (?:d[iae]|k[iae]|wal[iae]) {re.escape(name)} ", said):
+                continue
+            meaning = (e["standard_name"], e["type"])
+            if meaning not in found.setdefault(name, []):
+                found[name].append(meaning)
+    return {n: m for n, m in found.items() if not any(n != o and f" {n} " in f" {o} " for o in found)}
+
+
+def mentioned(question: str, entries: list[dict]) -> list[str]:
+    return [f"{n} = " + " or ".join(f"{name} ({kind})" for name, kind in m[:4])
+            for n, m in matches(question, entries).items()]
