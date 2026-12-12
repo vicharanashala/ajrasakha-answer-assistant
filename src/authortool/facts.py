@@ -476,6 +476,49 @@ def _with_ingredients(found: list[dict]) -> None:
                 f["ingredient"] = names[0]
 
 
+def _with_basis(found: list[dict]) -> None:
+    known: dict[tuple, set] = {}
+    key = lambda f: (f["document_id"], _plain(f["crop"]), _brand(f), _plain(f["dose"]))
+    for f in found:
+        if f["product"] and f["dose"] and f["basis"]:
+            known.setdefault(key(f), set()).add((f["basis"], f["water"]))
+    for f in found:
+        got = known.get(key(f), set()) if f["kind"] == "spray" and f["product"] and not f["basis"] else set()
+        if len(got) == 1:
+            f["basis"], water = next(iter(got))
+            f["water"] = f["water"] or water
+
+
+_QUOTE_FLAG = re.compile(r"^(?:quote is not on the page|number [\d.]+ is not in the quote)$")
+
+
+def _settled(f: dict, page: str, width: int = 1200) -> bool:
+    numbers = set(_NUM.findall(" ".join(f[k] for k in ("dose", "water", "timing", "text"))))
+    words = _words(f["text"] + " " + f["topic"] + " " + f["product"])
+    if not numbers or not words:
+        return not numbers
+    text = _plain(page)
+    for at in range(0, max(1, len(text) - width // 2), width // 4):
+        window = text[at:at + width]
+        if all(agent._number_on(window, n) for n in numbers) and \
+                len(words & _words(window)) / len(words) >= 0.6:
+            return True
+    return False
+
+
+def _clear_flags(db, found: list[dict]) -> None:
+    pages: dict[tuple, str] = {}
+    for f in found:
+        doubts = [x for x in f.get("flags", []) if _QUOTE_FLAG.match(x)]
+        if not doubts:
+            continue
+        key = (f["document_id"], f["page"])
+        if key not in pages:
+            pages[key] = agent.page_text(db, *key)
+        if _settled(f, pages[key]):
+            f["flags"] = [x for x in f["flags"] if x not in doubts]
+
+
 def load(client, db, cited: list[dict], model: str | None = None, workers: int = 4) -> list[dict]:
     wanted = list({(c["document_id"], c["page"]): c for c in cited
                    if c.get("document_id") and not _MAJOR_USES.search(c.get("title", ""))}.values())
@@ -494,6 +537,8 @@ def load(client, db, cited: list[dict], model: str | None = None, workers: int =
     for n, f in enumerate(out, 1):
         f["id"] = str(n)
     _with_ingredients(out)
+    _with_basis(out)
+    _clear_flags(db, out)
     return out
 
 
