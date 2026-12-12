@@ -200,22 +200,25 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
             if chosen is None:
                 chosen = agent.pick_structure(client, request.question, request.crop, structures)
             from_facts = os.getenv("AUTHORTOOL_WRITER", "facts") == "facts"
-            added = []
+            added, shown = [], []
             if from_facts:
                 cited = [{k: p[k] for k in ("document_id", "page", "title", "tier")} for p in pages]
                 conn = db()
                 try:
-                    answer, used, _ = facts.draft(client, request.question, request.crop, cited, chosen, conn)
+                    answer, used, report = facts.draft(client, request.question, request.crop, cited, chosen, conn)
                 finally:
                     conn.close()
-                answer, added = facts.onto(answer, used, [(s.document_id, s.page) for s in request.sources])
+                given = [(s.document_id, s.page) for s in request.sources]
+                answer, added = facts.onto(answer, used, given)
+                places = dict(enumerate(given + [(a["document_id"], a["page"]) for a in added], 1))
+                shown = facts.marks(answer, places, report["marks"])
             else:
                 answer = agent.draft(client, request.question, request.crop, pages, state=request.state,
                                      structure=chosen)
         except RuntimeError as error:
             raise HTTPException(503, str(error)) from None
         return {"answer": answer, "structure": {k: chosen[k] for k in ("id", "domain", "sub_category")},
-                "added_sources": added, "from_facts": from_facts}
+                "added_sources": added, "from_facts": from_facts, "marks": shown}
 
     drafts: dict[str, dict] = {}
 

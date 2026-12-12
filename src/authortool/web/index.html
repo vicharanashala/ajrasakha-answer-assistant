@@ -482,7 +482,8 @@ async function makeDraft(turn, structureId) {
     const used = [...new Set([...d.answer.matchAll(/\[(\d+)\]/g)].map(m => +m[1]))].filter(n => turn.sources[n - 1]).sort((a, b) => a - b);
     const shown = new Map(used.map((n, i) => [n, i + 1]));
     const refs = used.map(n => `[${shown.get(n)}] ${turn.sources[n - 1].title}, PDF page ${turn.sources[n - 1].page}`).join("\n");
-    const body = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => shown.has(+n) ? `<a class="ref" data-n="${n}" title="Open source ${shown.get(+n)}">[${shown.get(+n)}]</a>` : m);
+    let k = -1;
+    const body = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => (k++, shown.has(+n)) ? `<a class="ref" data-n="${n}" data-k="${k}" title="Open source ${shown.get(+n)}">[${shown.get(+n)}]</a>` : m);
     out.innerHTML = `<h3>Answer</h3>
       <div class="meta">SOP answer format used (change it if wrong, the answer is rewritten):<br>
         <select data-struct style="max-width:100%">${d.structure.id ? "" : '<option value="0" selected>General answer</option>'}${opts}</select></div>
@@ -497,7 +498,8 @@ async function makeDraft(turn, structureId) {
       if (!n) return;
       const cards = turn.box.querySelectorAll(".cite");
       cards.forEach(x => x.classList.remove("on")); cards[n - 1]?.classList.add("on");
-      openCite(turn.sources[n - 1]);
+      const c = turn.sources[n - 1];
+      openCite({...c, quote: (d.marks || [])[e.target.dataset.k] || c.quote});
     };
     out.querySelector("[data-copy]").onclick = e => { navigator.clipboard?.writeText(ans.innerText + "\n\nSources:\n" + refs); e.target.textContent = "Copied"; };
     out.querySelector("[data-redo]").onclick = () => makeDraft(turn, +sel.value);
@@ -523,7 +525,7 @@ function updateAddButton() {
 function draw() {
   if (!view) return;
   const onCited = view.page === view.citedPage;
-  const src = `/api/documents/${view.doc}/pages/${view.page}.png?dpi=130` + (onCited && view.quote ? `&quote=${encodeURIComponent(view.quote.slice(0, 2000))}` : "");
+  const src = `/api/documents/${view.doc}/pages/${view.page}.png?dpi=130` + (onCited && view.quote ? `&quote=${encodeURIComponent(view.quote.slice(0, 4000))}` : "");
   $("#vt").textContent = view.title + (view.tier === "central" ? "  (central)" : "");
   $("#nav").hidden = false; $("#pdf").hidden = false;
   $("#pnum").textContent = view.pages;
