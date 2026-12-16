@@ -33,7 +33,10 @@ def _load(kind: str, name: str):
             except OSError as err:
                 raise Unavailable(f"model {name} is not in the local Hugging Face cache") from err
             model.eval()
-            torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
+            if torch.cuda.is_available():
+                model = model.half().to("cuda")
+            else:
+                torch.set_num_threads(max(1, (os.cpu_count() or 2) - 1))
             _cache[key] = (tok, model, torch)
         return _cache[key]
 
@@ -45,11 +48,14 @@ class Encoder:
 
     def encode(self, texts: list[str], batch: int = 8) -> np.ndarray:
         out = []
+        device = next(self.model.parameters()).device
+        if device.type == "cuda":
+            batch = max(batch, 32)
         with self.torch.inference_mode():
             for i in range(0, len(texts), batch):
                 enc = self.tok(texts[i:i + batch], padding=True, truncation=True, max_length=MAX_TOKENS,
-                               return_tensors="pt")
+                               return_tensors="pt").to(device)
                 cls = self.model(**enc).last_hidden_state[:, 0]
-                out.append(self.torch.nn.functional.normalize(cls, dim=-1).float().numpy())
+                out.append(self.torch.nn.functional.normalize(cls, dim=-1).float().cpu().numpy())
         return np.vstack(out) if out else np.zeros((0, 1024), dtype=np.float32)
 

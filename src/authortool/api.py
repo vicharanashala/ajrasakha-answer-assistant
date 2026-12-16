@@ -4,15 +4,17 @@ import base64
 import os
 import re
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Literal
 from urllib.parse import quote as urlquote
 
 import pymupdf
 from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, HTMLResponse, Response, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
-from . import answer_sop, catalog, citations, config, highlight, parse, retrieve, store
+from . import answer_sop, catalog, citations, config, highlight, parse, retrieve, store, votes
 
 
 class AskRequest(BaseModel):
@@ -38,6 +40,27 @@ class DraftRequest(BaseModel):
     state: str = ""
     sources: list[SourceRef]
     structure_id: int | None = None
+    method: Literal["current", "simple", "both"] = "current"
+
+
+class AnswerRequest(BaseModel):
+    question: str = Field(min_length=3, max_length=4000)
+    crop: str = Field("", max_length=200)
+    state: str = Field("Punjab", max_length=100)
+    model: Literal["", "minimax", "claude", "openai"] = ""
+
+
+class Vote(BaseModel):
+    choice: Literal["current", "simple", "same", "neither"]
+    question: str = Field(max_length=4000)
+    state: str = Field("", max_length=100)
+    crop: str = Field("", max_length=200)
+    structure: str = Field("", max_length=400)
+    name: str = Field("", max_length=100)
+    note: str = Field("", max_length=4000)
+    current: str = Field("", max_length=60000)
+    simple: str = Field("", max_length=60000)
+    sources: list[str] = Field(default_factory=list, max_length=200)
 
 
 class EvidenceRequest(BaseModel):
@@ -98,7 +121,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
     def health():
         return {"ok": True}
 
-    @app.get("/", response_class=HTMLResponse)
+    @app.get("/old", response_class=HTMLResponse)
     def home():
         return (Path(__file__).parent / "web" / "index.html").read_text(encoding="utf-8")
 
@@ -175,7 +198,7 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
 
     @app.post("/api/draft")
     def make_draft(request: DraftRequest):
-        from . import agent, facts
+        from . import agent, facts, simple
         if not request.sources:
             raise HTTPException(422, "Approve at least one source first")
         conn = db()
@@ -199,26 +222,72 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
             chosen = next((s for s in structures if s["id"] == request.structure_id), None)
             if chosen is None:
                 chosen = agent.pick_structure(client, request.question, request.crop, structures)
-            from_facts = os.getenv("AUTHORTOOL_WRITER", "facts") == "facts"
-            added, shown = [], []
-            if from_facts:
-                cited = [{k: p[k] for k in ("document_id", "page", "title", "tier")} for p in pages]
-                conn = db()
-                try:
-                    answer, used, report = facts.draft(client, request.question, request.crop, cited, chosen, conn)
-                finally:
-                    conn.close()
-                given = [(s.document_id, s.page) for s in request.sources]
-                answer, added = facts.onto(answer, used, given)
-                places = dict(enumerate(given + [(a["document_id"], a["page"]) for a in added], 1))
-                shown = facts.marks(answer, places, report["marks"])
-            else:
-                answer = agent.draft(client, request.question, request.crop, pages, state=request.state,
-                                     structure=chosen)
         except RuntimeError as error:
             raise HTTPException(503, str(error)) from None
-        return {"answer": answer, "structure": {k: chosen[k] for k in ("id", "domain", "sub_category")},
-                "added_sources": added, "from_facts": from_facts, "marks": shown}
+        given = [(s.document_id, s.page) for s in request.sources]
+        cited = [{k: p[k] for k in ("document_id", "page", "title", "tier")} for p in pages]
+
+        def placed(answer, used, found):
+            answer, added = facts.onto(answer, used, given)
+            places = dict(enumerate(given + [(a["document_id"], a["page"]) for a in added], 1))
+            return {"answer": answer, "added_sources": added, "marks": facts.marks(answer, places, found)}
+
+        def current():
+            if os.getenv("AUTHORTOOL_WRITER", "facts") != "facts":
+                answer = agent.draft(client, request.question, request.crop, pages, state=request.state,
+                                     structure=chosen)
+                return {"answer": answer, "added_sources": [], "marks": []}
+            conn = db()
+            try:
+                answer, used, report = facts.draft(client, request.question, request.crop, list(cited), chosen, conn)
+            finally:
+                conn.close()
+            return placed(answer, used, report["marks"])
+
+        def one_step():
+            conn = db()
+            try:
+                return placed(*simple.draft(client, request.question, request.crop, request.state, list(cited), chosen,
+                                            structures, conn, files))
+            finally:
+                conn.close()
+
+        writers = {"current": current, "simple": one_step}
+        structure = {k: chosen[k] for k in ("id", "domain", "sub_category")}
+        if request.method != "both":
+            try:
+                return {"structure": structure, "method": request.method, **writers[request.method]()}
+            except RuntimeError as error:
+                raise HTTPException(503, str(error)) from None
+
+        def attempt(method):
+            try:
+                return {"method": method, **writers[method]()}
+            except Exception as error:
+                return {"method": method, "error": str(error) or type(error).__name__}
+        conn = db()
+        try:
+            facts.load(client, conn, cited)
+        except RuntimeError as error:
+            raise HTTPException(503, str(error)) from None
+        finally:
+            conn.close()
+        with ThreadPoolExecutor(2) as pool:
+            return {"structure": structure, "method": "both", "drafts": list(pool.map(attempt, writers))}
+
+    @app.post("/api/votes")
+    def add_vote(request: Vote):
+        votes.save(request.model_dump())
+        return votes.counts(votes.load())
+
+    @app.get("/api/votes")
+    def vote_counts():
+        return votes.counts(votes.load())
+
+    @app.get("/api/votes.csv")
+    def vote_sheet():
+        return Response(votes.to_csv(votes.load()), media_type="text/csv; charset=utf-8",
+                        headers={"Content-Disposition": 'attachment; filename="answer-votes.csv"'})
 
     drafts: dict[str, dict] = {}
 
@@ -246,6 +315,49 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
         if not got:
             return {"done": False}
         drafts.pop(job, None)
+        if got["status"] != 200:
+            raise HTTPException(got["status"], got["body"]["detail"])
+        return {"done": True, **got["body"]}
+
+    answers: dict[str, dict] = {}
+
+    @app.get("/", response_class=HTMLResponse)
+    @app.get("/new", response_class=HTMLResponse)
+    def new_page():
+        return (Path(__file__).parent / "web" / "new.html").read_text(encoding="utf-8")
+
+    @app.get("/api/models")
+    def models():
+        from .answerer import llm
+        return llm.available()
+
+    @app.post("/api/answer/start")
+    def start_answer(request: AnswerRequest):
+        import threading
+        from .answerer import pipeline
+        job = secrets.token_hex(8)
+        answers[job] = {}
+
+        def run():
+            conn = db()
+            try:
+                answers[job] = {"status": 200, "body": pipeline.answer(conn, request.question, request.crop,
+                                                                       request.state, request.model or None)}
+            except Exception as error:
+                answers[job] = {"status": 503, "body": {"detail": str(error) or type(error).__name__}}
+            finally:
+                conn.close()
+        threading.Thread(target=run, daemon=True).start()
+        return {"job": job}
+
+    @app.get("/api/answer/{job}")
+    def answer_result(job: str):
+        got = answers.get(job)
+        if got is None:
+            raise HTTPException(404, "This answer is no longer available. Ask again.")
+        if not got:
+            return {"done": False}
+        answers.pop(job, None)
         if got["status"] != 200:
             raise HTTPException(got["status"], got["body"]["detail"])
         return {"done": True, **got["body"]}

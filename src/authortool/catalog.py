@@ -12,7 +12,7 @@ from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_ope
 
 ENGLISH = {"eng", "en", "english"}
 UNIQUE_ID = re.compile(r"^[0-9a-f]{24}$")
-TIERS = {"state": "state", "central": "central", "district": "district"}
+TIERS = {"state": "state", "central": "central", "district": "district", "general": "general"}
 
 
 @dataclass(frozen=True)

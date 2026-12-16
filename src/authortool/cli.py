@@ -89,7 +89,21 @@ def _build_library(args) -> None:
     from . import library
     with store.session() as db:
         print(json.dumps(library.build(db, Path(args.registry), Path(args.snapshot), workers=args.workers,
-                                       limit=args.limit, log=lambda m: print(m, flush=True))))
+                                       limit=args.limit, log=lambda m: print(m, flush=True), unscoped="labels" if args.labels else args.all)))
+
+
+def _build_translated(args) -> None:
+    from . import library
+    with store.session() as db:
+        print(json.dumps(library.build_translated(db, Path(args.snapshot), workers=args.workers,
+                                                  log=lambda m: print(m, flush=True))))
+
+
+def _build_reviewed(args) -> None:
+    from . import library
+    with store.session() as db:
+        print(json.dumps(library.build_reviewed(db, Path(args.snapshot), workers=args.workers,
+                                                log=lambda m: print(m, flush=True))))
 
 
 def main(argv=None) -> int:
@@ -131,7 +145,17 @@ def main(argv=None) -> int:
     bl.add_argument("--snapshot", default=str(config.SNAPSHOT))
     bl.add_argument("--workers", type=int, default=4)
     bl.add_argument("--limit", type=int)
+    bl.add_argument("--all", action="store_true", help="Also fetch English documents with no state or central scope")
+    bl.add_argument("--labels", action="store_true", help="Also fetch documents labelled non-English and keep those whose text is English")
     bl.set_defaults(fn=_build_library)
+    bt = sub.add_parser("build-translated", help="Fetch PoP documents with an English translation and store the translation")
+    bt.add_argument("--snapshot", default=str(config.SNAPSHOT))
+    bt.add_argument("--workers", type=int, default=4)
+    bt.set_defaults(fn=_build_translated)
+    br = sub.add_parser("build-reviewed", help="Fetch the expert-reviewed English translations and store them")
+    br.add_argument("--snapshot", default=str(config.SNAPSHOT))
+    br.add_argument("--workers", type=int, default=4)
+    br.set_defaults(fn=_build_reviewed)
     iv = sub.add_parser("index-vectors", help="Embed passages that have no vector yet (local model)")
     iv.set_defaults(fn=_index_vectors)
     args = ap.parse_args(argv)
