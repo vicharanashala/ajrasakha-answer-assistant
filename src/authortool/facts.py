@@ -99,13 +99,11 @@ period, scouting, clean cultivation, precautions) also help against the named on
 when the book gives it for a different weed, pest or disease.
 - Drop a fact that only points to another table, page or section of a book, or only says that a programme exists."""
 
-SAFETY = ["Wear gloves, a mask, full-sleeved clothing and proper footwear while handling and spraying pesticides.",
-          "Do not eat, drink or smoke while spraying.",
-          "Spray in calm weather, in the morning or evening.",
-          "Use only the recommended dose and volume of water.",
-          "Keep children and livestock away from the field until the spray has dried.",
-          "Wash hands, face and the sprayer thoroughly after spraying.",
-          "Avoid spraying near water sources and in areas where bees are active."]
+SAFETY = ("Wear gloves, a mask, full-sleeved clothing and proper footwear while handling and spraying pesticides, and do not "
+          "eat, drink or smoke during the work. Spray in calm weather, in the morning or evening, with only the "
+          "recommended dose and volume of water, and keep away from water sources and places where bees are active. Keep "
+          "children and livestock out of the field until the spray has dried, and wash your hands, face and the sprayer "
+          "thoroughly afterwards.")
 
 _NUM = re.compile(r"\d+(?:\.\d+)?")
 _LEADING_ZERO = re.compile(r"(?<![\d.,])0\d+(?![\d.])")
@@ -893,7 +891,7 @@ def compose(question: str, crop: str, facts: list[dict], structure: dict, plan: 
         shown = filled(h)
         if re.search(r"(?i)stay safe|safety", h):
             if sprays:
-                out += [shown] + [f"{n}. {s}" for n, s in enumerate(SAFETY, 1)] + [""]
+                out += [shown] + [SAFETY] + [""]
             continue
         if re.search(r"(?i)conclusion", h):
             continue
@@ -1441,7 +1439,7 @@ def draft(client, question: str, crop: str, cited: list[dict], structure: dict, 
     for raw, shown, ids in [(r, s, i) for r, s, i in report["order"]]:
         if re.search(r"(?i)stay safe|safety", raw):
             if sprays:
-                out += [shown] + [f"{k}. {x}" for k, x in enumerate(SAFETY, 1)] + [""]
+                out += [shown] + [SAFETY] + [""]
             continue
         lines = list(body.get(_plain("conclusion" if re.search(r"(?i)conclusion", raw) else shown), []))
         if not lines:

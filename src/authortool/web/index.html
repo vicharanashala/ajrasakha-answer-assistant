@@ -127,6 +127,15 @@
   .answer:focus { border-color: var(--accent); }
   .answer a.ref { color: var(--accent); font-weight: 600; cursor: pointer; text-decoration: none; }
   .answer a.ref:hover { text-decoration: underline; }
+  .app.wide { grid-template-columns: 66% minmax(0, 1fr); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 10px; }
+  .pair section { min-width: 0; display: flex; flex-direction: column; }
+  .pair h4 { margin: 0 0 6px; font-size: 14px; }
+  .pair .answer { max-height: 72vh; overflow: auto; overflow-wrap: anywhere; }
+  .vote { margin-top: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+  .vote b { display: block; }
+  .vote input { flex: 1; min-width: 160px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px;
+                background: var(--bg); color: inherit; font: inherit; font-size: 13px; }
   .cite .note { font-size: 12px; color: var(--muted); margin-top: 4px; }
   .srchead { font-size: 15px; margin: 16px 0 2px; }
   .vadd { flex: none; }
@@ -156,7 +165,7 @@
   .sec { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; margin: 14px 0 2px; }
 
   @media (max-width: 860px) {
-    .app { grid-template-columns: 1fr; grid-template-rows: auto 60vh; }
+    .app, .app.wide { grid-template-columns: 1fr; grid-template-rows: auto 60vh; }
     .left { border-right: 0; border-bottom: 1px solid var(--line); }
     .thread { max-height: 60vh; }
   }
@@ -167,6 +176,11 @@
   <div class="brand"><i></i>Anvaya</div>
   <label>State <select id="state"></select></label>
   <label>Crop <input id="crop" placeholder="optional"></label>
+  <label>Answers <select id="method">
+    <option value="current">Current method</option>
+    <option value="simple">New simple method</option>
+    <option value="both">Compare both</option>
+  </select></label>
   <span id="warming" class="meta" hidden>Getting search ready (first start, about 1-2 min)…</span>
   <button class="ghost" id="libBtn" type="button">Library</button>
 </header>
@@ -456,57 +470,139 @@ async function loadStructures() {
   return structuresList;
 }
 
+const METHODS = {current: "Current method", simple: "New simple method"};
+const methodPick = $("#method");
+methodPick.value = METHODS[localStorage.getItem("method")] ? localStorage.getItem("method") : "both";
+methodPick.onchange = () => localStorage.setItem("method", methodPick.value);
+
+async function runDraft(body) {
+  const r0 = await fetch("/api/draft/start", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const job = await r0.json();
+  if (!r0.ok) throw new Error(job.detail || r0.statusText);
+  for (;;) {
+    await new Promise(done => setTimeout(done, 3000));
+    const r = await fetch(`/api/draft/${job.job}`);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.detail || r.statusText);
+    if (d.done) return d;
+  }
+}
+
+function draftProblem(message) {
+  return `Could not draft: ${esc(/connection|timeout|timed out/i.test(message) ? "the AI service did not respond, try again." : message)}`;
+}
+
+function fillAnswer(turn, el, d, sources) {
+  const used = [...new Set([...d.answer.matchAll(/\[(\d+)\]/g)].map(m => +m[1]))].filter(n => sources[n - 1]).sort((a, b) => a - b);
+  const shown = new Map(used.map((n, i) => [n, i + 1]));
+  let k = -1;
+  el.innerHTML = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => (k++, shown.has(+n)) ? `<a class="ref" data-n="${n}" data-k="${k}" title="Open source ${shown.get(+n)}">[${shown.get(+n)}]</a>` : m);
+  el.onclick = e => {
+    const n = e.target.dataset?.n;
+    if (!n) return;
+    const c = sources[n - 1];
+    const at = turn.sources.findIndex(s => s.document_id === c.document_id && s.page === c.page);
+    const cards = turn.box.querySelectorAll(".cite");
+    cards.forEach(x => x.classList.remove("on")); cards[at]?.classList.add("on");
+    openCite({...c, quote: (d.marks || [])[e.target.dataset.k] || c.quote});
+  };
+  const refs = used.map(n => `[${shown.get(n)}] ${sources[n - 1].title}, PDF page ${sources[n - 1].page}`);
+  return {refs, text: el.innerText};
+}
+
+function copyAnswer(button, el, refs) {
+  navigator.clipboard?.writeText(el.innerText + "\n\nSources:\n" + refs.join("\n"));
+  button.textContent = "Copied";
+}
+
 async function makeDraft(turn, structureId) {
   const out = turn.box.querySelector(".draft"), btn = turn.box.querySelector('[data-act="draft"]');
+  const method = methodPick.value, both = method === "both", given = [...turn.sources];
   turn.box.querySelector(".finder").hidden = true;
   out.hidden = false; btn.disabled = true;
+  document.querySelector(".app").classList.toggle("wide", both);
   out.scrollIntoView({behavior: "smooth", block: "nearest"});
-  out.innerHTML = `<h3>Answer</h3><div class="meta">Writing the answer from the ${turn.sources.length} sources below… (about 1-3 minutes)</div>`;
+  out.innerHTML = `<h3>${both ? "Two answers" : "Answer"}</h3><div class="meta">Writing ${both ? "two answers" : "the answer"} from the ${given.length} sources below… (about 1-3 minutes)</div>`;
   try {
-    const r0 = await fetch("/api/draft/start", {method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({question: turn.asked ? `${turn.question}\n(Understood as: ${turn.asked})` : turn.question, crop: turn.crop, state: turn.state, structure_id: structureId || null,
-                            sources: turn.sources.map(s => ({document_id: s.document_id, page: s.page}))})});
-    const job = await r0.json();
-    if (!r0.ok) throw new Error(job.detail || r0.statusText);
-    let d;
-    for (;;) {
-      await new Promise(done => setTimeout(done, 3000));
-      const r = await fetch(`/api/draft/${job.job}`);
-      d = await r.json();
-      if (!r.ok) throw new Error(d.detail || r.statusText);
-      if (d.done) break;
-    }
-    for (const s of d.added_sources || []) turn.sources.push(s);
+    const d = await runDraft({question: turn.asked ? `${turn.question}\n(Understood as: ${turn.asked})` : turn.question,
+      crop: turn.crop, state: turn.state, structure_id: structureId || null, method,
+      sources: given.map(s => ({document_id: s.document_id, page: s.page}))});
     const all = await loadStructures();
     const opts = all.map(s => `<option value="${s.id}" ${s.id === d.structure.id ? "selected" : ""}>${esc(s.domain + " › " + s.sub_category)}${s.detailed ? "" : " (outline only)"}</option>`).join("");
-    const used = [...new Set([...d.answer.matchAll(/\[(\d+)\]/g)].map(m => +m[1]))].filter(n => turn.sources[n - 1]).sort((a, b) => a - b);
-    const shown = new Map(used.map((n, i) => [n, i + 1]));
-    const refs = used.map(n => `[${shown.get(n)}] ${turn.sources[n - 1].title}, PDF page ${turn.sources[n - 1].page}`).join("\n");
-    let k = -1;
-    const body = esc(d.answer).replace(/\[(\d+)\]/g, (m, n) => (k++, shown.has(+n)) ? `<a class="ref" data-n="${n}" data-k="${k}" title="Open source ${shown.get(+n)}">[${shown.get(+n)}]</a>` : m);
-    out.innerHTML = `<h3>Answer</h3>
-      <div class="meta">SOP answer format used (change it if wrong, the answer is rewritten):<br>
-        <select data-struct style="max-width:100%">${d.structure.id ? "" : '<option value="0" selected>General answer</option>'}${opts}</select></div>
-      <div class="answer" contenteditable="true" spellcheck="false">${body}</div>
-      <div class="meta">Click [1], [2]… to see that page. You can edit the text. {fill: …} marks a value the books do not give.</div>
-      <div class="tools"><button class="ghost" type="button" data-copy>Copy answer</button>
-      <button class="ghost" type="button" data-redo>Redraft</button></div>`;
-    const sel = out.querySelector("[data-struct]"), ans = out.querySelector(".answer");
+    const format = `<div class="meta">SOP answer format used (change it if wrong, the answer is rewritten):<br>
+        <select data-struct style="max-width:100%">${d.structure.id ? "" : '<option value="0" selected>General answer</option>'}${opts}</select></div>`;
+    const help = `<div class="meta">Click [1], [2]… to see that page. You can edit the text. {fill: …} marks a value the books do not give.</div>`;
+    for (const x of both ? d.drafts : [d]) for (const s of x.added_sources || []) addSource(turn, s);
+    if (both) showPair(turn, out, d, given, format, help);
+    else {
+      out.innerHTML = `<h3>Answer</h3>${format}<div class="answer" contenteditable="true" spellcheck="false"></div>${help}
+        <div class="tools"><button class="ghost" type="button" data-copy>Copy answer</button>
+        <button class="ghost" type="button" data-redo>Redraft</button>
+        <button class="ghost" type="button" data-both>Compare both methods</button></div>`;
+      const ans = out.querySelector(".answer");
+      const {refs} = fillAnswer(turn, ans, d, [...given, ...(d.added_sources || [])]);
+      out.querySelector("[data-copy]").onclick = e => copyAnswer(e.target, ans, refs);
+      out.querySelector("[data-both]").onclick = () => { methodPick.value = "both"; methodPick.onchange(); makeDraft(turn, +sel.value); };
+    }
+    const sel = out.querySelector("[data-struct]");
     sel.onchange = () => makeDraft(turn, +sel.value);
-    ans.onclick = e => {
-      const n = e.target.dataset?.n;
-      if (!n) return;
-      const cards = turn.box.querySelectorAll(".cite");
-      cards.forEach(x => x.classList.remove("on")); cards[n - 1]?.classList.add("on");
-      const c = turn.sources[n - 1];
-      openCite({...c, quote: (d.marks || [])[e.target.dataset.k] || c.quote});
-    };
-    out.querySelector("[data-copy]").onclick = e => { navigator.clipboard?.writeText(ans.innerText + "\n\nSources:\n" + refs); e.target.textContent = "Copied"; };
     out.querySelector("[data-redo]").onclick = () => makeDraft(turn, +sel.value);
     out.scrollIntoView({behavior: "smooth", block: "start"});
   } catch (err) {
-    out.innerHTML = `<div class="reason">Could not draft: ${esc(/connection|timeout/i.test(err.message) ? "the AI service did not respond, try again." : err.message)}</div>`;
+    out.innerHTML = `<div class="reason">${draftProblem(err.message)}</div>`;
   } finally { btn.disabled = !turn.sources.length; }
+}
+
+function showPair(turn, out, d, given, format, help) {
+  const drafts = Math.random() < 0.5 ? [...d.drafts] : [...d.drafts].reverse();
+  const complete = drafts.every(x => !x.error);
+  out.innerHTML = `<h3>Two answers from the same sources</h3>${format}
+    <div class="pair">${drafts.map((x, i) => `<section data-side="${i}"><h4>Answer ${"AB"[i]}<span data-name></span></h4>
+      ${x.error ? `<div class="reason">${draftProblem(x.error)}</div>` : `<div class="answer" contenteditable="true" spellcheck="false"></div>
+      <div class="tools"><button class="ghost" type="button" data-copy>Copy answer ${"AB"[i]}</button></div>`}</section>`).join("")}</div>
+    ${help}
+    ${complete ? `<div class="vote"><b>Which answer is better?</b>
+      <div class="meta">The method names appear after you choose.</div>
+      <div class="tools"><input data-who maxlength="100" placeholder="Your name (optional)" aria-label="Your name">
+        <input data-why maxlength="4000" placeholder="Why? (optional)" aria-label="Why"></div>
+      <div class="tools"><button class="primary" type="button" data-choice="0">A is better</button>
+        <button class="primary" type="button" data-choice="1">B is better</button>
+        <button class="ghost" type="button" data-choice="same">About the same</button>
+        <button class="ghost" type="button" data-choice="neither">Neither is good</button></div>
+      <div class="meta" data-result role="status"></div></div>` : ""}
+    <div class="tools"><button class="ghost" type="button" data-redo>Redraft both</button></div>`;
+  const texts = {}, sources = new Set();
+  drafts.forEach((x, i) => {
+    if (x.error) return;
+    const side = out.querySelector(`[data-side="${i}"]`), el = side.querySelector(".answer");
+    const {refs, text} = fillAnswer(turn, el, x, [...given, ...(x.added_sources || [])]);
+    texts[x.method] = `${text}\n\nSources:\n${refs.join("\n")}`;
+    refs.forEach(s => sources.add(s.replace(/^\[\d+\] /, "")));
+    side.querySelector("[data-copy]").onclick = e => copyAnswer(e.target, el, refs);
+  });
+  if (!complete) return;
+  const who = out.querySelector("[data-who]"), why = out.querySelector("[data-why]"), result = out.querySelector("[data-result]");
+  const buttons = out.querySelectorAll("[data-choice]");
+  who.value = localStorage.getItem("voter") || "";
+  buttons.forEach(b => b.onclick = async () => {
+    buttons.forEach(x => x.disabled = true);
+    try {
+      const r = await fetch("/api/votes", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({
+        choice: drafts[b.dataset.choice]?.method || b.dataset.choice, name: who.value.trim(), note: why.value.trim(),
+        question: turn.question, state: turn.state, crop: turn.crop, structure: `${d.structure.domain} › ${d.structure.sub_category}`,
+        ...texts, sources: [...sources]})});
+      if (!r.ok) throw new Error(r.statusText);
+      const c = await r.json();
+      localStorage.setItem("voter", who.value.trim());
+      who.disabled = why.disabled = true;
+      drafts.forEach((x, i) => out.querySelector(`[data-side="${i}"] [data-name]`).textContent = `: ${METHODS[x.method]}`);
+      result.innerHTML = `Saved. So far: new simple method ${c.simple}, current method ${c.current}, same ${c.same}, neither ${c.neither}.
+        <a href="/api/votes.csv">Download all votes</a>`;
+    } catch {
+      buttons.forEach(x => x.disabled = false);
+      result.textContent = "Your choice was not saved. Please try again.";
+    }
+  });
 }
 
 function openCite(c) {
