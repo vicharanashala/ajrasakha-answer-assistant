@@ -2,153 +2,122 @@ from __future__ import annotations
 
 import json
 import re
+from . import pagemap, trace
+from .. import textnorm
 
-from . import llm, pagemap
-
-PLAN = """You plan the research for a farmer's question before anyone searches a library of farm handbooks.
-
-The answer must follow the team's answer structure (SOP): its numbered sections are given with what each must contain. \
-Return exactly one need per numbered section, with the same number and in the same order. Do not add, merge or drop \
-sections. Make each need specific to this question, crop and problem. Set applies=false only for a section that cannot \
-apply to this question at all (for example a local-name line when no local name is used); when unsure, it applies. For \
-Introduction, search for general information about the problem or practice asked (what it is, the damage it does).
-
-If no SOP is given, return 4 to 9 needs that an agricultural expert would cover for this question.
-
-Translate local names first (peeli kungi = yellow rust, gobh di sundi = stem borer, tela or chepa = aphid).
-
-Name the subject: the pest, disease, weed or deficiency the farmer asks about, with its other common and scientific \
-names. Leave it empty when the question is not about one.
-
-Each need has:
-- n: the section number
-- need: what must be found, specific to this crop and problem
-- applies: true or false
-- queries: 2 or 3 short search phrases of 2 to 6 words, in the words a handbook would use
-- done_when: what a page must say for this need to count as found
-
-Return only JSON: {"subject": ["name", "other name"], "needs": [{"n": 1, "need": "", "applies": true, "queries": [""], "done_when": ""}]}"""
-
-GAPS = """You check whether the pages found so far cover each need of a farmer's answer. For each need you see snippets of \
-the pages found for it. Mark found=true only when a snippet clearly gives what done_when asks, for this crop and problem. \
-For a need that is not found, give 2 new short search phrases (2 to 6 words) with different words: other names of the \
-pest or product, the handbook's own terms, or a broader phrase.
-
-Return only JSON: {"needs": [{"n": 1, "found": true, "queries": []}]}"""
+PRIMARY_DOCS, EXTRA_DOCS = 2, 3
+PRIMARY_PAGES, EXTRA_PAGES = 8, 3
+NO_SEARCH = ("conclusion", "closing")
+GENERIC = set("how control management manage prevent prevention treatment spray application recommended problem crop crops".split())
 
 
-def read_json(text: str) -> dict:
+def read_json(text):
     try:
-        return json.loads(text[text.find("{"): text.rfind("}") + 1])
+        return json.loads(text[text.find("{"):text.rfind("}") + 1])
     except ValueError:
         return {}
 
 
-def chapter_headings(lib, chapters) -> str:
-    if not chapters:
-        return "(no crop chapter found)"
-    doc, pages = chapters[0]
-    seen = []
-    for p in pages:
-        for s in pagemap.label(doc, p).get("sections", []):
-            if s not in seen:
-                seen.append(s)
-    return f"{lib.books[doc]['title']}, chapter {pagemap.label(doc, pages[0]).get('chapter', '')}: {', '.join(seen)}"
+def terms(text):
+    return set(textnorm.tokens(text)) - GENERIC
 
 
-def about_crop(lib, row: dict, crop_words: list[str]) -> bool:
-    if not crop_words:
-        return True
-    text = lib.text(row["document_id"], row["page"]).lower()
-    return any(re.search(rf"\b{re.escape(w)}", text) for w in crop_words)
+def match(name, text):
+    words = re.findall(r"[a-z0-9]+", name.lower())
+    return bool(words and re.search(r"\b" + r"[\s-]+".join(map(re.escape, words)) + r"(?:es|s)?\b", text, re.I))
 
 
-def search_need(lib, query: str, chapters, crop_words=()) -> list[dict]:
-    rows = []
-    for doc, pages in chapters[:2]:
-        rows += lib.search(query, "state", doc, set(pages), 3)
-    if len(rows) < 2:
-        rows += lib.search(query, "state", limit=3)
-    outer = []
-    for tier in ("central", "general"):
-        outer += [r for r in lib.search(query, tier, limit=8) if about_crop(lib, r, list(crop_words)) and not NOT_ADVICE.search(r["title"])][:2]
-    mixed = []
-    for k in range(max(len(rows), len(outer))):
-        mixed += rows[k:k + 1] + outer[k:k + 1]
-    return mixed
+def resolve_crop(lib, crop, question, proposed):
+    if crop and lib.crop_chapters(crop, question):
+        return crop
+    if proposed and match(proposed, question) and lib.crop_chapters(proposed, question):
+        from difflib import SequenceMatcher
+        if not crop or SequenceMatcher(None, crop.lower(), proposed.lower()).ratio() >= .75:
+            trace.put("crop_correction", [crop, proposed])
+            return proposed
+    return crop
 
 
-def interleave(lists: list[list[dict]]) -> list[dict]:
-    out = []
-    for k in range(max((len(x) for x in lists), default=0)):
-        out += [x[k] for x in lists if k < len(x)]
-    return out
+def scan(lib, doc, numbers, question, subject, crop, why, gaps=""):
+    numbers = sorted(set(numbers))
+    if not numbers:
+        return []
+    book = lib.books[doc]
+    texts = lib.read_pages(doc, numbers)
+    query = terms(question) - set(lib.crop_words(crop))
+    hints = terms(gaps) - query
+    aliases = [name for name in subject if name.strip()]
+    hits = []
+    for p, text in texts.items():
+        words = set(textnorm.tokens(text))
+        exact = any(match(name, text) for name in aliases)
+        overlap = len(words & query)
+        if why == "supplement":
+            if crop and not any(match(w, text) for w in lib.crop_words(crop)):
+                continue
+            if aliases and not exact:
+                continue
+            if not (exact or overlap) or (hints and not words & hints):
+                continue
+            states = lib.region_names(text[:200])
+            if states and lib.state.lower() not in states:
+                continue
+        lab = pagemap.label(doc, p)
+        score = 12 * exact + 2 * overlap + min(3, len(words & hints))
+        if not score:
+            continue
+        hits.append((score, {"document_id": doc, "page": p, "tier": "state" if book["own"] else book["tier"],
+                             "title": book["title"], "fingerprint": book["sha256"], "why": why, "printed": lab.get("printed")}))
+    trace.add("searches", {"only_document": doc, "title": book["title"], "tier": book["tier"],
+                           "purpose": why, "pages_read": len(texts), "matches": len(hits)})
+    return hits
 
 
-def unique(rows: list[dict]) -> list[dict]:
-    seen, out = set(), []
-    for r in rows:
-        if (r["document_id"], r["page"]) not in seen:
-            seen.add((r["document_id"], r["page"]))
-            out.append(r)
-    return out
+def select(hits, limit):
+    ranked = sorted(hits, key=lambda x: -x[0])
+    return sorted([r for _, r in ranked[:limit]], key=lambda r: (r["document_id"], r["page"]))
+
+
+def supplements(lib, question, crop, subject, gaps, excluded):
+    if not gaps:
+        return []
+    focus = terms(question) - set(lib.crop_words(crop))
+    candidates = []
+    for doc, book in lib.books.items():
+        title = book["title"] or ""
+        if doc in excluded or book["tier"] == "general" or NOT_ADVICE.search(title):
+            continue
+        if not 0 < (book["page_count"] or 0) <= 300:
+            continue
+        same = any(match(w, title) for w in lib.crop_words(crop))
+        topic = any(match(w, title) for w in subject)
+        common = len(terms(title) & focus)
+        if not (same or topic or common >= 2 or (book["own"] and re.search(r"(?i)magazine|agricultural university.*monthly|progressive farming", title))):
+            continue
+        candidates.append((10 * topic + 5 * same + common, str(book["year"] or ""), doc))
+    hits = []
+    for _, _, doc in sorted(candidates, reverse=True)[:EXTRA_DOCS]:
+        hits.extend(scan(lib, doc, range(1, lib.books[doc]["page_count"] + 1),
+                         question, subject, crop, "supplement", " ".join(gaps)))
+    return select(hits, EXTRA_PAGES)
+
+
+def find(lib, question, crop, sections, budget=PRIMARY_PAGES, log=None, subject=()):
+    chapters = lib.crop_chapters(crop, question)[:PRIMARY_DOCS] if crop else []
+    needs = [{"section": x["section"], "need": " ".join(filter(None, (x["section"], x.get("write"), x.get("rule"))))}
+             for x in sections if not x["section"].lower().startswith(NO_SEARCH)]
+    needs = needs or [{"section": question, "need": question}]
+    trace.put("needs", needs)
+    trace.put("chapters", [[d, ps[0], ps[-1]] for d, ps in chapters])
+    hits = []
+    for doc, ps in chapters:
+        hits.extend(scan(lib, doc, ps, question, subject, crop, "crop chapter"))
+    pages = select(hits, min(budget, PRIMARY_PAGES))
+    if not pages:
+        pages = supplements(
+            lib, question, crop, subject, [question], {d for d, _ in chapters})
+    return {"needs": needs, "subject": subject, "pages": pages, "chapters": [d for d, _ in chapters]}
 
 
 NOT_ADVICE = re.compile(r"(?i)\breport\b|\bminutes\b|\bstate agricultural plan|research highlight|proceedings|journal|thesis|abstracts?\b|"
                         r"newsletter|training schedule|parliament question|press information|\bPIB\b|research article")
-
-
-NO_SEARCH = ("conclusion", "closing")
-
-
-def find(lib, question: str, crop: str, sections: list[dict], budget: int = 22, log=None) -> dict:
-    chapters = lib.crop_chapters(crop, question) if crop else []
-    words = lib.crop_words(crop) if crop else []
-    wanted = [x for x in sections if not str(x["section"]).lower().startswith(NO_SEARCH)]
-    sop = "\n".join(f"{k + 1}. {x['section']}: {(x.get('write') or '')[:220]}" for k, x in enumerate(wanted))
-    ask = (f"Question: {question}\nCrop: {crop or 'unknown'}\nState: {lib.state}\n\n"
-           f"Chapter headings: {chapter_headings(lib, chapters)}\n\nSOP sections:\n{sop or '(none)'}")
-    plan = read_json(llm.ask(PLAN, ask, 12000, "low", log=log))
-    subject = [s for s in plan.get("subject") or [] if isinstance(s, str) and s.strip()]
-    got = [n for n in plan.get("needs", []) if isinstance(n, dict)]
-    if wanted:
-        by = {int(n.get("n") or 0): n for n in got if str(n.get("n", "")).isdigit()}
-        needs = []
-        for k, x in enumerate(wanted):
-            n = by.get(k + 1) or {}
-            if n.get("applies") is False:
-                continue
-            queries = [q for q in n.get("queries") or [] if q] or [f"{crop} {x['section']}"]
-            needs.append({"need": n.get("need") or x["section"], "section": x["section"], "queries": queries,
-                          "done_when": n.get("done_when", "")})
-    else:
-        needs = [dict(n, section=n.get("need", "")) for n in got if n.get("queries")][:9]
-    needs = needs or [{"need": question, "section": question, "queries": [question], "done_when": "answers the question"}]
-    found = [unique(interleave([search_need(lib, q, chapters, words) for q in n["queries"][:3]])) for n in needs]
-    lines = []
-    for k, n in enumerate(needs):
-        snips = "\n".join(f"   - {r['title'][:40]} p{r['page']}: {r['snippet']}" for r in found[k][:5])
-        lines.append(f"{k + 1}. need: {n['need']}\n   done_when: {n.get('done_when', '')}\n{snips or '   (nothing found)'}")
-    check = read_json(llm.ask(GAPS, f"Question: {question}\nCrop: {crop}\n\n" + "\n\n".join(lines), 12000, "low", log=log))
-    for g in check.get("needs", []):
-        k = int(g.get("n") or 0) - 1
-        if 0 <= k < len(needs) and not g.get("found"):
-            needs[k]["searched_again"] = True
-            found[k] = unique([r for q in (g.get("queries") or [])[:2] for r in search_need(lib, q, chapters, words)] + found[k])
-    pages, seen = [], set()
-
-    def add(r, why):
-        key = (r["document_id"], r["page"])
-        chapter = pagemap.label(*key).get("chapter", "")
-        if pagemap.other_use(chapter, f"{question} {crop}") or NOT_ADVICE.search(r.get("title", "")):
-            return
-        if key not in seen and len(pages) < budget:
-            seen.add(key)
-            pages.append(dict(r, why=why))
-    for r in lib.search(question, "state", limit=3):
-        add(r, "question")
-    for depth in range(max((len(x) for x in found), default=0)):
-        for k, rows in enumerate(found):
-            if depth < len(rows):
-                add(rows[depth], f"need {k + 1}")
-    return {"needs": needs, "subject": subject, "pages": pages, "chapters": [(lib.books[d]["title"], len(p)) for d, p in chapters[:2]]}
