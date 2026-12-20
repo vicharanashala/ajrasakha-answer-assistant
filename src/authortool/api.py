@@ -91,27 +91,9 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
     def db():
         return store.connect(db_path)
 
-    warm = {"ready": False}
-
-    @app.on_event("startup")
-    def warm_up():
-        import threading
-
-        def load():
-            try:
-                agent_client()
-            except RuntimeError:
-                pass
-            conn = db()
-            try:
-                retriever, mode, _ = retrieve.best_available(conn)
-                if retriever.encoder is not None:
-                    retriever.encoder.encode(["warm up"])
-                    retriever._matrix.get(conn, retriever.encoder.name)
-            finally:
-                conn.close()
-                warm["ready"] = True
-        threading.Thread(target=load, daemon=True).start()
+    from .answerer import trace as answer_trace
+    storage = answer_trace.check_storage()
+    warm = {"ready": all(storage.values()), "bounded_search": True, "storage": storage}
 
     @app.get("/api/ready")
     def ready():
@@ -334,19 +316,25 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
     @app.post("/api/answer/start")
     def start_answer(request: AnswerRequest):
         import threading
-        from .answerer import pipeline
+        from .answerer import pipeline, trace
         job = secrets.token_hex(8)
-        answers[job] = {}
+        answers[job] = {"stage": "Starting"}
 
         def run():
-            conn = db()
+            token = trace.PROGRESS.set(lambda stage: answers.update({job: {"stage": stage}}))
+            conn = None
             try:
+                conn = db()
                 answers[job] = {"status": 200, "body": pipeline.answer(conn, request.question, request.crop,
                                                                        request.state, request.model or None)}
+            except PermissionError:
+                answers[job] = {"status": 503, "body": {"detail": "The server cannot access a required file. Contact the host."}}
             except Exception as error:
                 answers[job] = {"status": 503, "body": {"detail": str(error) or type(error).__name__}}
             finally:
-                conn.close()
+                trace.PROGRESS.reset(token)
+                if conn is not None:
+                    conn.close()
         threading.Thread(target=run, daemon=True).start()
         return {"job": job}
 
@@ -355,8 +343,8 @@ def create_app(db_path: Path | None = None, files_dir: Path | None = None) -> Fa
         got = answers.get(job)
         if got is None:
             raise HTTPException(404, "This answer is no longer available. Ask again.")
-        if not got:
-            return {"done": False}
+        if "status" not in got:
+            return {"done": False, "stage": got.get("stage")}
         answers.pop(job, None)
         if got["status"] != 200:
             raise HTTPException(got["status"], got["body"]["detail"])
