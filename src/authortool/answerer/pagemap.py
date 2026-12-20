@@ -1,7 +1,7 @@
 import json, re, sqlite3
 from collections import Counter
 
-from .. import config
+from .. import config, textnorm
 
 FILE = config.DATA / "pagemap.json"
 TOC_LINE = re.compile(r"^\s*(?:\d+\.|[IVX]+\.)?\s*([A-Za-z][^\t]{2,90}?)[\s.…]{3,}(\d{1,3})(?:\s*-\s*(\d{1,3}))?\s*$")
@@ -23,7 +23,7 @@ _SEC = [(n, re.compile(p, re.I)) for n, p in SECTIONS]
 
 
 def page_texts(db, doc):
-    return {p: t or "" for p, t in db.execute("SELECT page_number, text FROM pages WHERE document_id=? ORDER BY page_number", (doc,))}
+    return {p: textnorm.mend(t or "") for p, t in db.execute("SELECT page_number, text FROM pages WHERE document_id=? ORDER BY page_number", (doc,))}
 
 
 def offset(texts):
@@ -41,7 +41,9 @@ def toc_lines(text):
         line = line[:200].rstrip()
         if not line.strip():
             continue
-        if out and re.fullmatch(r"\s*\.*\s*\d{1,3}(?:\s*-\s*\d{1,3})?\s*", line) and not re.search(r"\d\s*$", out[-1]):
+        if out and (re.fullmatch(r"[\s.…]+", line) or re.fullmatch(r"\s*\d{1,3}\.\s*", out[-1])):
+            out[-1] = out[-1] + " " + line.strip()
+        elif out and re.fullmatch(r"\s*\.*\s*\d{1,3}(?:\s*-\s*\d{1,3})?\s*", line) and not re.search(r"\d\s*$", out[-1]):
             out[-1] = out[-1] + "   " + line.strip()
         else:
             out.append(line)
@@ -145,11 +147,25 @@ def other_use(text, asked):
     return next((u for u in USES if u in low and u not in asked), None)
 
 
-def crop_pages(doc, crop_words, asked=""):
+def heading_fit(chapter, crop_words):
+    leaf = chapter.casefold().split(" > ")[-1]
+    best = 0.0
+    for part in (re.sub(r"\(.*?\)", " ", leaf), " ".join(re.findall(r"\((.*?)\)", leaf))):
+        heads = [w for w in re.findall(r"[a-z]+", part) if w not in ("and", "of", "the", "in", "for")]
+        hits = sum(any(h in (w, w + "s", w + "es") for w in crop_words) for h in heads)
+        best = max(best, hits / len(heads) if heads else 0.0)
+    return best
+
+
+def crop_pages(doc, crop_words, asked="", allow_fodder=False):
     words = [w for w in crop_words if w]
     pages = []
     for p, v in load().get(doc, {}).items():
         chap = v.get("chapter", "").casefold()
-        if chap and not other_use(chap, asked + " " + " ".join(words)) and any(re.search(rf"\b{re.escape(w)}", chap) for w in words):
+        leaf = chap.split(" > ")[-1]
+        excluded = other_use(chap, asked + " " + " ".join(words))
+        if excluded and not (allow_fodder and excluded=="fodder" and heading_fit(chap,words)==1):
+            continue
+        if any(re.search(rf"\b{re.escape(w)}(?:e?s)?\b",leaf) for w in words):
             pages.append(int(p))
     return sorted(pages)
