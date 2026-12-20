@@ -76,6 +76,8 @@ class Retriever:
         self.db, self.encoder = db, encoder
         path = db.execute("PRAGMA database_list").fetchone()[2] or f"memory:{id(db)}"
         self._matrix = _MATRICES.setdefault(path, _Matrix())
+        self._eligible: dict[tuple, np.ndarray] = {}
+        self._qvec: dict[str, np.ndarray] = {}
 
     def _step(self, terms, tier, state, statuses, editions, mode, qvec, only=None) -> dict[int, dict]:
         found: dict[int, dict] = {}
@@ -84,12 +86,17 @@ class Retriever:
                                                   CANDIDATES, editions, only), 1):
                 found[r["passage_id"]] = {"row": r, "lexical_rank": rank, "dense_rank": None}
         if mode in ("dense", "hybrid") and qvec is not None:
-            where, params = lexical.gate(tier, state, statuses, editions, only)
-            eligible = [x[0] for x in self.db.execute(
-                f"SELECT p.id FROM passages p JOIN documents d ON d.id=p.document_id WHERE {where}", params)]
             m = self._matrix.get(self.db, self.encoder.name)
-            rows_idx = [m.pos[pid] for pid in eligible if pid in m.pos]
-            if rows_idx:
+            where, params = lexical.gate(tier, state, statuses, editions, only)
+            key = (where, tuple(params), m.count)
+            if key not in self._eligible:
+                eligible = [x[0] for x in self.db.execute(
+                    f"SELECT p.id FROM passages p JOIN documents d ON d.id=p.document_id WHERE {where}", params)]
+                if len(self._eligible) > 64:
+                    self._eligible.clear()
+                self._eligible[key] = np.array([m.pos[pid] for pid in eligible if pid in m.pos], dtype=np.int64)
+            rows_idx = self._eligible[key]
+            if len(rows_idx):
                 sims = m.mat[rows_idx] @ qvec
                 top = [(int(m.ids[rows_idx[i]]), float(sims[i])) for i in np.argsort(-sims)[:CANDIDATES]]
                 missing = [pid for pid, _ in top if pid not in found]
@@ -139,7 +146,9 @@ class Retriever:
         if mode != "lexical" and self.encoder is None:
             raise ValueError("meaning-based search needs the encoder; use mode='lexical' or load models")
         terms = textnorm.tokens(query)
-        qvec = self.encoder.encode([query])[0] if mode != "lexical" else None
+        if mode != "lexical" and query not in self._qvec:
+            self._qvec[query] = self.encoder.encode([query])[0]
+        qvec = self._qvec.get(query) if mode != "lexical" else None
         out: dict = {"terms": terms, "mode": mode, "state": [], "central": [], "older_editions": [], "ladder": []}
 
         def step(tier, editions, label):

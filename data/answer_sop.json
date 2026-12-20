@@ -1,5 +1,5 @@
 {
- "source": "PB Questions (For Benchmarking SOP) (2).xlsx",
+ "source": "PB Questions (For Benchmarking SOP) (3).xlsx",
  "structures": [
   {
    "domain": "Soil Health and Nutrient Management",
@@ -106,47 +106,7 @@
    "domain": "Soil Health and Nutrient Management",
    "category": "A. Nutrient diagnosis and corrective management",
    "sub_category": "A03. Excess fertilizer, nutrient toxicity and crop injury",
-   "sections": [
-    {
-     "section": "Introduction"
-    },
-    {
-     "section": "Identify the affected crop and application details, prescribe soil test"
-    },
-    {
-     "section": "Symptoms and nature of crop injury"
-    },
-    {
-     "section": "Identify the possible cause of injury"
-    },
-    {
-     "section": "Differential diagnosis (insect/pests, diseases, herbicide injury, environmental stress, etc)"
-    },
-    {
-     "section": "Soil and environmental factors contributing to toxicity"
-    },
-    {
-     "section": "Field-level assessment and confirmation"
-    },
-    {
-     "section": "Assess severity and crop recovery potential"
-    },
-    {
-     "section": "Nutrient toxicity and fertilizer injury-specific corrective measures"
-    },
-    {
-     "section": "Preventive nutrient management"
-    },
-    {
-     "section": "Monitoring and crop recovery assessment"
-    },
-    {
-     "section": "Safety precautions"
-    },
-    {
-     "section": "Conclusion"
-    }
-   ],
+   "sections": [],
    "rules": [],
    "detailed": false,
    "id": 3
@@ -9295,25 +9255,22 @@
      "section": "4. Bank account details (Aadhaar-seeded)"
     },
     {
-     "section": "5. Crop and sowing records, wherever required"
+     "section": "5. Category certificates (SC/ST, small and marginal farmer)"
     },
     {
-     "section": "6. Category certificates (SC/ST, small and marginal farmer)"
+     "section": "6. Farmer registration ID"
     },
     {
-     "section": "7. Farmer registration ID"
+     "section": "7. Other scheme-specific documents"
     },
     {
-     "section": "8. Other scheme-specific documents"
+     "section": "8. Verification and application procedure"
     },
     {
-     "section": "9. Verification and application procedure"
+     "section": "9. Confirm current details locally"
     },
     {
-     "section": "10. Confirm current details locally"
-    },
-    {
-     "section": "11. Conclusion"
+     "section": "10. Conclusion"
     }
    ],
    "rules": [],
@@ -10605,10 +10562,10 @@
      "section": "Selection of suitable nursery sites based on soil type, drainage and water availability"
     },
     {
-     "section": "Nursery area/ bed preparation: land preparation, growing media, soil sterilization, pre sowing irrigation"
+     "section": "Nursery area/ bed preparation"
     },
     {
-     "section": "Preparation of potting mixture for seedlings grown in bags"
+     "section": "Seedlings grown in bags"
     },
     {
      "section": "Selection of suitable varieties/ hybrids and their planting material (seeds, vegetative planting material)"
@@ -10617,7 +10574,7 @@
      "section": "Method of planting in nursery beds"
     },
     {
-     "section": "Crop-specific nursery management practices, irrigation, nutrient management, shade management, weed control and plant protection"
+     "section": "Crop-specific nursery management practices"
     },
     {
      "section": "Selection of healthy, vigorous and disease-free saplings for transplanting- age, height, root development, stem strength"
@@ -11355,5 +11312,6 @@
    "detailed": false,
    "id": 236
   }
- ]
+ ],
+ "sha256": "185a08eeb4f589e0177788e3aebae161e79edc9b6702445a66e565970851e590"
 }

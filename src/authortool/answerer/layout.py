@@ -105,6 +105,9 @@ def segments(doc_id: str, number: int, stored: str = "") -> tuple | None:
         for row in rows:
             head, runin = heading_of(row, body)
             line = "".join(s["text"] for s in row).strip()
+            reset = re.match(r"(?i)^(?:in order to |to )(?:control|manage|prevent|monitor)\s+([a-z -]{3,42})(?=[,:])", line)
+            if reset and not head:
+                head, runin = reset.group(1).strip(), True
             if head:
                 head = NUMBERED.sub("", head)
                 close()
@@ -121,3 +124,29 @@ def segments(doc_id: str, number: int, stored: str = "") -> tuple | None:
 def last_heading(doc_id: str, number: int) -> str:
     segs = segments(doc_id, number - 1) if number > 1 else None
     return next((h for h, _ in reversed(segs) if h), "") if segs else ""
+
+
+@functools.lru_cache(maxsize=256)
+def dose_grid(doc_id, number):
+    doc = document(doc_id)
+    if not doc or not 0 < number <= len(doc):
+        return ()
+    page = doc[number - 1]
+    if not hasattr(page, "find_tables"):
+        return ()
+    from .products import CODE, DOSE
+    result = []
+    for grid in page.find_tables().tables:
+        if grid.col_count != 2:
+            continue
+        rows = [tuple(" ".join(page.get_text("text", clip=c).split()) if c else ""
+                      for c in row.cells) for row in grid.rows]
+        if sum(bool(CODE.search(name) and re.fullmatch(DOSE, dose)) for name, dose in rows) < 2:
+            continue
+        scope = ""
+        for name, dose in rows:
+            if name and not dose and not re.match(r"^(?:[A-Z]|\d+)[.)]\s", name):
+                scope = name
+            if CODE.search(name) and re.fullmatch(DOSE, dose):
+                result.append((scope, name, dose))
+    return tuple(result)

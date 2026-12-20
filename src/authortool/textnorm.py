@@ -16,7 +16,7 @@ _TOKEN = re.compile(r"[a-z0-9]+(?:[-/.][a-z0-9]+)*", re.IGNORECASE)
 
 def tokens(text: str) -> list[str]:
     seen, out = set(), []
-    for raw in _TOKEN.findall(text.casefold()):
+    for raw in _TOKEN.findall(mend(text).casefold()):
         token = raw.strip("-/.")
         if not token or token in STOPWORDS:
             continue
@@ -28,6 +28,22 @@ def tokens(text: str) -> list[str]:
     return out
 
 
+LIGATURES = (("ffi", "昀케"), ("ff", "昀昀"), ("fi", "昀椀"), ("fl", "昀氀"))
+
+
+def mend(text: str) -> str:
+    for plain, broken in LIGATURES:
+        text = text.replace(broken, plain)
+    return text.replace("ﬁ", "fi").replace("ﬂ", "fl").replace("ﬀ", "ff").replace("ﬃ", "ffi")
+
+
+def as_printed(term: str) -> str:
+    for plain, broken in LIGATURES:
+        term = term.replace(plain, broken)
+    return term
+
+
 def fts_match(terms: list[str]) -> str:
+    terms = list(dict.fromkeys(v for t in terms for v in (t, as_printed(t))))
     quoted = ['"' + t.replace('"', "") + '"' for t in terms if t.strip()]
     return " OR ".join(quoted)

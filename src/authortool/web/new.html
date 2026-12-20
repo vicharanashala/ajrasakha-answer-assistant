@@ -46,7 +46,6 @@
   .src.unused { color: var(--muted); }
   .tag { font-size: 11px; border-radius: 5px; padding: 0 5px; margin-left: 4px; background: var(--accent-soft); }
   .tag.central { color: var(--central); }
-  .removed { font-size: 13px; color: var(--muted); padding: 3px 0; }
   .viewer-head { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--panel); font-size: 13px; }
   .viewer img { max-width: 100%; display: block; margin: 10px auto; box-shadow: 0 1px 4px rgba(0,0,0,.15); background: #fff; }
   .empty { color: var(--muted); padding: 30px; }
@@ -73,9 +72,10 @@
     <div id="out" hidden>
       <div class="answer" id="answer"></div>
       <div class="meta" id="meta"></div>
+      <details id="audit"><summary>Author review and search details</summary>
+        <div id="review" style="white-space:pre-wrap;line-height:1.6"></div>
+      </details>
       <details open><summary>Sources</summary><div id="sources"></div></details>
-      <details><summary>What the answer needed</summary><ul id="needs"></ul></details>
-      <details><summary>Sentences removed for lack of evidence</summary><div id="removed"></div></details>
     </div>
   </div>
   <div class="right">
@@ -100,7 +100,19 @@ fetch("/api/models").then(r => r.json()).then(list => {
 
 function bestLine(s, sentence) {
   const clean = sentence.replace(/\[\d+\]/g, "");
-  const words = t => new Set((t.toLowerCase().match(/[a-z0-9.]{3,}/g) || []));
+  const key = t => t.toLowerCase().replace(/\[\d+\]/g,"").replace(/^\s*\d+[.)]\s+/,"").replace(/[^a-z0-9]+/g,"");
+  const anchor = (s.anchors || []).find(a => key(a.claim) === key(clean));
+  if (anchor) return [anchor.heading, anchor.line].filter(Boolean).join("\n");
+  const words = t => new Set(t.toLowerCase().match(/[a-z]{2,}|\d+(?:\.\d+)?/g) || []);
+  const form = clean.match(/\b\d+(?:\.\d+)?\s*%?\s*(?:sc|ec|wp|wg|sg|sp|sl|od|gr|wdg|fs)\b/i);
+  if (form) {
+    const dose = clean.match(/\b\d+(?:\.\d+)?\s*(?:ml|kg|g|litres?)\b/i);
+    const has = (line, term) => line.toLowerCase().replace(/(\d)\s+(?=[a-z])/g,"$1")
+      .match(/[a-z]+|\d+(?:\.\d+)?[a-z]+/g)?.includes(term.toLowerCase().replace(/\s/g,""));
+    const matches = (s.lines || []).filter(line => has(line,form[0]) && (!dose || has(line,dose[0])) &&
+      [...words(clean)].some(w => /^[a-z]{5,}$/.test(w) && words(line).has(w)));
+    if (matches.length === 1) return matches[0];
+  }
   const mine = words(clean);
   const left = new Set(mine), picked = [];
   for (let round = 0; round < 4 && left.size; round++) {
@@ -122,6 +134,12 @@ function show(n, sentence) {
   const s = sources.find(x => x.n === n); if (!s) return;
   $("vhead").textContent = `[${n}] ${s.title} — page ${s.page}`;
   const q = sentence ? `&quote=${encodeURIComponent(bestLine(s, sentence).slice(0, 600))}` : "";
+  if (sentence) {
+    const excerpt = bestLine(s, sentence);
+    const checked = (s.anchors || []).some(a => excerpt.endsWith(a.line));
+    $("vhead").textContent += (s.printed ? " · printed p. " + s.printed : "") +
+      (checked ? " · Matched table row" : " · Suggested passage — check the context");
+  }
   $("viewer").innerHTML = `<img alt="page ${s.page}" src="/api/documents/${s.document_id}/pages/${s.page}.png?dpi=130${q}">`;
 }
 
@@ -145,6 +163,12 @@ $("f").addEventListener("submit", async e => {
   $("status").hidden = false; $("status").textContent = "Planning, searching the handbooks and writing. This takes a few minutes…";
   const started = Date.now();
   try {
+    const version = await fetch("/api/ready", {cache: "no-store"});
+    if (version.ok && !(await version.json()).bounded_search &&
+        !confirm("This server is still using the older library-wide search. Restart serve.ps1 to load chapter search. Continue with the older search?")) {
+      $("status").hidden = true;
+      return;
+    }
     const r = await fetch("/api/answer/start", {method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({question: $("question").value, crop: $("crop").value, state: $("state").value, model: $("model").value})});
     if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
@@ -156,15 +180,24 @@ $("f").addEventListener("submit", async e => {
       got = await p.json();
       if (!p.ok) throw new Error(got.detail || p.statusText);
       if (got.done) break;
-      $("status").textContent = `Working… ${Math.round((Date.now() - started) / 1000)} s`;
+      $("status").textContent = `${got.stage || "Working"}… ${Math.round((Date.now() - started) / 1000)} s`;
     }
     sources = got.sources;
     $("answer").innerHTML = got.answer ? render(got.answer) : "<p>No answer could be written from the documents found.</p>";
-    $("meta").textContent = `${got.provider} · ${got.model} · ${got.calls} AI calls · ${got.seconds} s · structure: ${got.structure.sub_category || "—"}`;
-    $("sources").innerHTML = sources.map(s => `<div class="src ${s.cited ? "" : "unused"}" data-n="${s.n}">[${s.n}] ${esc(s.title)} — p${s.page}` +
+    $("meta").textContent = `${got.provider} · ${got.model} · ${got.calls} AI calls · ${got.seconds} s · ${Object.keys(got.documents || {}).length} documents searched · ${got.structure.sub_category || "—"}`;
+    const gaps = got.gaps || [];
+    $("audit").open = Boolean(gaps.length);
+    $("review").textContent = [
+      "Crop used — " + got.crop,
+      ...gaps.map(x => "Check — " + x),
+      ...((got.removed || []).map(x => "Removed — " + x.why + " — " + x.sentence)),
+      "\nSOP evidence (author confirmation required)",
+      ...(got.evidence || []).map(x => x.section + " — " + (x.refs.map(n => "["+n+"]").join(" ") || "no selected lines")),
+      "\nDocuments searched", ...Object.values(got.documents || {}),
+      "\nElapsed seconds", ...Object.entries(got.stages || {}).map(([k,v]) => k + " — " + v)
+    ].join("\n");
+    $("sources").innerHTML = sources.map(s => `<div class="src ${s.cited ? "" : "unused"}" data-n="${s.n}">[${s.n}] ${esc(s.title)} — PDF p${s.page}${s.printed ? " · printed p"+esc(String(s.printed)) : ""}` +
       `<span class="tag ${s.tier === "state" ? "" : "central"}">${s.tier === "general" ? "other" : s.tier}</span>${s.cited ? "" : " (not used)"}</div>`).join("");
-    $("needs").innerHTML = got.needs.map(n => `<li>${esc(n)}</li>`).join("");
-    $("removed").innerHTML = got.removed.length ? got.removed.map(d => `<div class="removed">${esc(d.sentence)} — <i>${esc(d.why)}</i></div>`).join("") : "<div class='removed'>None.</div>";
     $("out").hidden = false; $("status").hidden = true;
   } catch (err) {
     $("status").hidden = true; $("error").hidden = false; $("error").textContent = err.message;
