@@ -41,16 +41,16 @@ def _client(p: dict):
                 import openai
             except ImportError:
                 raise RuntimeError("pip install openai to write with OpenAI") from None
-            _clients[p["name"]] = openai.OpenAI(api_key=os.getenv(p["key"]), max_retries=2, timeout=600)
+            _clients[p["name"]] = openai.OpenAI(api_key=os.getenv(p["key"]), max_retries=0, timeout=600)
         else:
             import anthropic
             _clients[p["name"]] = anthropic.Anthropic(api_key=os.getenv(p["key"]), base_url=p["base_url"],
-                                                      max_retries=2, timeout=600)
+                                                      max_retries=0, timeout=600)
     return _clients[p["name"]]
 
 
 def ask(system: str, user: str, most: int = 32000, effort: str = "low", provider: str | None = None,
-        log: list | None = None, tries: int = 3) -> str:
+        log: list | None = None, tries: int = 2) -> str:
     for attempt in range(tries):
         try:
             return _ask(system, user, most, effort, provider, log)
@@ -65,7 +65,7 @@ def _passing(err: Exception) -> bool:
     status = getattr(err, "status_code", None)
     return (name in ("ReadError", "RemoteProtocolError", "ConnectError", "ReadTimeout", "APIConnectionError",
                      "APITimeoutError", "InternalServerError", "OverloadedError")
-            or status in (408, 409, 500, 502, 503, 504, 529) or "incomplete answer" in str(err))
+            or status in (408, 409, 500, 502, 503, 504, 529))
 
 
 def _ask(system: str, user: str, most: int, effort: str, provider: str | None, log: list | None) -> str:
